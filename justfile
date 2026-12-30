@@ -1,5 +1,6 @@
 # Commands for the evaluation. `just --list` shows them in groups, everyday ones first.
-# Commands marked "COSTS MONEY" call paid models through OpenRouter.
+# Commands marked "COSTS MONEY" call paid models through OpenRouter. Those marked "USES YOUR
+# CLAUDE ACCOUNT" run through the `claude` command line tool and its subscription.
 
 # Loads API keys and the spending cap from `.env`.
 set dotenv-load
@@ -36,7 +37,7 @@ tournament *ARGS:
 plain-search *ARGS:
     uv run python -m dealpoint.eval.plain_search "$@"
 
-# print what a set of runs should cost before you start it: just budget five_arm_test (or five_arm_dev, four_arm, judges, pareto)
+# print what a set of runs should cost before you start it: just budget four_arm (or judges, pareto, m7a)
 [group('1. Everyday (free)')]
 budget SWEEP:
     uv run python -m dealpoint.eval.budget {{SWEEP}}
@@ -60,15 +61,20 @@ eval ARM MODEL SET *ARGS:
 smoke *ARGS:
     uv run python -m dealpoint.eval.smoke "$@"
 
-# COSTS MONEY with --yes: have a model write the search text of version A1, once: just write-queries --model ID (without --yes, prints the estimate)
+# USES YOUR CLAUDE ACCOUNT with --yes: have a model write the search text of version A1, once: just write-queries --model claude-haiku-5-5 (without --yes, prints the estimate)
 [group('2. Run the agent (costs money)')]
 write-queries *ARGS:
     uv run python -m dealpoint.eval.query_writer "$@"
 
-# COSTS MONEY: the next comparison, of five versions: just five-versions dev, then freeze (free), then test. Plan: docs/next-run.md
+# USES YOUR CLAUDE ACCOUNT: the final comparison of all versions: just final dev, then freeze (free), then test. Plan: docs/next-run.md
 [group('2. Run the agent (costs money)')]
-five-versions *ARGS:
-    uv run python -m dealpoint.eval.five_arm_sweep "$@"
+final *ARGS:
+    uv run python -m dealpoint.eval.final_sweep "$@"
+
+# print what a stage of the final comparison should use, from the finished development run: just final-usage test (free)
+[group('1. Everyday (free)')]
+final-usage STAGE:
+    uv run python -m dealpoint.eval.final_sweep {{STAGE}} --usage
 
 # ── 3. Rebuild saved files ─────────────────────────────────────────────────
 

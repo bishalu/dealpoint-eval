@@ -92,6 +92,8 @@ class SavedAnswer(BaseModel):
     finding: Finding | None = None
     error: str | None = None  # why there is no finding
     bad_quotes: list[str] = Field(default_factory=list)  # not in the agreement word for word
+    # What the case had used up to this answer. Only for the answers that are scored as well.
+    usage: Usage | None = Field(default=None, exclude_if=lambda value: value is None)
 
     @property
     def problem(self) -> ForcedAbstention | None:

@@ -31,6 +31,7 @@ from dealpoint.agent.schema import (
     Finding,
     ForcedAbstention,
     TrajectoryStep,
+    Usage,
     validate_finding_json,
 )
 from dealpoint.agent.tools import run_tool, tool_schemas
@@ -300,6 +301,10 @@ class Session:
             options_shown=list(self.question.options) if self.harness.shuffles_options else [],
             **{"failure_reason": None, **details},
         )
+
+    def usage(self) -> Usage:
+        """What the case has used so far."""
+        return self.record("ANSWERED").usage
 
     def finished(self, finding: Finding) -> ExecutionRecord:
         return self.record("ABSTAINED" if finding.answer == "ABSTAIN" else "ANSWERED")

@@ -15,11 +15,8 @@ from pathlib import Path
 from dotenv import dotenv_values
 
 from dealpoint.config import (
+    CLAUDE_FIRST_GUESS_USD,
     EST_CALLS_PER_CASE,
-    FIVE_ARM_ORDER,
-    N_DEV_CASES,
-    N_REDACTED,
-    N_TEST_CASES,
     PARETO_PROBE_N_CASES,
     RESULTS_DIR,
     SPEND_LEDGER_PATH,
@@ -201,18 +198,6 @@ SWEEP_DEFS["m7a"] = {
     ],
 }
 
-
-# The comparison of five versions, on one model (docs/next-run.md).
-SWEEP_DEFS["five_arm_dev"] = {
-    "arms": list(FIVE_ARM_ORDER),
-    "models": ["z-ai/glm-5.3-flash"],
-    "n_cases": N_DEV_CASES,
-}
-SWEEP_DEFS["five_arm_test"] = {
-    "arms": list(FIVE_ARM_ORDER),
-    "models": ["z-ai/glm-5.3-flash"],
-    "n_cases": N_TEST_CASES + N_REDACTED,
-}
 
 # A version that has never run is priced as a multiple of the one it is built on: version
 # E makes at most three more answer calls than C, and no more tool calls.
@@ -594,6 +579,24 @@ def assert_within_cap(
             f"${est_usd:.4f}) exceeds cap ${cap:.4f} ({CAP_ENV}). The cap covers all spending "
             "the ledger has ever recorded, not only this run."
         )
+
+
+def usage_per_case(
+    arm: str, model: str, ledger_path: Path = USAGE_LEDGER_PATH
+) -> tuple[float, str]:
+    """What a case has used on average through the `claude` tool, at list price.
+
+    Cases run side by side, so their lines are mixed, and only `run_id` tells two attempts
+    at one case apart.
+    """
+    cases: dict[tuple, float] = defaultdict(float)
+    for row in read_ledger(ledger_path):
+        if row.get("arm") == arm and row.get("model") == model and row.get("case_id"):
+            cases[row.get("run_id"), row["case_id"]] += row["usd"]
+    if not cases:
+        guess = CLAUDE_FIRST_GUESS_USD.get(arm, CLAUDE_FIRST_GUESS_USD["other"])
+        return guess, "a guess, because this version has not run yet"
+    return sum(cases.values()) / len(cases), "usage ledger"
 
 
 def assert_within_usage_cap(

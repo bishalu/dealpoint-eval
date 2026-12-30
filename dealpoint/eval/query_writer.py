@@ -7,8 +7,8 @@ known. Here a model writes it from the same question block that version E sees
 before its first search: the plain question, the dataset's label and the allowed answers.
 It gets no prepared search text, no agreement text and no correct answer.
 
-The result is saved with the model, the prompt's hash and the date, and is never written
-over. There is one call and one query per question, 12 in all, because a question reads the
+The result is saved with the model, its settings, the prompt's hash and the date, and is
+never written over. There is one call and one query per question, 12 in all, because a question reads the
 same for every agreement. Only the order of its answers differs from case to case, so the
 writer gets them in alphabetical order, which says nothing about which is common.
 """
@@ -22,16 +22,29 @@ import sys
 from collections.abc import Callable
 from dataclasses import replace
 from datetime import UTC, datetime
+from functools import partial
 from pathlib import Path
 
 from dealpoint.agent._common import call_with_retries
 from dealpoint.agent.harness import CURRENT
 from dealpoint.agent.prompts import question_block
 from dealpoint.agent.schema import extract_json_object
-from dealpoint.config import API_MAX_RETRIES, MODEL_QUERIES_PATH, RETRIEVER_DEFAULT_K
+from dealpoint.config import (
+    API_MAX_RETRIES,
+    CLAUDE_SHORT_CALL_USD,
+    MODEL_QUERIES_PATH,
+    RETRIEVER_DEFAULT_K,
+    USAGE_LEDGER_PATH,
+)
 from dealpoint.data.questions import QUESTION_SPEC
-from dealpoint.eval.spend import SpendCapError, assert_within_cap, fetch_prices
-from dealpoint.llm.client import ChatResult, OpenRouterRules
+from dealpoint.eval.spend import (
+    SpendCapError,
+    assert_within_cap,
+    assert_within_usage_cap,
+    fetch_prices,
+)
+from dealpoint.llm.claude_cli import ClaudeClient, UsageLedger, run_settings, runs_through_claude
+from dealpoint.llm.client import CallsBlockedError, ChatResult, OpenRouterRules
 
 MAX_TOKENS = 2000
 PROMPT = (
@@ -96,7 +109,9 @@ def write_query(client, model: str, question_text: str) -> str:
 
 
 def estimate_usd(model: str) -> tuple[float, str]:
-    """An upper estimate: every reply uses its whole token limit."""
+    """An upper estimate. On OpenRouter, every reply uses its whole token limit."""
+    if runs_through_claude(model):
+        return CLAUDE_SHORT_CALL_USD * len(QUESTION_SPEC), "list price, not a bill"
     prices, basis = fetch_prices()
     chars = sum(len(PROMPT) + len(text) for text in question_texts().values())
     tokens_in, tokens_out = chars / 3, MAX_TOKENS * len(QUESTION_SPEC)
@@ -115,6 +130,7 @@ def generate(client, model: str, path: Path) -> dict:
         entries[question_id] = {"question": text, "query": write_query(client, model, text)}
     payload = {
         "model": model,
+        **run_settings(model),
         "prompt_hash": prompt_hash(),
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "questions": entries,
@@ -148,6 +164,14 @@ class FakeWriter(OpenRouterRules):
         return ChatResult(content=json.dumps({"query": messages[-1]["content"].splitlines()[0]}))
 
 
+def _make_client(model: str) -> Callable:
+    if runs_through_claude(model):
+        return partial(ClaudeClient, UsageLedger(USAGE_LEDGER_PATH))
+    from dealpoint.llm.client import OpenRouterClient
+
+    return OpenRouterClient
+
+
 def main(argv: list[str] | None = None, make_client: Callable | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m dealpoint.eval.query_writer")
     parser.add_argument("--model", help="the model that the versions run on")
@@ -178,16 +202,16 @@ def main(argv: list[str] | None = None, make_client: Callable | None = None) -> 
     if not args.yes:
         print("Nothing was sent. Add --yes to run it.")
         return 0
+    make_client = make_client or _make_client(args.model)
     try:
-        assert_within_cap(usd)
-    except SpendCapError as exc:
+        if runs_through_claude(args.model):
+            assert_within_usage_cap(usd, USAGE_LEDGER_PATH)
+        else:
+            assert_within_cap(usd)
+        generate(make_client(milestone_tag="search_queries"), args.model, out)
+    except (CallsBlockedError, QueryError, SpendCapError) as exc:
         print(exc, file=sys.stderr)
         return 1
-    if make_client is None:
-        from dealpoint.llm.client import OpenRouterClient
-
-        make_client = OpenRouterClient
-    generate(make_client(milestone_tag="search_queries"), args.model, out)
     print(f"Wrote {out}")
     return 0
 

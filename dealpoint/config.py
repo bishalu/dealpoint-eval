@@ -180,6 +180,15 @@ CLAUDE_TIMEOUT_S = 600
 # The agreements have about 3 characters per token. A model that read fewer tokens than this
 # allows did not see the whole prompt.
 CLAUDE_MAX_CHARS_PER_TOKEN = 4
+PARALLEL_CASES = 6  # how many cases run side by side
+# What the cap reserves for a case of a version that has never run: W, and any other.
+CLAUDE_FIRST_GUESS_USD = {"W": 0.15, "other": 0.02}
+# At most this for one short question, such as the ones that write the search queries.
+CLAUDE_SHORT_CALL_USD = 0.01
+# A prompt with more tokens than this costs five times as much per token, output included.
+# Read on 2026-12-30 at https://platform.claude.com/docs/en/models/haiku-5-5/overview
+CLAUDE_LONG_PROMPT_TOKENS = 100_000
+CLAUDE_LONG_PROMPT_FACTOR = 5
 # At list price, so it is kept apart from the money in the OpenRouter ledger. It is not in
 # RESULTS_DIR, where every .jsonl file is read as results.
 USAGE_LEDGER_PATH = DATA_DIR / "usage_ledger.jsonl"
@@ -290,10 +299,12 @@ ARMS: dict[str, dict] = {
 # The finished comparison of four versions. E is not part of it.
 ARM_ORDER: tuple[str, ...] = ("A", "B", "C", "D")
 
-# The coming comparison of five versions (docs/next-run.md).
-FIVE_ARM_ORDER: tuple[str, ...] = (*ARM_ORDER, "E")
-FIVE_ARM_MANIFEST_PATH = REPORTS_DIR / "five_arm_manifest.json"
-FIVE_ARM_FREEZE_PATH = REPORTS_DIR / "five_arm_freeze.json"
+# The final comparison of all versions on one model (docs/next-run.md).
+FINAL_MODEL = CLAUDE_MODEL
+FINAL_ORDER: tuple[str, ...] = ("A1", "A", "B", "C", "D", "E1", "E", "W")
+FINAL_MANIFEST_PATH = REPORTS_DIR / "final_manifest.json"
+FINAL_FREEZE_PATH = REPORTS_DIR / "final_freeze.json"
+FINAL_GO_AHEAD_PATH = REPORTS_DIR / "final_go_ahead.json"
 
 TEST_SUBSET_V1_PATH = EVAL_DIR / "test_subset_v1.json"
 FOUR_ARM_JSON_PATH = REPORTS_DIR / "four_arm.json"

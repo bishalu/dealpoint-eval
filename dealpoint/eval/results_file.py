@@ -5,6 +5,9 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
+from collections import defaultdict
+from datetime import UTC, datetime
 from pathlib import Path
 
 from dealpoint.config import (
@@ -126,12 +129,12 @@ def current_settings(
     }
 
 
-def _refuse_other_settings(path: Path, rows: list[dict], settings: dict) -> None:
+def _refuse_other_settings(path: Path, rows: list[dict], settings: dict, any_commit: bool) -> None:
     for row in rows:
         changed = [
             f"{label}: {row.get(field, 'not recorded')} then, {settings.get(field, 'not recorded')} now"
             for field, label in SETTINGS.items()
-            if row.get(field) != settings.get(field)
+            if row.get(field) != settings.get(field) and not (any_commit and field == "git_sha7")
         ]
         if changed:
             raise ResumeError(
@@ -145,6 +148,85 @@ def summary_path_for(results_path: Path) -> Path:
     return results_path.with_name(f"{results_path.stem}_summary.json")
 
 
+def pauses_path_for(results_path: Path) -> Path:
+    return results_path.with_name(f"{results_path.stem}_pauses.json")
+
+
+def read_pauses(results_path: Path) -> list[dict]:
+    path = pauses_path_for(results_path)
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+
+
+def save_pause(
+    results_path: Path,
+    *,
+    reason: str,
+    run_id: str,
+    begun: list[str],
+    calls: list[dict],
+    n_finished: int,
+    n_cases: int,
+    time: str | None = None,
+) -> None:
+    """Write down that a run stopped, and what its unfinished cases had used.
+
+    `begun` are the cases that had started and have no row. They run again from the start, so
+    `calls`, the lines of the usage ledger, is all that is left of their first attempt.
+    """
+    lost: dict[str, dict] = {
+        case_id: {"case_id": case_id, "calls": 0, "input_tokens": 0, "output_tokens": 0, "usd": 0}
+        for case_id in begun
+    }
+    for call in calls:
+        if call.get("run_id") == run_id and call.get("case_id") in lost:
+            case = lost[call["case_id"]]
+            case["calls"] += 1
+            for field in ("input_tokens", "output_tokens", "usd"):
+                case[field] = round(case[field] + call.get(field, 0), 6)
+    pause = {
+        "time": time or datetime.now(UTC).isoformat(timespec="seconds"),
+        # The file is published, and a message from the tool may name the account.
+        "reason": re.sub(r"\S+@\S+", "(address left out)", reason),
+        "run_id": run_id,
+        "n_finished": n_finished,
+        "n_cases": n_cases,
+        "cases_to_run_again": list(lost.values()),
+        "usd_lost": round(sum(case["usd"] for case in lost.values()), 6),
+    }
+    path = pauses_path_for(results_path)
+    unfinished = path.with_name(f"{path.name}.tmp")
+    pauses = [*read_pauses(results_path), pause]
+    unfinished.write_text(json.dumps(pauses, indent=2, ensure_ascii=False) + "\n", "utf-8")
+    unfinished.replace(path)
+
+
+def save_missed_pauses(
+    results_path: Path, *, reason: str, calls: list[dict], finished: set[str], n_cases: int
+) -> None:
+    """Write down runs that were killed before they could do it themselves.
+
+    Their calls are in the usage ledger, for cases that have no row. A case whose first call
+    had not come back leaves no trace.
+    """
+    known = {pause["run_id"] for pause in read_pauses(results_path)}
+    killed: dict[str, list[dict]] = defaultdict(list)
+    for call in calls:
+        ours = call.get("results_file") == results_path.name and call["run_id"] not in known
+        if ours and call["case_id"] not in finished:
+            killed[call["run_id"]].append(call)
+    for run_id, lost in killed.items():
+        save_pause(
+            results_path,
+            reason=reason,
+            run_id=run_id,
+            begun=sorted({call["case_id"] for call in lost}),
+            calls=lost,
+            n_finished=len(finished),
+            n_cases=n_cases,
+            time=lost[-1]["ts"],
+        )
+
+
 def _set_aside(path: Path) -> None:
     n = 1
     while (kept := path.with_name(f"{path.name}.{n}")).exists():
@@ -152,12 +234,15 @@ def _set_aside(path: Path) -> None:
     path.rename(kept)
 
 
-def open_run(path: Path, name_prefix: str, settings: dict, start_over: bool) -> list[dict]:
+def open_run(
+    path: Path, name_prefix: str, settings: dict, start_over: bool, any_commit: bool = False
+) -> list[dict]:
     """The rows already paid for, or `ResumeError` if they belong to other settings.
 
     The commit and index are part of the file name, so an unfinished run at another
     commit sits in a different file. `name_prefix` finds it: a run without a summary
-    never finished.
+    never finished. With `any_commit` the run may continue at another commit, as long as
+    `code_version` is the same.
     """
     unfinished = [
         other
@@ -173,5 +258,5 @@ def open_run(path: Path, name_prefix: str, settings: dict, start_over: bool) -> 
             if rows:
                 _set_aside(other)
         else:
-            _refuse_other_settings(other, rows, settings)
+            _refuse_other_settings(other, rows, settings, any_commit)
     return [] if start_over else recover_rows(path)

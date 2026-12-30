@@ -14,6 +14,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sqlite3
+import threading
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Protocol
@@ -156,6 +158,40 @@ class LazyRetriever:
         if self._inner is None:
             self._inner = DenseRetriever(collection=self._collection)
         return self._inner.search(agreement_id, query, k=k)
+
+
+class LockedRetriever:
+    """Lets cases that run side by side share one search. They take turns.
+
+    Neither the open index, the embedding model nor the keyword index promises to work from
+    several threads at once.
+    """
+
+    def __init__(self, inner: Retriever, lock: threading.Lock) -> None:
+        self._inner = inner
+        self._lock = lock
+
+    def search(self, agreement_id: str, query: str, k: int = 5) -> list[Chunk]:
+        with self._lock:
+            return self._inner.search(agreement_id, query, k=k)
+
+
+def index_contents() -> str:
+    """Short hash of what the built index holds. `index_version` covers only its settings.
+
+    Reads the stored points and not the file, which changes whenever it is opened.
+    """
+    path = INDEX_DIR / "collection" / QDRANT_COLLECTION / "storage.sqlite"
+    if not path.is_file():
+        raise FileNotFoundError(f"{path} is missing. `just index` builds it.")
+    sha = hashlib.sha256()
+    db = sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True)
+    try:
+        for point_id, point in db.execute("SELECT id, point FROM points ORDER BY id"):
+            sha.update(f"{point_id}\0".encode() + point)
+    finally:
+        db.close()
+    return sha.hexdigest()[:12]
 
 
 # --- M3: reciprocal rank fusion, a pure function -----------------------------

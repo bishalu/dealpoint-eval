@@ -22,6 +22,7 @@ from dealpoint.eval.spend import (
     read_ledger,
     realized_by_tag,
     realized_usd,
+    usage_per_case,
 )
 
 pytestmark = pytest.mark.gate_m2
@@ -309,3 +310,15 @@ def test_repeated_runs_at_one_commit_are_not_added_together(tmp_path):
         ledger, [{**call, "case_id": "c1", "ts": f"t{i}", "run_id": f"r{i}"} for i in range(2)]
     )
     assert per_case_usd("B", DEFAULT_MODEL, ledger_path=ledger)[0] == pytest.approx(0.02)
+
+
+def test_usage_of_mixed_up_cases_is_added_per_case_and_run(tmp_path):
+    ledger = tmp_path / "usage.jsonl"
+    same = {"arm": "E", "model": "claude-haiku-5-5"}
+    calls = [("r1", "c1"), ("r1", "c2"), ("r1", "c1"), ("r1", "c2"), ("r2", "c1"), ("r2", "c1")]
+    rows = [{**same, "run_id": run, "case_id": case, "usd": 0.01} for run, case in calls]
+    rows += [{**same, "arm": "W", "run_id": "r1", "case_id": "c1", "usd": 5}]
+    ledger.write_text("".join(json.dumps(row) + "\n" for row in rows))
+    assert usage_per_case("E", "claude-haiku-5-5", ledger)[0] == pytest.approx(0.02)
+    guess, basis = usage_per_case("A", "claude-haiku-5-5", ledger)
+    assert guess > 0 and "guess" in basis

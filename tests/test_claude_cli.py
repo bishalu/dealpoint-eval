@@ -54,6 +54,7 @@ sent = {{
     "folder": os.getcwd(),
     "files": os.listdir(),
     "env": dict(os.environ),
+    "own_group": os.getpgrp() == os.getpid(),
 }}
 with open(home / "sent.jsonl", "a") as fh:
     fh.write(json.dumps(sent) + "\\n")
@@ -201,6 +202,11 @@ def test_calls_start_in_one_empty_folder_outside_the_repository(tool):
     assert first["files"] == []
     assert not Path(first["folder"]).is_relative_to(REPO_ROOT)
     assert first["folder"] == second["folder"]  # the model is told its name
+
+
+def test_ctrl_c_does_not_reach_a_call_that_is_running(tool):
+    tool.client(ok()).chat(ASK, CLAUDE_MODEL)
+    assert tool.sent()[0]["own_group"]
 
 
 def test_a_folder_with_files_in_it_stops_the_run(tool, tmp_path, monkeypatch):

@@ -80,11 +80,12 @@ def _check(state: State) -> State:
         text = state["session"].doc.text
         quotes = [evidence.quote for evidence in answer.finding.evidence]
         answer.bad_quotes = [quote for quote in quotes if not locate_quote(quote, text)]
-    if weighing is not None:
+    if weighing is not None and weighing.first is None:
+        saved = answer.model_copy(update={"usage": state["session"].usage()})
         if weighing.draft is None:
-            weighing.draft = answer
-        elif weighing.first is None:
-            weighing.first = answer
+            weighing.draft = saved
+        else:
+            weighing.first = weighing.draft if weighing.error else saved
             if weighing.draft.finding and answer.finding and not weighing.error:
                 weighing.changed = weighing.draft.finding.answer != answer.finding.answer
     return {}

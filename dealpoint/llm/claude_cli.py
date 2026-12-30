@@ -384,6 +384,8 @@ class ClaudeClient:
                     env=_environment(),
                     timeout=self._timeout_s,
                     check=False,
+                    # Ctrl-C then reaches only us, and running cases can finish.
+                    process_group=0,
                 )
             except subprocess.TimeoutExpired as exc:
                 raise ApiError(f"no reply within {self._timeout_s:g} seconds") from exc

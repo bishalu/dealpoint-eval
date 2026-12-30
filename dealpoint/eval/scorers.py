@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import re
 
-from dealpoint.agent.schema import ExecutionRecord, Finding
+from dealpoint.agent.schema import ExecutionRecord, Finding, SavedAnswer
 from dealpoint.config import MIN_GOLD_OVERLAP_CHARS
 from dealpoint.corpus.document import Document
 from dealpoint.data.canonical import locate_quote
@@ -313,6 +313,39 @@ def score_case(
         "usd": usd(case, finding, record, canonical_text),
         "wall_ms": wall_ms(case, finding, record, canonical_text),
         "skill_adherence": skill_adherence(case, finding, record, canonical_text, doc=doc),
+    }
+
+
+def score_weighing(case: dict, record: ExecutionRecord, doc: Document | None) -> dict:
+    """The scores of version E's draft and of its first answer after the weighing.
+
+    Each is scored as if the case had ended there and nobody had checked the quotes: a quote
+    that is not in the agreement fails the citation, and the answer still counts as given. An
+    answer that could not be read ends as a forced abstention, as it does in version E.
+    None stands for an answer that the case never got to.
+    """
+    weighing = record.weighing
+
+    def score(answer: SavedAnswer | None) -> dict | None:
+        if answer is None:
+            return None
+        unread = answer.finding is None
+        finding = answer.finding or Finding(answer="ABSTAIN", rationale="")
+        usage = answer.usage or record.usage
+        ended_there = record.model_copy(
+            update={
+                "status": "ABSTAINED" if finding.answer == "ABSTAIN" else "ANSWERED",
+                "failure_reason": None,
+                "forced_abstention": "invalid_answer" if unread else None,
+                "usage": usage,
+                "wall_ms": usage.wall_ms,
+            }
+        )
+        return score_case(case, finding, ended_there, doc)
+
+    return {
+        "draft": score(weighing.draft if weighing else None),
+        "first": score(weighing.first if weighing else None),
     }
 
 

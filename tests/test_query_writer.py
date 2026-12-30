@@ -14,6 +14,7 @@ from dealpoint.config import MODEL_QUERIES_PATH, TOURNAMENT_QUERIES_PATH
 from dealpoint.data.questions import QUESTION_SPEC
 from dealpoint.eval import query_writer
 from dealpoint.eval.query_writer import QueryError, generate, load_queries, main
+from dealpoint.llm import claude_cli
 from dealpoint.llm.client import FakeClient, ScriptedTurn
 
 REPLY = ScriptedTurn(content=json.dumps({"query": "one"}))
@@ -155,3 +156,60 @@ def test_paid_queries_are_not_overwritten(tmp_path, capsys):
     out.write_text("{}")
     assert main([*MODEL, "--yes", "--out", str(out)], make_client=_no_client) == 1
     assert "exists already" in capsys.readouterr().err
+
+
+# --- through the `claude` tool ---------------------------------------------
+
+CLAUDE = ["--model", "claude-haiku-5-5", "--yes"]
+
+
+@pytest.fixture
+def claude(monkeypatch, tmp_path):
+    """The tool's replies, made up. Holds the usage ledger and what it was asked."""
+    monkeypatch.setattr(claude_cli, "claude_program", lambda: "/nowhere/claude")
+    monkeypatch.setattr(claude_cli, "tool_version", lambda _: "9.9.9")
+    monkeypatch.setattr(query_writer, "USAGE_LEDGER_PATH", tmp_path / "usage.jsonl")
+    monkeypatch.setenv("MAX_CLAUDE_USAGE_USD", "1")
+    monkeypatch.setenv("MAX_OPENROUTER_SPEND_USD", "0")
+    reply = {
+        "num_turns": 2,
+        "structured_output": {"query": "one"},
+        "modelUsage": {"claude-haiku-5-5": {"inputTokens": 9000, "costUSD": 0.001}},
+    }
+    monkeypatch.setattr(claude_cli.ClaudeClient, "_run", lambda *_: reply)
+    return reply
+
+
+def test_a_claude_model_writes_through_the_tool_and_says_how(claude, tmp_path):
+    out = tmp_path / "queries.json"
+    assert main([*CLAUDE, "--out", str(out)]) == 0
+    saved = json.loads(out.read_text())
+    assert (saved["model"], saved["effort"]) == ("claude-haiku-5-5", "medium")
+    assert saved["tool_version"] == "9.9.9"
+    assert load_queries(out)["q01"] == "one"
+    calls = (tmp_path / "usage.jsonl").read_text().splitlines()
+    assert [json.loads(call)["question_id"] for call in calls] == [q.id for q in QUESTION_SPEC]
+
+
+def test_the_usage_cap_holds_for_the_writer(claude, tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("MAX_CLAUDE_USAGE_USD", "0.05")
+    out = tmp_path / "queries.json"
+    assert main([*CLAUDE, "--out", str(out)]) == 1
+    assert "MAX_CLAUDE_USAGE_USD" in capsys.readouterr().err
+    assert not out.exists() and not (tmp_path / "usage.jsonl").exists()
+
+
+def test_a_usage_limit_saves_no_queries(claude, tmp_path, capsys):
+    claude |= {"is_error": True, "result": "You've hit your limit", "api_error_status": 429}
+    out = tmp_path / "queries.json"
+    assert main([*CLAUDE, "--out", str(out)]) == 1
+    assert "hit your limit" in capsys.readouterr().err
+    assert not out.exists()
+
+
+def test_the_tool_does_not_write_over_saved_queries_either(claude, tmp_path):
+    out = tmp_path / "queries.json"
+    out.write_text("{}")
+    assert main([*CLAUDE, "--out", str(out)]) == 1
+    assert out.read_text() == "{}"
+    assert not (tmp_path / "usage.jsonl").exists()
