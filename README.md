@@ -8,12 +8,13 @@ lawyers have checked.
 
 **So far, no version is measurably better than the simplest one.** On 24 hard questions, one search followed by one
 answer got 13 right. The versions that can search repeatedly, open sections and look up definitions got 9 to 12. With so
-few questions, those gaps could be chance. [Results](#results) has the details.
+few questions, those gaps could be chance. The simplest version also has help: a person wrote its search text for each
+question, while the others write their own. [Results](#results) has the details.
 
 ## An example
 
-> **Question, in plain words:** Does the agreement's definition of "Knowledge" cover only what people actually knew, or also what they
-> should have known?
+> **Question, in plain words:** Does the agreement's definition of "Knowledge" cover only what people actually knew, or
+> also what they should have known?
 >
 > **Agent (version D):** Actual knowledge.
 >
@@ -60,8 +61,8 @@ flowchart LR
 
 | Version | What it does |
 |---|---|
-| A | One search by meaning, then one answer |
-| B | An agent with three tools and at most eight tool calls |
+| A | One search by meaning, with search text a person wrote for that question, then one answer |
+| B | An agent that writes its own searches, with three tools and at most eight tool calls |
 | C | B, with keyword search added to search by meaning |
 | D | C, with a [written review procedure](skills/ma-deal-point-review/SKILL.md) to follow |
 
@@ -120,6 +121,8 @@ method was chosen on these same questions, so expect less on new ones.
   show.
 - **Hard questions.** They were picked because the most common answer to them is wrong, so scores on ordinary questions
   may differ.
+- **Version A has a head start.** Its search text was written by hand, so it shows what one good search can do, not what
+  a model manages alone.
 - **Not an untouched test.** The same questions were used to find faults in the code that runs the agent. The other 143
   have not been run.
 - **Not comparable to published MAUD scores.** There, the model is given the passage. Here, it has to find it.
