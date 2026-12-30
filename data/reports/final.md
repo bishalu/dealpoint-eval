@@ -103,6 +103,8 @@ In 30 more cases, the clause with the answer was deleted from the agreement. Onl
 
 Nobody was billed these prices. The runs used a Claude subscription, and both columns say what the same tokens cost at Anthropic's list prices. "Nothing cached" is the fair comparison. "As run" counts the cache of the command line tool. A token that is stored there costs 2 times the normal price, and one that is reused from there 0.1 times. So "as run" is higher where more was stored than reused, and lower where more was reused. Here 81% of all tokens read were stored and 19% were reused, and "as run" is higher for every version. How much is reused depends on the order of the cases. Both leave out calls that failed, and the failed attempts of cases that were run again.
 
+The model costs five times as much per token when a prompt is longer than 100,000 tokens. "Whole agreement, no search" goes over that in 121 cases and costs $0.0635 there, against $0.0083 for "Agent that weighs every answer". In the other 76 it costs $0.0100 against $0.0092, so there the agent saves little. Many questions about one agreement, asked in a row, could also reuse the stored agreement and make "Whole agreement, no search" much cheaper. That was not measured.
+
 ## What each step of the agent that weighs did
 
 | Step | Correct after it | Gained | Lost |
@@ -195,5 +197,5 @@ Correct and fully cited answers on the development cases:
 - **The model may know the answers.** The dataset has been public since January 2023, so it may have been in the training data. All versions share this, but it can raise every score.
 - **The written procedure gives a hint.** For five of the questions (form of payment, no-shop liability, ordinary course, Material Adverse Effect wording, fiduciary duties), the notes that "Agent, better search and a written procedure" reads list the most common answer first. The short notes that other versions get were made from these, without the lines that name the answers.
 - **Where the notes come from.** They were committed together with the first results on 24 of the test cases, so nothing proves that they were written without knowing those. The 143 other cases had not been run.
-- **Extra text in every prompt.** The command line tool adds a few lines of its own, such as the date and the operating system. They do not depend on the version.
+- **Extra text in every prompt.** The command line tool adds a few lines of its own, such as the date, the operating system and the email address of the account. They do not depend on the version.
 - **Questions by the author.** The plain wording of the questions was written for this project.

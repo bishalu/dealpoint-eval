@@ -100,8 +100,10 @@ def _assert_within_milestone_absolute(est_usd: float) -> None:
     try:
         absolute = float(absolute_raw)
         start = float(start_raw)
-    except ValueError:
-        return
+    except ValueError as exc:
+        raise MilestoneSpendCapError(
+            f"{MILESTONE_ABSOLUTE_ENV} and {MILESTONE_SPEND_START_ENV} must be plain numbers"
+        ) from exc
     from dealpoint.eval.spend import realized_usd
 
     realized = realized_usd()

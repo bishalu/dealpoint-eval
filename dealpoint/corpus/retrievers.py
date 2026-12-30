@@ -12,6 +12,7 @@ supplied nothing is imported and nothing is downloaded, which is what lets
 
 from __future__ import annotations
 
+import atexit
 import hashlib
 import json
 import sqlite3
@@ -94,7 +95,11 @@ class DenseRetriever:
         from qdrant_client import QdrantClient
 
         self._collection = collection
-        self._client = client if client is not None else QdrantClient(path=str(INDEX_DIR))
+        if client is None:
+            client = QdrantClient(path=str(INDEX_DIR))
+            # Closed before Python shuts down. Later, the client's own clean-up prints an error.
+            atexit.register(client.close)
+        self._client = client
         self._embedder = embedder if embedder is not None else self._build_default_embedder()
 
     @staticmethod

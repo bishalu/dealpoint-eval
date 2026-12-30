@@ -306,6 +306,12 @@ def test_a_reply_to_a_prompt_that_was_cut_short_is_refused(tool):
     assert client.chat(agreement, CLAUDE_MODEL).content
 
 
+def test_an_extra_turn_does_not_make_a_fully_read_prompt_look_cut_short(tool):
+    prompt = [{"role": "system", "content": "word " * 80_000}, ASK[1]]
+    reply = {**ok(ANSWER, tokens=130_000), "num_turns": 3}
+    assert tool.client(reply).chat(prompt, CLAUDE_MODEL).content
+
+
 def test_an_outage_is_tried_again_and_the_row_counts_it(tool):
     outage = failed("API Error: 500", 500)
     _, record = run_pipeline(

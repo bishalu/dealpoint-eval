@@ -1560,6 +1560,22 @@
     }
   },
   "preview": false,
+  "price_by_length": {
+    "over_limit": {
+      "n_cases": 58,
+      "usd_per_case_nothing_cached": {
+        "E": 0.006443286206896551,
+        "W": 0.06270796551724138
+      }
+    },
+    "up_to_limit": {
+      "n_cases": 0,
+      "usd_per_case_nothing_cached": {
+        "E": null,
+        "W": null
+      }
+    }
+  },
   "sets": {
     "development": {
       "most_common_answer": 34,

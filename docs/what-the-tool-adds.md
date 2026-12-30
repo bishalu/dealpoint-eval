@@ -59,7 +59,7 @@ The lines about files, Python and `curl` have no use here. The model gets no fil
 
 The model gets none of the tool's usual tools. It gets two others, with these descriptions:
 
-- `StructuredOutput`: "Use this tool to return your final response in the requested structured format. You MUST call this tool exactly once at the end of your response to provide the structured output." Its fields are the reply format that our code asks for. This is how every reply comes back. If a reply does not use it, the tool can ask again with one more line. In the test it never did.
+- `StructuredOutput`: "Use this tool to return your final response in the requested structured format. You MUST call this tool exactly once at the end of your response to provide the structured output." Its fields are the reply format that our code asks for. This is how every reply comes back. If a reply does not use it, the tool can ask again with one more line. In the test, one reply took an extra turn that may have been this (version B, case `contract_39__q11`).
 - `DeferredToolPlaceholder`: "Reserved placeholder that keeps deferred tool loading active; never call this tool."
 
 ## Settings

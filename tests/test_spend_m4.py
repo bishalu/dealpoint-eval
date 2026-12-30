@@ -99,6 +99,13 @@ def test_milestone_guard_noop_when_env_vars_absent(monkeypatch):
     _assert_within_milestone_absolute(100.0)  # must not raise
 
 
+def test_milestone_guard_refuses_a_cap_it_cannot_read(monkeypatch):
+    monkeypatch.setenv("DEALPOINT_MILESTONE_ABSOLUTE_USD", "$2.00")
+    monkeypatch.setenv("DEALPOINT_MILESTONE_SPEND_START_USD", "0")
+    with pytest.raises(MilestoneSpendCapError, match="plain numbers"):
+        _assert_within_milestone_absolute(0.01)
+
+
 def test_milestone_guard_raises_when_projected_exceeds_absolute(monkeypatch, tmp_path):
     ledger = tmp_path / "ledger.jsonl"
     _write_ledger(ledger, [{"usd": 2.0, "milestone_tag": "m4"}])

@@ -1,7 +1,7 @@
-"""Question spec block + system prompt shown to the model in every arm.
+"""The system prompt and the question, as every version of the agent sees them.
 
-No skill content here — that is M4. A reviewer checks this file for absence
-of any SKILL.md-derived rules.
+Nothing from `skills/` belongs here. Notes and procedures reach only the versions that
+should have them, through `dealpoint.agent.skill`.
 """
 
 from __future__ import annotations
@@ -35,12 +35,7 @@ def question_block(question: QuestionSpec) -> str:
 
 
 def question_spec_block(question: QuestionSpec, whole_clause: bool = False) -> str:
-    """The block shown in every arm: MAUD question, gloss, exact options, output contract.
-
-    For an out-of-scope counterfactual question (no fixed option list), call
-    `out_of_scope_question_block` directly instead -- this function is only
-    for the 12-question `QuestionSpec` spec.
-    """
+    """The question, its allowed answers and the form of the reply, the same in every version."""
     how_much = (
         ". Quote the whole clause that decides the answer, not only its key words"
         if whole_clause
@@ -55,18 +50,6 @@ def question_spec_block(question: QuestionSpec, whole_clause: bool = False) -> s
         "answer is ABSTAIN)\n"
         '  "rationale": at most 80 words, stating the option chosen and the clause it '
         "rests on"
-    )
-
-
-def out_of_scope_question_block(question_text: str) -> str:
-    """Free-form variant for out-of-scope counterfactual cases (no fixed option list)."""
-    return (
-        f"Question: {question_text}\n\n"
-        "This question may not be answerable from this merger agreement at all. If the "
-        "agreement genuinely does not address it, respond with:\n"
-        '  "answer": "ABSTAIN", "evidence": [], "rationale": <<=80 words explaining why>>\n'
-        "Otherwise answer with a short string, 1-3 verbatim evidence quotes with section "
-        "refs, and a rationale <=80 words."
     )
 
 

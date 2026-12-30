@@ -241,6 +241,27 @@ def uncached_price(call: dict, model: str) -> float:
     return (call["input_tokens"] * price_in + call["output_tokens"] * price_out) / 1e6
 
 
+def price_by_length(runs: dict[str, list[dict]], model: str) -> dict:
+    """List price per case, apart for agreements that take W over the limit for long prompts."""
+    is_long = {
+        row["case_id"]: any(
+            call["input_tokens"] / call["attempts"] > LONG_PROMPT_TOKENS
+            for call in row["record"].get("calls", [])
+        )
+        for row in runs["W"]
+    }
+    split = {}
+    for name, wanted in (("up_to_limit", False), ("over_limit", True)):
+        cases = {case for case, long in is_long.items() if long == wanted}
+        usd = {}
+        for arm in ("E", "W"):
+            rows = [row for row in runs[arm] if row["case_id"] in cases]
+            calls = [call for row in rows for call in row["record"].get("calls", [])]
+            usd[arm] = sum(uncached_price(c, model) for c in calls) / len(rows) if rows else None
+        split[name] = {"n_cases": len(cases), "usd_per_case_nothing_cached": usd}
+    return split
+
+
 def effort_and_cost(rows: list[dict], model: str) -> dict:
     """Calls and list price per case, over every case that was run."""
     calls = [call for row in rows for call in row["record"].get("calls", [])]
@@ -578,6 +599,7 @@ def build_report(
         "effort_and_cost": {
             arm: effort_and_cost(each, settings["model"]) for arm, each in runs.items()
         },
+        "price_by_length": price_by_length(runs, settings["model"]),
         "steps_of_the_weighing_agent": {
             name: steps_of_e(each, runs["E"], runs["A1"]) for name, each in sets.items()
         },
@@ -903,6 +925,30 @@ def _cost(report: dict) -> list[str]:
             f"fair comparison. {_as_run(report)} Both leave out calls that failed, and the failed "
             "attempts of cases that were run again."
         ),
+        *_long_prompts(report),
+    ]
+
+
+def _long_prompts(report: dict) -> list[str]:
+    """How much of the price of W comes from the higher price of long prompts."""
+    short, long = (report["price_by_length"][name] for name in ("up_to_limit", "over_limit"))
+    if not (short["n_cases"] and long["n_cases"]):
+        return []
+    prices = [
+        _usd(group["usd_per_case_nothing_cached"][arm])
+        for group in (short, long)
+        for arm in ("W", "E")
+    ]
+    whole, agent = report["versions"]["W"], report["versions"]["E"]
+    return [
+        (
+            f"The model costs five times as much per token when a prompt is longer than "
+            f'{LONG_PROMPT_TOKENS:,} tokens. "{whole}" goes over that in {long["n_cases"]} cases '
+            f"and costs {prices[2]} there, against {prices[3]} for \"{agent}\". In the other "
+            f"{short['n_cases']} it costs {prices[0]} against {prices[1]}, so there the agent "
+            "saves little. Many questions about one agreement, asked in a row, could also reuse "
+            f'the stored agreement and make "{whole}" much cheaper. That was not measured.'
+        )
     ]
 
 
@@ -1114,7 +1160,8 @@ def _limits(report: dict) -> list[str]:
         ),
         (
             "**Extra text in every prompt.** The command line tool adds a few lines of its own, such "
-            "as the date and the operating system. They do not depend on the version."
+            "as the date, the operating system and the email address of the account. They do not "
+            "depend on the version."
         ),
         (
             "**Questions by the author.** The plain wording of the questions was written for this "

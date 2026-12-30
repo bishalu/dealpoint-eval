@@ -406,10 +406,12 @@ class ClaudeClient:
         """Refuse a reply from another model, or to a prompt that the tool cut short."""
         if usage["model"] != model:
             raise ApiError(f"asked {model}, but {usage['model'] or 'no model'} replied")
-        read = usage["input_tokens"] / usage["attempts"]
+        # Not divided by `attempts`: that is only read off the number of turns, and an extra turn
+        # does not always read the prompt again.
+        read = usage["input_tokens"]
         if read * CLAUDE_MAX_CHARS_PER_TOKEN < sent_chars:
             raise ClaudeRequestError(
-                f"the model read {read:.0f} tokens, too few for {sent_chars} characters"
+                f"the model read {read} tokens, too few for {sent_chars} characters"
             )
 
     def _log(self, model: str, usage: dict | None, started: float, outcome: str) -> None:

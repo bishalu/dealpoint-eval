@@ -5,15 +5,19 @@
 An AI agent that answers a lawyer's question about a 50,000-word merger agreement and quotes the clause that proves it.
 And a test, planned and published before it ran, of whether the agent is worth having.
 
-**What the test found, on 143 new questions with one small model (Claude Haiku 5.5):**
+**What the test found, on 143 new cases (12 questions about 15 agreements) with one small model, Claude Haiku 5.5:**
 
 - **The agent beats one good search.** It got 123 right and one search got 105. That is 12.6 points more, with a 95%
   interval from 4.6 to 21.2.
 - **It was not shown to be more accurate than reading everything.** The same model with the whole agreement in its prompt
   got 119, and a gap of 4 can be chance. This test found no evidence that the agent is needed to be accurate on documents
-  of this size. What it saves is money: about a fifth of the list price per question.
+  of this size.
+- **It can be cheaper, for long agreements.** A single question costs $0.0087 at list price, against $0.0429 for reading
+  everything. Most of that gap comes from agreements over 100,000 tokens, where this model's price per token is five times
+  higher. On the shorter ones it is $0.0092 against $0.0100.
 - **It is bad at saying "that is not in here".** With the clause deleted from the agreement, it still gave an answer in
-  23 of 30 cases. Reading everything did so in 15.
+  23 of 30 cases, the most of any version. Reading everything did so in 15. Some of these cases may still be answerable:
+  in 18 of the 23 it gave the lawyers' original answer, with quotes from the text that was left.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/score-and-price-dark.svg">
@@ -89,7 +93,11 @@ could not use it. An unfinished question is a miss. Code checks all of this, not
 
 - **Does weighing help?** Not shown. E got 6 more right than E1, which can be chance (p = 0.26), and costs nearly twice as
   much. E1 is the better buy if price matters.
-- **On all 167 test questions,** which include 24 that informed the design, E and the whole agreement both got 140.
+- **How much of the lead is citations?** Part of it. Counting only the answer, it is 130 against 118 for one search. The
+  agent has to correct a quote that is not in the agreement, and one search gets no such chance.
+- **Is any agent better than one search?** No. B and C, which get no notes, got 109 against 105. That can be chance.
+- **On the 24 hard questions from earlier runs,** which informed the design, E got 17, the same as one search. The whole
+  agreement got 21. On all 167 questions, E and the whole agreement both got 140.
 
 [The full report](data/reports/final.md) has every comparison, the results per question and what each step gained or lost.
 
@@ -104,7 +112,8 @@ could not use it. An unfinished question is a miss. Code checks all of this, not
 - **The answers are not mine.** They come from [MAUD](https://zenodo.org/records/7500064), a public dataset of 152 merger
   agreements by The Atticus Project. Trained law students labelled it and an experienced lawyer checked each label
   ([the paper](https://arxiv.org/abs/2301.00876)).
-- **Every answer is saved** in `data/results/`, and one free command recomputes the report from them.
+- **Every answer is saved** in `data/results/`, and `just final-report test` recomputes the report from them, free and
+  without a key.
 
 ## Limits
 
@@ -112,8 +121,8 @@ could not use it. An unfinished question is a miss. Code checks all of this, not
 - **Not all new.** The 143 questions had never been run, but 12 of the 15 agreements were used in earlier runs, with other
   questions.
 - **The model may have seen the answers.** MAUD has been public since January 2023. That can raise every score.
-- **Close is a generous word.** The agent counts as close to the whole agreement because the test rules out that it is 10
-  points or more behind. That limit was set before the test, but after the first practice scores were known.
+- **Prices assume single questions.** Many questions about one agreement, asked in a row, could reuse the stored agreement
+  and make reading everything much cheaper. That was not measured.
 - **The notes are not blind.** They were committed together with the first results on the 24 questions named above, so
   nothing proves that they were written without knowing those. The 143 had not been run.
 - **A Claude subscription, not the API.** The calls went through the `claude` command line tool, which

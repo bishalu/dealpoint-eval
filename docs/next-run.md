@@ -144,3 +144,9 @@ This was made on 2026-12-30, after the test. It changes labels and explanations 
    - The report said that the price "as run" is lower where text is reused. In the test it is higher for every version. The command line tool stores most of each prompt in a cache, which costs twice the normal price, and only 19% of the tokens were reused. The report now explains this and says which way it came out.
 
 The same change added the interval of each version's share, and the figures behind these explanations, to the JSON files.
+
+A review of the repository after the test found more. No score was changed because of it.
+
+5. **The price of the whole agreement needed an explanation.** The report now says how much of it comes from the higher price of prompts over 100,000 tokens.
+6. **One reply was refused by mistake, probably.** In `contract_39__q11`, version B, the program took a reply for one to a prompt that was cut short, and the case counts as a miss. The check divided the tokens by a number of attempts that is only a guess. Version B could have 110 correct answers instead of 109. The check is corrected for later runs, and the row stays as it is.
+7. **A model that is told that its answer was invalid does not see that answer again.** It sees the error and everything before it. This is the same for every version and is left as it is.

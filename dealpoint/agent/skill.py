@@ -1,10 +1,7 @@
-"""The M4 skill: `SKILL.md` + per-question playbooks, injected in arm D only.
+"""The written help that some versions of the agent get, read from `skills/`.
 
-Pure, no I/O beyond reading the committed files under `skills/`
-(`dealpoint.config.SKILL_DIR`). `skill_block()` is the only function that
-composes the skill into a prompt -- and `dealpoint.agent.loop` is the only
-caller, so `dealpoint.agent.prompts` stays free of skill content (spec
-deliverable 1; see `tests/test_prompts.py`).
+Version D gets the review procedure and a playbook for the question. A1, E1, E and W get only
+the short notes. `dealpoint.agent.versions` decides who gets what.
 """
 
 from __future__ import annotations
