@@ -1,6 +1,6 @@
 """M6 report: `data/reports/pareto.json` + `pareto.md` + `pareto.svg` +
-README PARETO block (spec deliverable 4). Quality is the headline of
-docs/scoring.md; the README gets one table, and the detail stays in pareto.md.
+PARETO block of docs/results-earlier.md (spec deliverable 4). Quality is the headline of
+docs/scoring.md; that page gets one table, and the detail stays in pareto.md.
 
 Same discipline as `dealpoint.eval.report`: a pure builder over already-
 loaded rows (`build_pareto_report`), plus thin disk-driven loaders in
@@ -13,12 +13,12 @@ from __future__ import annotations
 
 import json
 import math
-import re
 from collections import defaultdict
 from collections.abc import Sequence
 from pathlib import Path
 
 from dealpoint.config import (
+    EARLIER_RESULTS_PATH,
     JUDGE_SCORES_PATH,
     M6_ENVELOPE_USD,
     M6_TARGET_USD,
@@ -26,7 +26,6 @@ from dealpoint.config import (
     PARETO_MD_PATH,
     PARETO_SLATE_PATH,
     PARETO_SVG_PATH,
-    README_PATH,
     from_repo_path,
     to_repo_path,
 )
@@ -35,16 +34,14 @@ from dealpoint.eval.results_file import ResultsFileError, read_rows
 from dealpoint.eval.scoreboard import (
     assigned_cases,
     compare_all,
+    earlier_models,
     on_shared_cases,
-    readme_models,
     render,
     score_leg,
+    write_block,
 )
 
 DIMENSIONS: tuple[str, ...] = ("reasoning", "evidence", "trajectory", "professional")
-
-README_BEGIN = "<!-- BEGIN PARETO -->"
-README_END = "<!-- END PARETO -->"
 
 
 # --- pure: percentiles -------------------------------------------------
@@ -700,27 +697,6 @@ def render_svg(report: dict) -> str:
     return "\n".join(svg_lines) + "\n"
 
 
-# --- README block ----------------------------------------------------------
-
-
-def regenerate_readme_pareto(report: dict, readme_path: Path = README_PATH) -> None:
-    block = readme_models(**report["scoreboard"])
-    if readme_path.exists():
-        text = readme_path.read_text(encoding="utf-8")
-    else:
-        text = "# dealpoint-eval\n\n"
-    pattern = re.compile(re.escape(README_BEGIN) + r".*?" + re.escape(README_END), re.DOTALL)
-    replacement = f"{README_BEGIN}\n{block}\n{README_END}"
-    if pattern.search(text):
-        text = pattern.sub(replacement, text)
-    else:
-        text = (
-            text.rstrip("\n")
-            + f"\n\n## Model cost/quality Pareto (M6)\n\n{replacement}\n"
-        )
-    readme_path.write_text(text, encoding="utf-8")
-
-
 # --- disk-driven pipeline ---------------------------------------------------
 
 
@@ -747,7 +723,7 @@ def generate_report(
     out_json: Path = PARETO_JSON_PATH,
     out_md: Path = PARETO_MD_PATH,
     out_svg: Path = PARETO_SVG_PATH,
-    readme_path: Path = README_PATH,
+    page_path: Path = EARLIER_RESULTS_PATH,
 ) -> dict:
     """Rebuild the report from committed files alone: no clock, commit or machine paths."""
     from dealpoint.eval.pareto_slate import PARETO_CANDIDATES, PARETO_NOT_RUN
@@ -1023,7 +999,7 @@ def generate_report(
 
     out_md.write_text(render_markdown(report), encoding="utf-8")
     out_svg.write_text(render_svg(report), encoding="utf-8")
-    regenerate_readme_pareto(report, readme_path)
+    write_block(page_path, "PARETO", earlier_models(**report["scoreboard"]))
 
     return report
 

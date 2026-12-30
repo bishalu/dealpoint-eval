@@ -370,6 +370,43 @@ def test_each_gain_and_loss_goes_to_the_step_that_made_it():
     assert "| Changed after weighing | 2 | 1 | 4 |" in fr.render(report)
 
 
+def test_answers_that_broke_the_format_are_counted_apart():
+    none = dict.fromkeys(RIGHT)
+    paths = [  # whether the draft and the next answer could be used, and the three scores
+        (True, False, RIGHT, none, RIGHT),  # lost by its format, and won back
+        (True, False, RIGHT, none, WRONG),  # the same, but not won back
+        (False, False, none, none, RIGHT),
+        (True, True, RIGHT, MISQUOTED, RIGHT),  # a quote was not in the agreement
+        (True, True, RIGHT, WRONG, WRONG),  # the model changed its mind
+        (False, True, none, RIGHT, RIGHT),
+        (True, True, WRONG, RIGHT, RIGHT),
+    ]
+    cases = CASES[: len(paths)]
+    runs = make_runs(cases)
+    for n, (draft_usable, first_usable, draft, first, final) in enumerate(paths):
+        usable = {"finding": {"answer": "Yes"}}
+        weighing = {
+            "draft": usable if draft_usable else {"finding": None},
+            "first": usable if first_usable else {"finding": None},
+            "changed": False,
+        }
+        row = make_row(cases[n], "E", final, record={"weighing": weighing})
+        runs["E"][n] = row | {"weighing_scores": {"draft": draft, "first": first}}
+    report = report_on(cases, runs)
+    assert report["steps_of_the_weighing_agent"]["new"]["of_these_by_an_unusable_answer"] == {
+        "gained_by_weighing": ["c5"],
+        "lost_by_weighing": ["c0", "c1"],
+        "gained_by_repair": ["c0", "c2"],
+    }
+    page = fr.render(report)
+    assert "| Changed by sending an answer back | 5 | 3 | 0 |" in page
+    assert "3 cases gained by sending an answer back, 2 had an answer that could not be used" in page
+    assert "and 1 a quote that is not in the agreement." in page
+    assert "4 cases lost after weighing, 2 had an answer that could not be used, and 1 of" in page
+    assert "Of the 2 cases gained after weighing, 1 had a draft that could not be used." in page
+    assert "by sending an answer back, " not in fr.render(report_on(CASES, make_runs(CASES)))
+
+
 def test_a_row_of_the_weighing_agent_without_its_step_scores_is_refused():
     runs = make_runs(CASES)
     del runs["E"][3]["weighing_scores"]
@@ -407,6 +444,28 @@ def test_cost_is_shown_twice_and_named_as_list_price():
     page = fr.render(report)
     assert "| Whole agreement, no search | 2.0 | 20 of 20 | $0.0201 | $0.0040 |" in page
     assert "Nobody was billed these prices" in page
+
+
+@pytest.mark.parametrize(
+    ("changes", "words"),
+    [
+        ({arm: 0.0002 for arm in fr.VERSIONS}, 'and "as run" is higher for every version.'),
+        ({arm: 0.0001 for arm in fr.VERSIONS}, 'and "as run" is lower for every version.'),
+        (
+            {arm: 0.0002 for arm in fr.VERSIONS} | {"W": 0.0001, "A": 0.0001},
+            "is lower for One search, prepared text; Whole agreement, no search.",
+        ),
+    ],
+)
+def test_the_page_says_in_which_direction_the_cache_changed_the_price(changes, words):
+    runs = make_runs(CASES)
+    for arm, usd in changes.items():
+        call = {**CALL, "cache_write_tokens": 600, "cached_tokens": 250, "usd": usd}
+        for row in runs[arm]:  # $0.00015 with nothing cached
+            row["record"]["calls"] = [call]
+    page = fr.render(report_on(CASES, runs))
+    assert words in page
+    assert "60% of all tokens read were stored and 25% were reused" in page
 
 
 def test_the_page_tells_how_the_run_went():

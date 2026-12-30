@@ -1,8 +1,9 @@
 """Turns the saved rows of the final comparison into its report. Needs no key and no dataset.
 
-`python -m dealpoint.eval.final_report test|dev [--preview]`
+`python -m dealpoint.eval.final_report test|dev [--preview] [--readme]`
 
-- `test` writes `data/reports/final.json` and `final.md`.
+- `test` writes `data/reports/final.json` and `final.md`. With `--readme` it also writes the
+  README's table and chart, see `final_readme.py`.
 - `dev` writes `final_dev.json` and `final_dev.md`, from the development cases.
 - `--preview` accepts an unfinished run and writes `final_preview.*` or `final_dev_preview.*`.
 
@@ -32,10 +33,17 @@ from dealpoint.config import (
     from_repo_path,
 )
 from dealpoint.data.questions import QUESTION_BY_ID
+from dealpoint.eval import final_readme
 from dealpoint.eval.cases import load_case_set
-from dealpoint.eval.paired_comparison import SIGNIFICANCE, compare, result
+from dealpoint.eval.paired_comparison import (
+    SIGNIFICANCE,
+    bootstrap_interval,
+    compare,
+    correct_by_case,
+    result,
+)
 from dealpoint.eval.results_file import SETTINGS, ResultsFileError, read_rows
-from dealpoint.eval.scoreboard import table
+from dealpoint.eval.scoreboard import percent, table
 from dealpoint.eval.scoring_rule import (
     ANSWERABLE,
     REDACTED,
@@ -86,6 +94,9 @@ FIXED = {"deciding": ("A1", "E"), "whole_agreement": ("W", "E"), "weighing": ("E
 # LONG_PROMPT_TOKENS, and for longer ones. https://platform.claude.com/docs/en/about-claude/pricing
 LIST_PRICES = {"claude-haiku-5-5": ((0.10, 0.50), (0.50, 2.50))}
 LONG_PROMPT_TOKENS = 100_000
+# What a cached token costs, as a multiple of the price of a token read. The tool asks for
+# text to be kept for an hour, which costs more to write than the default five minutes.
+CACHE_WRITE, CACHE_READ = 2, 0.1
 
 # The agent is close to the whole agreement if the interval leaves out a deficit this large.
 CLOSE_MARGIN = 0.10
@@ -93,7 +104,8 @@ CLOSE_MARGIN = 0.10
 E_STEPS = {
     "draft": "Draft",
     "weighing": "Changed after weighing",
-    "repair": "Changed by repairing quotes",
+    # An answer goes back if a quote is not in the agreement, or if it cannot be used at all.
+    "repair": "Changed by sending an answer back",
 }
 
 
@@ -242,6 +254,8 @@ def effort_and_cost(rows: list[dict], model: str) -> dict:
         "calls_per_case": per_case(len(calls)),
         "tokens_in_per_case": per_case(sum(call["input_tokens"] for call in calls)),
         "tokens_out_per_case": per_case(sum(call["output_tokens"] for call in calls)),
+        "tokens_cached_per_case": per_case(sum(call["cache_write_tokens"] for call in calls)),
+        "tokens_reused_per_case": per_case(sum(call["cached_tokens"] for call in calls)),
         "usd_per_case_nothing_cached": per_case(sum(uncached_price(c, model) for c in calls)),
         "usd_per_case_as_run": per_case(sum(call["usd"] for call in calls)),
         "extra_attempts_inside_the_tool": sum(call["attempts"] - 1 for call in calls),
@@ -253,6 +267,12 @@ def effort_and_cost(rows: list[dict], model: str) -> dict:
             sorted(Counter(s for r in rows for s in r["record"].get("harness_steps", {})).items())
         ),
     }
+
+
+def _unusable(row: dict, answer: str) -> bool:
+    """Whether version E's "draft" or "first" answer after weighing broke the required format."""
+    saved = (row["record"].get("weighing") or {}).get(answer)
+    return saved is not None and saved["finding"] is None
 
 
 def steps_of_e(cases: list[dict], rows: list[dict], rival_rows: list[dict]) -> dict:
@@ -308,6 +328,13 @@ def steps_of_e(cases: list[dict], rows: list[dict], rival_rows: list[dict]) -> d
         },
         "gained": gained,
         "lost": lost,
+        # In these the model did not think again: an answer that broke the format was replaced
+        # by one that did not, or the other way round.
+        "of_these_by_an_unusable_answer": {
+            "gained_by_weighing": [c for c in gained["weighing"] if _unusable(by_id[c], "draft")],
+            "lost_by_weighing": [c for c in lost["weighing"] if _unusable(by_id[c], "first")],
+            "gained_by_repair": [c for c in gained["repair"] if _unusable(by_id[c], "first")],
+        },
         "stopped_before_an_answer_after_weighing": n_stopped,
         "different_answer_after_weighing": {
             name: answers[name] for name in ("became_right", "became_wrong", "still_wrong")
@@ -536,6 +563,12 @@ def build_report(
         "main_set": main_set,
         "agreements_used_earlier": len(agreements & seen),
         "comparisons": compare_versions(main_cases, runs, stage, preview),
+        "correct_interval": {
+            arm: bootstrap_interval(
+                main_cases, correct_by_case(main_cases, _rows_for(main_cases, each))
+            )
+            for arm, each in runs.items()
+        },
         "sets": {name: describe_set(each, runs, count_answers) for name, each in sets.items()},
         "clause_deleted": {
             name: describe_set(each, runs, count_abstentions)
@@ -808,6 +841,36 @@ def _sets(report: dict) -> list[str]:
     return lines
 
 
+def _as_run(report: dict) -> str:
+    """Why the two prices differ, and in which direction they did."""
+    costs = report["effort_and_cost"]
+    ways: dict[str, list[str]] = {"higher": [], "lower": [], "the same": []}
+    read = written = reused = 0.0
+    for arm, cost in costs.items():
+        if not (n := cost["n_cases_run"]):
+            continue
+        change = cost["usd_per_case_as_run"] - cost["usd_per_case_nothing_cached"]
+        # Prices are sums of fractions, so two equal ones can differ in the last digit.
+        way = "the same" if abs(change) < 1e-9 else "higher" if change > 0 else "lower"
+        ways[way].append(report["versions"][arm])
+        read += n * cost["tokens_in_per_case"]
+        written += n * cost["tokens_cached_per_case"]
+        reused += n * cost["tokens_reused_per_case"]
+    found = {way: names for way, names in ways.items() if names}
+    if len(found) == 1:
+        result = f"is {next(iter(found))} for every version"
+    else:
+        result = ", and ".join(f"is {way} for {'; '.join(names)}" for way, names in found.items())
+    return (
+        '"As run" counts the cache of the command line tool. A token that is stored there costs '
+        f"{CACHE_WRITE} times the normal price, and one that is reused from there {CACHE_READ} "
+        'times. So "as run" is higher where more was stored than reused, and lower where more was '
+        f"reused. Here {percent(written / read)} of all tokens read were stored and "
+        f'{percent(reused / read)} were reused, and "as run" {result}. How much is reused depends '
+        "on the order of the cases."
+    )
+
+
 def _cost(report: dict) -> list[str]:
     main = report["sets"][report["main_set"]]
     rows = []
@@ -837,11 +900,42 @@ def _cost(report: dict) -> list[str]:
         (
             "Nobody was billed these prices. The runs used a Claude subscription, and both columns "
             'say what the same tokens cost at Anthropic\'s list prices. "Nothing cached" is the '
-            'fair comparison. "As run" is lower where a call could reuse text that an earlier call '
-            "had sent, which depends on the order of the cases. Both leave out calls that failed, "
-            "and the failed attempts of cases that were run again."
+            f"fair comparison. {_as_run(report)} Both leave out calls that failed, and the failed "
+            "attempts of cases that were run again."
         ),
     ]
+
+
+def _sent_back(steps: dict) -> str:
+    """How much of the table is about the form of an answer and not about its content."""
+    gained, lost = steps["gained"], steps["lost"]
+    unusable = steps["of_these_by_an_unusable_answer"]
+    said = [
+        (
+            "An answer is sent back if a quote in it is not in the agreement, or if it cannot be used "
+            "at all, because it breaks the required format."
+        )
+    ]
+    if n := len(gained["repair"]):
+        n_unusable = len(unusable["gained_by_repair"])
+        said.append(
+            f"Of the {_count(n, 'case')} gained by sending an answer back, {n_unusable} had an "
+            f"answer that could not be used and {n - n_unusable} a quote that is not in the "
+            "agreement."
+        )
+    if by_format := unusable["lost_by_weighing"]:
+        won_back = len(set(by_format) & set(gained["repair"]))
+        said.append(
+            f"Of the {_count(len(lost['weighing']), 'case')} lost after weighing, {len(by_format)} "
+            f"had an answer that could not be used, and {won_back} of these were won back when it "
+            "was sent back."
+        )
+    if by_format := unusable["gained_by_weighing"]:
+        said.append(
+            f"Of the {_count(len(gained['weighing']), 'case')} gained after weighing, "
+            f"{len(by_format)} had a draft that could not be used."
+        )
+    return " ".join(said)
 
 
 def _steps(report: dict) -> list[str]:
@@ -864,6 +958,7 @@ def _steps(report: dict) -> list[str]:
             "table does not show that weighing helps. Only the comparison with the agent without "
             "that step can."
         ),
+        _sent_back(steps),
     ]
     if n := steps["stopped_before_an_answer_after_weighing"]:
         lines.append(f"{_count(n, 'case')} stopped between the draft and the next answer.")
@@ -1073,9 +1168,14 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m dealpoint.eval.final_report")
     parser.add_argument("stage", choices=sorted(REPORT_NAMES))
     parser.add_argument("--preview", action="store_true", help="accept an unfinished run")
+    parser.add_argument("--readme", action="store_true", help="also write the README's table")
     args = parser.parse_args(argv)
+    if args.readme and (args.stage != "test" or args.preview):
+        parser.error("the README shows only the finished test")
     try:
         written = generate(args.stage, args.preview)
+        if args.readme:
+            written += final_readme.write(_read_json(written[0]))
     except (ReportError, ResultsFileError, ValueError) as exc:
         print(exc, file=sys.stderr)
         return 1

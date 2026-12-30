@@ -313,6 +313,13 @@ TEST_SUBSET_V1_PATH = EVAL_DIR / "test_subset_v1.json"
 FOUR_ARM_JSON_PATH = REPORTS_DIR / "four_arm.json"
 FOUR_ARM_MD_PATH = REPORTS_DIR / "four_arm.md"
 README_PATH = REPO_ROOT / "README.md"
+# The runs before the final comparison. Their generators write here and not into the README.
+EARLIER_RESULTS_PATH = REPO_ROOT / "docs" / "results-earlier.md"
+# GitHub shows a README on a light or a dark page, so its chart exists in both colours.
+FINAL_CHART_PATHS = {
+    theme: REPO_ROOT / "docs" / "images" / f"score-and-price-{theme}.svg"
+    for theme in ("light", "dark")
+}
 
 # --- Milestone 4.1: execution-reliability repair and four-arm v2 re-run ----
 M4_1_MILESTONE_TAG = "m4_1"

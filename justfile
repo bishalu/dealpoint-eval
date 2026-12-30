@@ -78,12 +78,12 @@ final-usage STAGE:
 
 # ── 3. Rebuild saved files ─────────────────────────────────────────────────
 
-# rebuild the comparison of the four agent versions, and its README section
+# rebuild the earlier comparison of four versions, and its table in docs/results-earlier.md
 [group('3. Rebuild reports and saved files (free)')]
 report:
     uv run python -m dealpoint.eval.report
 
-# rebuild the report of the final comparison: just final-report test (or dev; add --preview for an unfinished run)
+# rebuild the report of the final comparison: just final-report test (or dev; --preview for an unfinished run, --readme for the README's table and chart)
 [group('3. Rebuild reports and saved files (free)')]
 final-report *ARGS:
     uv run python -m dealpoint.eval.final_report "$@"
@@ -93,7 +93,7 @@ final-report *ARGS:
 calibration:
     uv run python -m dealpoint.eval.calibration
 
-# rebuild the model cost and quality report, its chart, and its README section
+# rebuild the model cost and quality report, its chart, and its table in docs/results-earlier.md
 [group('3. Rebuild reports and saved files (free)')]
 pareto-report:
     uv run python -m dealpoint.eval.pareto_report

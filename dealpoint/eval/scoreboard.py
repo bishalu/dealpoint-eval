@@ -1,4 +1,4 @@
-"""Tables under the rule of docs/scoring.md, for the reports and the README.
+"""Tables under the rule of docs/scoring.md, for the reports and docs/results-earlier.md.
 
 A leg is one version of the system run on one model:
 `{"name", "version", "model", "cases", "rows"}`, where `cases` are the cases it was
@@ -8,6 +8,7 @@ assigned, whether or not a row exists for each.
 from __future__ import annotations
 
 import itertools
+from pathlib import Path
 
 from dealpoint.eval.paired_comparison import (
     bootstrap_interval,
@@ -253,8 +254,18 @@ column and not with the headline.
 """.split("\n")
 
 
-def readme_results(scores: list[dict], comparisons: list[dict]) -> str:
-    """The README's table of versions."""
+def write_block(path: Path, name: str, text: str) -> None:
+    """Replace what stands between the page's BEGIN and END markers of this name."""
+    begin, end = f"<!-- BEGIN {name} -->\n", f"\n<!-- END {name} -->"
+    page = path.read_text(encoding="utf-8")
+    if page.count(begin) != 1 or page.count(end) != 1:
+        raise ValueError(f"{path} must have one {name} block")
+    before, rest = page.split(begin)
+    path.write_text(before + begin + text + end + rest.split(end)[1], encoding="utf-8")
+
+
+def earlier_versions(scores: list[dict], comparisons: list[dict]) -> str:
+    """The table of versions in docs/results-earlier.md, with links from that folder."""
     rows = [
         [
             s["name"],
@@ -279,7 +290,7 @@ def readme_results(scores: list[dict], comparisons: list[dict]) -> str:
     return f"""\
 Correct means the right answer, with every quote found word for word in the agreement and at \
 least one quote from the lawyers' passage. A case that a version did not finish is a miss \
-([the full rule]({RULE_PATH})).
+([the full rule](scoring.md)).
 
 {table(header, rows)}
 
@@ -287,11 +298,11 @@ Comparing versions on the same model: {closest_call(comparisons)} The 24 cases c
 common answer to them is wrong, and were also used to find faults in the runner, so they are \
 neither typical nor an untouched test. The rows with 12 cases cover half of them, so compare \
 those only with each other. All outcomes and tests are in \
-[data/reports/four_arm.md](data/reports/four_arm.md)."""
+[data/reports/four_arm.md](../data/reports/four_arm.md)."""
 
 
-def readme_models(scores: list[dict], shared: list[dict], comparisons: list[dict]) -> str:
-    """The README's table of models. `shared` scores the cases that all of them ran."""
+def earlier_models(scores: list[dict], shared: list[dict], comparisons: list[dict]) -> str:
+    """The table of models in docs/results-earlier.md. `shared` scores the cases that all ran."""
     n_shared = shared[0]["n_answerable"]
     rows = [
         [
@@ -313,8 +324,8 @@ def readme_models(scores: list[dict], shared: list[dict], comparisons: list[dict
         "cost per case",
     ]
     return f"""\
-Version D with only the model changed, scored by [the same rule]({RULE_PATH}). \
-Comparing every pair: {closest_call(comparisons)} Details are in [data/reports/pareto.md](data/reports/pareto.md).
+Version D with only the model changed, scored by [the same rule](scoring.md). \
+Comparing every pair: {closest_call(comparisons)} Details are in [data/reports/pareto.md](../data/reports/pareto.md).
 
 {table(header, rows)}"""
 

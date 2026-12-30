@@ -1,6 +1,6 @@
 """Report generator: `data/reports/four_arm.json` + `four_arm.md`, and the
-README Results block (`just report`). The headline is the rule in docs/scoring.md,
-computed by `dealpoint.eval.scoreboard`. The other metrics here are secondary.
+table of versions in docs/results-earlier.md (`just report`). The headline is the rule in
+docs/scoring.md, computed by `dealpoint.eval.scoreboard`. The other metrics here are secondary.
 
 Input is the manifest `dealpoint.eval.four_arm_sweep` writes (one entry per
 metered leg: model, arm, tranche, n_cases, est/realized cost, the result
@@ -15,12 +15,12 @@ from __future__ import annotations
 
 import itertools
 import json
-import re
 from pathlib import Path
 
 from dealpoint.config import (
     ARM_ORDER,
     ARMS,
+    EARLIER_RESULTS_PATH,
     FOUR_ARM_JSON_PATH,
     FOUR_ARM_MANIFEST_V1_PATH,
     FOUR_ARM_MD_PATH,
@@ -32,7 +32,6 @@ from dealpoint.config import (
     M4_ENVELOPE_USD,
     M4_MAX_USD,
     M4_TARGET_USD,
-    README_PATH,
     VERSIONS_JSON_PATH,
     from_repo_path,
     to_repo_path,
@@ -43,9 +42,10 @@ from dealpoint.eval.results_file import ResultsFileError, read_rows
 from dealpoint.eval.scoreboard import (
     assigned_cases,
     compare_all,
-    readme_results,
+    earlier_versions,
     render,
     score_leg,
+    write_block,
 )
 from dealpoint.eval.scorers import SCORE_FIELD_NAMES, majority_baseline, summarise
 
@@ -93,9 +93,6 @@ HARNESS_REPAIR_FIXES: tuple[str, ...] = (
         "Retry-After) replacing the old 0.05*2^n backoff, which totalled 0.35s across 3 retries."
     ),
 )
-
-README_BEGIN = "<!-- BEGIN RESULTS -->"
-README_END = "<!-- END RESULTS -->"
 
 ADJACENT_PAIRS: tuple[tuple[str, str], ...] = tuple(itertools.pairwise(ARM_ORDER))
 
@@ -951,27 +948,6 @@ def render_markdown(report: dict) -> str:
     return "\n".join(lines)
 
 
-def regenerate_readme(report: dict, readme_path: Path = README_PATH) -> None:
-    block = readme_results(**report["scoreboard"])
-    if readme_path.exists():
-        text = readme_path.read_text(encoding="utf-8")
-    else:
-        text = (
-            "# dealpoint-eval\n\n"
-            "M&A deal-point review agent evaluation harness (MAUD v1, CC BY 4.0, "
-            "Zenodo 7500064).\n\n"
-            "## Results\n\n"
-            f"{README_BEGIN}\n{README_END}\n"
-        )
-    pattern = re.compile(re.escape(README_BEGIN) + r".*?" + re.escape(README_END), re.DOTALL)
-    replacement = f"{README_BEGIN}\n{block}\n{README_END}"
-    if pattern.search(text):
-        text = pattern.sub(replacement, text)
-    else:
-        text = text.rstrip("\n") + f"\n\n## Results\n\n{replacement}\n"
-    readme_path.write_text(text, encoding="utf-8")
-
-
 # --- disk-driven pipeline: manifest -> report -------------------------------
 
 
@@ -1017,7 +993,7 @@ def generate_report(
     out_md: Path = FOUR_ARM_MD_PATH,
     caching: dict | None = None,
     dev_loop_spend: dict | None = None,
-    readme_path: Path = README_PATH,
+    page_path: Path = EARLIER_RESULTS_PATH,
 ) -> dict:
     """Rebuild the report from committed files alone: no clock, commit or machine paths."""
     from dealpoint.config import M4_1_PROBES_JSON_PATH, REPORTS_DIR
@@ -1136,7 +1112,7 @@ def generate_report(
     md = render_markdown(report)
     out_md.write_text(md, encoding="utf-8")
 
-    regenerate_readme(report, readme_path)
+    write_block(page_path, "RESULTS", earlier_versions(**report["scoreboard"]))
 
     return report
 

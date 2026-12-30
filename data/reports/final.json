@@ -617,6 +617,40 @@
       }
     }
   },
+  "correct_interval": {
+    "A": [
+      0.5073529411764706,
+      0.6597222222222222
+    ],
+    "A1": [
+      0.6641221374045801,
+      0.7986577181208053
+    ],
+    "B": [
+      0.7022900763358778,
+      0.82
+    ],
+    "C": [
+      0.6946564885496184,
+      0.825503355704698
+    ],
+    "D": [
+      0.75,
+      0.8759124087591241
+    ],
+    "E": [
+      0.8089171974522293,
+      0.9090909090909091
+    ],
+    "E1": [
+      0.7551020408163265,
+      0.8794326241134752
+    ],
+    "W": [
+      0.7692307692307693,
+      0.8819444444444444
+    ]
+  },
   "effort_and_cost": {
     "A": {
       "calls_per_case": 1.0304568527918783,
@@ -628,8 +662,10 @@
       "steps_fired": {
         "invalid_answer_returned": 6
       },
+      "tokens_cached_per_case": 3922.1218274111675,
       "tokens_in_per_case": 4688.4517766497465,
       "tokens_out_per_case": 1064.284263959391,
+      "tokens_reused_per_case": 764.269035532995,
       "usd_of_earlier_attempts": 0,
       "usd_per_case_as_run": 0.0013244152791878174,
       "usd_per_case_nothing_cached": 0.00100098730964467
@@ -644,8 +680,10 @@
       "steps_fired": {
         "invalid_answer_returned": 5
       },
+      "tokens_cached_per_case": 4274.730964467005,
       "tokens_in_per_case": 4792.477157360406,
       "tokens_out_per_case": 1093.9238578680204,
+      "tokens_reused_per_case": 515.6954314720812,
       "usd_of_earlier_attempts": 0,
       "usd_per_case_as_run": 0.0014072701522842637,
       "usd_per_case_nothing_cached": 0.0010262096446700508
@@ -661,8 +699,10 @@
         "invalid_answer_returned": 4,
         "invalid_step_repeated": 4
       },
+      "tokens_cached_per_case": 28873.040609137057,
       "tokens_in_per_case": 35802.78172588832,
       "tokens_out_per_case": 2130.233502538071,
+      "tokens_reused_per_case": 6920.532994923858,
       "usd_of_earlier_attempts": 0,
       "usd_per_case_as_run": 0.006909851015228427,
       "usd_per_case_nothing_cached": 0.004645394923857868
@@ -679,8 +719,10 @@
         "invalid_step_dropped": 2,
         "invalid_step_repeated": 12
       },
+      "tokens_cached_per_case": 23418.81725888325,
       "tokens_in_per_case": 30829.8730964467,
       "tokens_out_per_case": 2047.1421319796955,
+      "tokens_reused_per_case": 7402.355329949239,
       "usd_of_earlier_attempts": 0,
       "usd_per_case_as_run": 0.005782228121827411,
       "usd_per_case_nothing_cached": 0.004106558375634518
@@ -696,8 +738,10 @@
         "invalid_answer_returned": 7,
         "invalid_step_repeated": 8
       },
+      "tokens_cached_per_case": 25375.4923857868,
       "tokens_in_per_case": 36208.9847715736,
       "tokens_out_per_case": 2286.522842639594,
+      "tokens_reused_per_case": 10823.969543147208,
       "usd_of_earlier_attempts": 0,
       "usd_per_case_as_run": 0.006327551878172589,
       "usd_per_case_nothing_cached": 0.004764159898477158
@@ -717,8 +761,10 @@
         "quotes_returned": 1,
         "weighing_returned": 1
       },
+      "tokens_cached_per_case": 42943.0152284264,
       "tokens_in_per_case": 56313.14720812183,
       "tokens_out_per_case": 6068.903553299492,
+      "tokens_reused_per_case": 13356.446700507615,
       "usd_of_earlier_attempts": 0,
       "usd_per_case_as_run": 0.011757987817258883,
       "usd_per_case_nothing_cached": 0.00866576649746193
@@ -736,8 +782,10 @@
         "invalid_step_dropped": 3,
         "invalid_step_repeated": 15
       },
+      "tokens_cached_per_case": 27158.781725888326,
       "tokens_in_per_case": 34627.451776649745,
       "tokens_out_per_case": 2211.4467005076144,
+      "tokens_reused_per_case": 7459.4517766497465,
       "usd_of_earlier_attempts": 0,
       "usd_per_case_as_run": 0.006612996040609137,
       "usd_per_case_nothing_cached": 0.0045684685279187825
@@ -752,8 +800,10 @@
       "steps_fired": {
         "invalid_answer_returned": 3
       },
+      "tokens_cached_per_case": 98088.60913705584,
       "tokens_in_per_case": 110483.57868020305,
       "tokens_out_per_case": 1203.1370558375634,
+      "tokens_reused_per_case": 12392.939086294416,
       "usd_of_earlier_attempts": 0,
       "usd_per_case_as_run": 0.07516629426395939,
       "usd_per_case_nothing_cached": 0.042857142639593906
@@ -3102,6 +3152,29 @@
         ]
       },
       "n": 167,
+      "of_these_by_an_unusable_answer": {
+        "gained_by_repair": [
+          "contract_144__q07",
+          "contract_31__q03",
+          "contract_39__q06",
+          "contract_4__q07",
+          "contract_67__q11",
+          "contract_8__q07",
+          "contract_99__q07"
+        ],
+        "gained_by_weighing": [
+          "contract_39__q07",
+          "contract_6__q02"
+        ],
+        "lost_by_weighing": [
+          "contract_144__q08",
+          "contract_31__q03",
+          "contract_39__q06",
+          "contract_4__q07",
+          "contract_67__q11",
+          "contract_8__q07"
+        ]
+      },
       "stopped_before_an_answer_after_weighing": 0
     },
     "new": {
@@ -4065,6 +4138,28 @@
         ]
       },
       "n": 143,
+      "of_these_by_an_unusable_answer": {
+        "gained_by_repair": [
+          "contract_144__q07",
+          "contract_31__q03",
+          "contract_39__q06",
+          "contract_4__q07",
+          "contract_67__q11",
+          "contract_8__q07",
+          "contract_99__q07"
+        ],
+        "gained_by_weighing": [
+          "contract_6__q02"
+        ],
+        "lost_by_weighing": [
+          "contract_144__q08",
+          "contract_31__q03",
+          "contract_39__q06",
+          "contract_4__q07",
+          "contract_67__q11",
+          "contract_8__q07"
+        ]
+      },
       "stopped_before_an_answer_after_weighing": 0
     },
     "used_earlier": {
@@ -4258,6 +4353,13 @@
         ]
       },
       "n": 24,
+      "of_these_by_an_unusable_answer": {
+        "gained_by_repair": [],
+        "gained_by_weighing": [
+          "contract_39__q07"
+        ],
+        "lost_by_weighing": []
+      },
       "stopped_before_an_answer_after_weighing": 0
     }
   },

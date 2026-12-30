@@ -6,11 +6,6 @@ Can an AI agent read a 50,000-word merger agreement, answer a lawyer's question 
 proves the answer? This project builds that agent in four versions and scores them against answers and passages that experienced
 lawyers have checked.
 
-**So far, no version is measurably better than the simplest one.** On 24 hard questions, one search followed by one
-answer got 13 right. The versions that can search repeatedly, open sections and look up definitions got 9 to 12. With so
-few questions, those gaps could be chance. The simplest version also has help: its search text was prepared in advance
-for each question, with the answer choices known, while the others write their own. [Results](#results) has the details.
-
 ## An example
 
 > **Question, in plain words:** Does the agreement's definition of "Knowledge" cover only what people actually knew, or
@@ -67,38 +62,26 @@ flowchart LR
 | D | C, with a [written review procedure](skills/ma-deal-point-review/SKILL.md) to follow |
 
 A version may also say that the agreement has no answer. Thirty extra cases test that, by deleting the clause that holds
-the answer. The results below use at most six of them.
+the answer.
 
 ## Results
 
-<!-- BEGIN RESULTS -->
-Correct means the right answer, with every quote found word for word in the agreement and at least one quote from the lawyers' passage. A case that a version did not finish is a miss ([the full rule](docs/scoring.md)).
-
-| version | correct | 95% interval | wrong answer | finished | abstained when the clause was deleted | cost per case |
+<!-- BEGIN FINAL -->
+| Version | Correct and fully cited | Share | 95% interval | Tokens in | Tokens out | List price per question |
 |---|---|---|---|---|---|---|
-| A on glm-5.3-flash | 13 of 24 | 33% to 80% | 17% | 75% | 1 of 6 | $0.0010 |
-| B on glm-5.3-flash | 9 of 24 | 22% to 52% | 25% | 71% | 0 of 6 | $0.0024 |
-| C on glm-5.3-flash | 12 of 24 | 35% to 68% | 29% | 88% | 1 of 6 | $0.0024 |
-| D on glm-5.3-flash | 11 of 24 | 25% to 74% | 17% | 75% | 1 of 6 | $0.0028 |
-| A on claude-haiku-4.5 | 5 of 12 | 19% to 78% | 42% | 100% | 3 of 4 | $0.0034 |
-| D on claude-haiku-4.5 | 5 of 12 | 11% to 64% | 25% | 67% | 0 of 4 | $0.0458 |
+| Agent that weighs every answer † | 123 of 143 | 86% | 81% to 91% | 56,313 | 6,069 | $0.0087 |
+| Whole agreement, no search † | 119 of 143 | 83% | 77% to 88% | 110,484 | 1,203 | $0.0429 |
+| Agent that always finishes † | 117 of 143 | 82% | 76% to 88% | 34,627 | 2,211 | $0.0046 |
+| Agent, better search and a written procedure | 117 of 143 | 82% | 75% to 88% | 36,209 | 2,287 | $0.0048 |
+| Agent, better search | 109 of 143 | 76% | 69% to 83% | 30,830 | 2,047 | $0.0041 |
+| Agent | 109 of 143 | 76% | 70% to 82% | 35,803 | 2,130 | $0.0046 |
+| One search † | 105 of 143 | 73% | 66% to 80% | 4,792 | 1,094 | $0.0010 |
+| One search, prepared text | 84 of 143 | 59% | 51% to 66% | 4,688 | 1,064 | $0.0010 |
 
-Comparing versions on the same model: no difference is distinguishable from chance (smallest p = 0.29, exact McNemar test). The 24 cases come from 11 agreements, were picked because the most common answer to them is wrong, and were also used to find faults in the runner, so they are neither typical nor an untouched test. The rows with 12 cases cover half of them, so compare those only with each other. All outcomes and tests are in [data/reports/four_arm.md](data/reports/four_arm.md).
-<!-- END RESULTS -->
+† Gets short notes on the question: where the answer usually stands, and what it is easily confused with. The interval comes from drawing the 15 agreements again at random. Tokens and price are averages per question over all 197 cases that were run, with nothing cached. Nobody was billed these prices.
+<!-- END FINAL -->
 
-### Changing the model
-
-<!-- BEGIN PARETO -->
-Version D with only the model changed, scored by [the same rule](docs/scoring.md). Comparing every pair: no difference is distinguishable from chance (smallest p = 0.11, exact McNemar test). For 1 of the 10 pairs, the bootstrap interval alone leaves out zero. Details are in [data/reports/pareto.md](data/reports/pareto.md).
-
-| model | correct | 95% interval | on the 12 cases all ran | finished | cost per case |
-|---|---|---|---|---|---|
-| z-ai/glm-5.3-flash | 11 of 24 | 25% to 74% | 5 of 12 | 75% | $0.0028 |
-| anthropic/claude-haiku-4.5 | 5 of 12 | 11% to 64% | 5 of 12 | 67% | $0.0458 |
-| deepseek/deepseek-v4-flash | 8 of 24 | 11% to 56% | 4 of 12 | 58% | $0.0023 |
-| qwen/qwen3.7-flash | 6 of 24 | 9% to 43% | 3 of 12 | 46% | $0.0011 |
-| google/gemini-3.1-flash-lite | 12 of 24 | 34% to 71% | 6 of 12 | 88% | $0.0055 |
-<!-- END PARETO -->
+Results of earlier runs, on other models and with other settings, are in [docs/results-earlier.md](docs/results-earlier.md).
 
 ### Finding the right passage
 
@@ -116,17 +99,9 @@ method was chosen on these same questions, so expect less on new ones.
 
 ## Limits
 
-- **Few questions.** The comparison uses 24 of the 167 test questions, from 11 agreements. Only a large difference could
-  show.
-- **Hard questions.** They were picked because the most common answer to them is wrong, so scores on ordinary questions
-  may differ.
 - **Version A has a head start.** Its search text was prepared with the answer choices known, so it shows what one good search can do, not what
   a model manages alone.
-- **Not an untouched test.** The same questions were used to find faults in the code that runs the agent. The other 143
-  have not been run.
 - **Not comparable to published MAUD scores.** There, the model is given the passage. Here, it has to find it.
-- **AI judges are not used for the scores above.** Three models also graded a sample
-  ([data/reports/judges.md](data/reports/judges.md)). No human has checked those grades yet.
 
 ## Run it
 

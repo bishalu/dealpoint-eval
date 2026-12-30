@@ -9,12 +9,12 @@ import pytest
 
 from dealpoint import config
 from dealpoint.config import (
+    EARLIER_RESULTS_PATH,
     FOUR_ARM_JSON_PATH,
     FOUR_ARM_MD_PATH,
     PARETO_JSON_PATH,
     PARETO_MD_PATH,
     PARETO_SVG_PATH,
-    README_PATH,
     RESULTS_DIR,
 )
 from dealpoint.eval import pareto_report, report
@@ -50,17 +50,17 @@ def test_versions_recompute(versions, model, version, n, old_rule, new_rule):
 
 
 def _generate_four_arm(folder):
-    outputs = [folder / name for name in ("r.json", "r.md", "README.md")]
-    shutil.copy(README_PATH, outputs[2])
-    report.generate_report(out_json=outputs[0], out_md=outputs[1], readme_path=outputs[2])
-    return outputs, [FOUR_ARM_JSON_PATH, FOUR_ARM_MD_PATH, README_PATH]
+    outputs = [folder / name for name in ("r.json", "r.md", "page.md")]
+    shutil.copy(EARLIER_RESULTS_PATH, outputs[2])
+    report.generate_report(out_json=outputs[0], out_md=outputs[1], page_path=outputs[2])
+    return outputs, [FOUR_ARM_JSON_PATH, FOUR_ARM_MD_PATH, EARLIER_RESULTS_PATH]
 
 
 def _generate_pareto(folder):
-    outputs = [folder / name for name in ("p.json", "p.md", "p.svg", "README.md")]
-    shutil.copy(README_PATH, outputs[3])
-    pareto_report.generate_report(*outputs[:3], readme_path=outputs[3])
-    return outputs, [PARETO_JSON_PATH, PARETO_MD_PATH, PARETO_SVG_PATH, README_PATH]
+    outputs = [folder / name for name in ("p.json", "p.md", "p.svg", "page.md")]
+    shutil.copy(EARLIER_RESULTS_PATH, outputs[3])
+    pareto_report.generate_report(*outputs[:3], page_path=outputs[3])
+    return outputs, [PARETO_JSON_PATH, PARETO_MD_PATH, PARETO_SVG_PATH, EARLIER_RESULTS_PATH]
 
 
 @pytest.mark.parametrize("generate", [_generate_four_arm, _generate_pareto])
@@ -97,9 +97,9 @@ def test_a_missing_or_empty_results_file_fails_the_report(damage, tmp_path, monk
         broken.write_text("")
     monkeypatch.setattr(config, "REPO_ROOT", tmp_path)
 
-    outputs = [tmp_path / name for name in ("r.json", "r.md", "README.md")]
+    outputs = [tmp_path / name for name in ("r.json", "r.md", "page.md")]
     with pytest.raises(ResultsFileError, match=f"results file is {damage}: .*{broken.name}"):
-        report.generate_report(MANIFEST_PATH, outputs[0], outputs[1], readme_path=outputs[2])
+        report.generate_report(MANIFEST_PATH, outputs[0], outputs[1], page_path=outputs[2])
     assert not any(path.exists() for path in outputs)
 
 

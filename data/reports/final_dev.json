@@ -394,6 +394,40 @@
       }
     }
   },
+  "correct_interval": {
+    "A": [
+      0.4482758620689655,
+      0.6949152542372882
+    ],
+    "A1": [
+      0.6428571428571429,
+      0.8135593220338984
+    ],
+    "B": [
+      0.7627118644067796,
+      0.8947368421052632
+    ],
+    "C": [
+      0.7931034482758621,
+      0.896551724137931
+    ],
+    "D": [
+      0.7758620689655172,
+      0.9824561403508771
+    ],
+    "E": [
+      0.864406779661017,
+      1.0
+    ],
+    "E1": [
+      0.7586206896551724,
+      0.9491525423728814
+    ],
+    "W": [
+      0.7627118644067796,
+      0.9824561403508771
+    ]
+  },
   "effort_and_cost": {
     "A": {
       "calls_per_case": 1.0,
@@ -403,8 +437,10 @@
       "failed_calls_repeated": 0,
       "n_cases_run": 58,
       "steps_fired": {},
+      "tokens_cached_per_case": 0.0,
       "tokens_in_per_case": 4589.896551724138,
       "tokens_out_per_case": 998.6379310344828,
+      "tokens_reused_per_case": 4587.896551724138,
       "usd_of_earlier_attempts": 0,
       "usd_per_case_as_run": 0.0005453979310344828,
       "usd_per_case_nothing_cached": 0.0009583086206896552
@@ -419,8 +455,10 @@
       "steps_fired": {
         "invalid_answer_returned": 2
       },
+      "tokens_cached_per_case": 4171.362068965517,
       "tokens_in_per_case": 4944.413793103448,
       "tokens_out_per_case": 1078.396551724138,
+      "tokens_reused_per_case": 770.9827586206897,
       "usd_of_earlier_attempts": 0,
       "usd_per_case_as_run": 0.0013813874137931035,
       "usd_per_case_nothing_cached": 0.0010336396551724138
@@ -436,8 +474,10 @@
         "invalid_answer_returned": 1,
         "invalid_step_repeated": 3
       },
+      "tokens_cached_per_case": 17443.91379310345,
       "tokens_in_per_case": 27299.41379310345,
       "tokens_out_per_case": 1910.2586206896551,
+      "tokens_reused_per_case": 9847.293103448275,
       "usd_of_earlier_attempts": 0,
       "usd_per_case_as_run": 0.004543205689655172,
       "usd_per_case_nothing_cached": 0.0036850706896551727
@@ -454,8 +494,10 @@
         "invalid_step_dropped": 1,
         "invalid_step_repeated": 3
       },
+      "tokens_cached_per_case": 14496.310344827587,
       "tokens_in_per_case": 24892.46551724138,
       "tokens_out_per_case": 1921.6724137931035,
+      "tokens_reused_per_case": 10388.431034482759,
       "usd_of_earlier_attempts": 0,
       "usd_per_case_as_run": 0.0039647549999999995,
       "usd_per_case_nothing_cached": 0.00345008275862069
@@ -472,8 +514,10 @@
         "invalid_step_dropped": 1,
         "invalid_step_repeated": 2
       },
+      "tokens_cached_per_case": 15400.01724137931,
       "tokens_in_per_case": 27517.344827586207,
       "tokens_out_per_case": 1966.6724137931035,
+      "tokens_reused_per_case": 12109.051724137931,
       "usd_of_earlier_attempts": 0,
       "usd_per_case_as_run": 0.004185257758620689,
       "usd_per_case_nothing_cached": 0.003735070689655173
@@ -491,8 +535,10 @@
         "invalid_step_repeated": 2,
         "weighing_returned": 1
       },
+      "tokens_cached_per_case": 27282.775862068964,
       "tokens_in_per_case": 38521.05172413793,
       "tokens_out_per_case": 5182.362068965517,
+      "tokens_reused_per_case": 11226.51724137931,
       "usd_of_earlier_attempts": 0,
       "usd_per_case_as_run": 0.008161177241379311,
       "usd_per_case_nothing_cached": 0.006443286206896551
@@ -510,8 +556,10 @@
         "invalid_step_dropped": 1,
         "invalid_step_repeated": 5
       },
+      "tokens_cached_per_case": 18773.775862068964,
       "tokens_in_per_case": 24554.741379310344,
       "tokens_out_per_case": 1873.1379310344828,
+      "tokens_reused_per_case": 5773.0,
       "usd_of_earlier_attempts": 0,
       "usd_per_case_as_run": 0.004749850689655173,
       "usd_per_case_nothing_cached": 0.003392043103448276
@@ -524,8 +572,10 @@
       "failed_calls_repeated": 0,
       "n_cases_run": 58,
       "steps_fired": {},
+      "tokens_cached_per_case": 1068.5,
       "tokens_in_per_case": 120103.94827586207,
       "tokens_out_per_case": 1062.396551724138,
+      "tokens_reused_per_case": 119033.44827586207,
       "usd_of_earlier_attempts": 0,
       "usd_per_case_as_run": 0.009677163793103448,
       "usd_per_case_nothing_cached": 0.06270796551724138
@@ -1997,6 +2047,11 @@
         "weighing": []
       },
       "n": 58,
+      "of_these_by_an_unusable_answer": {
+        "gained_by_repair": [],
+        "gained_by_weighing": [],
+        "lost_by_weighing": []
+      },
       "stopped_before_an_answer_after_weighing": 0
     }
   },

@@ -140,18 +140,18 @@ def test_no_partial_run_model_is_ever_described_as_not_run():
     if not partial_run_models:
         pytest.skip("no partial_runs entries in this report")
 
-    from dealpoint.config import PARETO_MD_PATH, README_PATH
+    from dealpoint.config import EARLIER_RESULTS_PATH, PARETO_MD_PATH
 
     md_text = PARETO_MD_PATH.read_text(encoding="utf-8") if PARETO_MD_PATH.exists() else ""
-    readme_text = README_PATH.read_text(encoding="utf-8") if README_PATH.exists() else ""
+    page_text = EARLIER_RESULTS_PATH.read_text(encoding="utf-8")
     import re as _re
 
     match = _re.search(
         _re.escape("<!-- BEGIN PARETO -->") + r"(.*?)" + _re.escape("<!-- END PARETO -->"),
-        readme_text,
+        page_text,
         _re.DOTALL,
     )
-    readme_block = match.group(1) if match else ""
+    assert match, "docs/results-earlier.md has no PARETO block"
 
     for nr in report.get("not_run", []):
         if nr.get("model") in partial_run_models:
@@ -161,7 +161,7 @@ def test_no_partial_run_model_is_ever_described_as_not_run():
             )
 
     for model in partial_run_models:
-        for label, text in (("pareto.md", md_text), ("README PARETO block", readme_block)):
+        for label, text in (("pareto.md", md_text), ("PARETO block", match.group(1))):
             # A per-model line containing both the model id and "not run" would
             # misdescribe it; the model's own entry text (its not_run bullet, if
             # any) is checked structurally above, so here just confirm no

@@ -71,7 +71,7 @@ The other pairs are only described. No conclusion is drawn from them, and the JS
 | Agent that weighs every answer | 5.9 | 58 of 58 | $0.0064 | $0.0082 |
 | Whole agreement, no search | 1.0 | 58 of 58 | $0.0627 | $0.0097 |
 
-Nobody was billed these prices. The runs used a Claude subscription, and both columns say what the same tokens cost at Anthropic's list prices. "Nothing cached" is the fair comparison. "As run" is lower where a call could reuse text that an earlier call had sent, which depends on the order of the cases. Both leave out calls that failed, and the failed attempts of cases that were run again.
+Nobody was billed these prices. The runs used a Claude subscription, and both columns say what the same tokens cost at Anthropic's list prices. "Nothing cached" is the fair comparison. "As run" counts the cache of the command line tool. A token that is stored there costs 2 times the normal price, and one that is reused from there 0.1 times. So "as run" is higher where more was stored than reused, and lower where more was reused. Here 36% of all tokens read were stored and 64% were reused, and "as run" is higher for One search; Agent; Agent, better search; Agent, better search and a written procedure; Agent that always finishes; Agent that weighs every answer, and is lower for One search, prepared text; Whole agreement, no search. How much is reused depends on the order of the cases. Both leave out calls that failed, and the failed attempts of cases that were run again.
 
 ## What each step of the agent that weighs did
 
@@ -79,9 +79,11 @@ Nobody was billed these prices. The runs used a Claude subscription, and both co
 |---|---|---|---|
 | Draft | 50 |  |  |
 | Changed after weighing | 54 | 4 | 0 |
-| Changed by repairing quotes | 54 | 0 | 0 |
+| Changed by sending an answer back | 54 | 0 | 0 |
 
 After weighing, the agent chose a different answer in 4 cases: 4 became right, 0 became wrong and 0 stayed wrong. A case can also be gained or lost with the same answer, because its quotes changed. A second look alone can change an answer, so this table does not show that weighing helps. Only the comparison with the agent without that step can.
+
+An answer is sent back if a quote in it is not in the agreement, or if it cannot be used at all, because it breaks the required format.
 
 On the 58 development cases, the agent with the weighing step could not be told apart from the agent without it. It gave 54 correct and fully cited answers, and the agent without the weighing step gave 50. The difference is +6.9 percentage points, with a 95% interval from +1.7 to +12.3 (p = 0.12). One of the two checks alone would call this a difference, but the rule needs both. By the rule fixed before the test, that is not distinguishable from chance. It does not show that the two are equally good, because a test of this size can miss a real difference. This run found no evidence that weighing helps. These cases were also used for tuning, so this is not the result of the test.
 
@@ -91,7 +93,7 @@ The cases:
 
 Where the agent and one search differ, this is the step that last decided the agent's result:
 
-|  | Draft | Changed after weighing | Changed by repairing quotes |
+|  | Draft | Changed after weighing | Changed by sending an answer back |
 |---|---|---|---|
 | Only the agent is correct | 10 | 3 | 0 |
 | Only one search is correct | 2 | 0 | 0 |

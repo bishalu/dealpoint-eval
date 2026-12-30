@@ -101,7 +101,7 @@ In 30 more cases, the clause with the answer was deleted from the agreement. Onl
 | Agent that weighs every answer | 6.8 | 138 of 143 | $0.0087 | $0.0118 |
 | Whole agreement, no search | 1.0 | 143 of 143 | $0.0429 | $0.0752 |
 
-Nobody was billed these prices. The runs used a Claude subscription, and both columns say what the same tokens cost at Anthropic's list prices. "Nothing cached" is the fair comparison. "As run" is lower where a call could reuse text that an earlier call had sent, which depends on the order of the cases. Both leave out calls that failed, and the failed attempts of cases that were run again.
+Nobody was billed these prices. The runs used a Claude subscription, and both columns say what the same tokens cost at Anthropic's list prices. "Nothing cached" is the fair comparison. "As run" counts the cache of the command line tool. A token that is stored there costs 2 times the normal price, and one that is reused from there 0.1 times. So "as run" is higher where more was stored than reused, and lower where more was reused. Here 81% of all tokens read were stored and 19% were reused, and "as run" is higher for every version. How much is reused depends on the order of the cases. Both leave out calls that failed, and the failed attempts of cases that were run again.
 
 ## What each step of the agent that weighs did
 
@@ -109,9 +109,11 @@ Nobody was billed these prices. The runs used a Claude subscription, and both co
 |---|---|---|---|
 | Draft | 118 |  |  |
 | Changed after weighing | 115 | 10 | 13 |
-| Changed by repairing quotes | 123 | 8 | 0 |
+| Changed by sending an answer back | 123 | 8 | 0 |
 
 After weighing, the agent chose a different answer in 10 cases: 7 became right, 3 became wrong and 0 stayed wrong. A case can also be gained or lost with the same answer, because its quotes changed. A second look alone can change an answer, so this table does not show that weighing helps. Only the comparison with the agent without that step can.
+
+An answer is sent back if a quote in it is not in the agreement, or if it cannot be used at all, because it breaks the required format. Of the 8 cases gained by sending an answer back, 7 had an answer that could not be used and 1 a quote that is not in the agreement. Of the 13 cases lost after weighing, 6 had an answer that could not be used, and 5 of these were won back when it was sent back. Of the 10 cases gained after weighing, 1 had a draft that could not be used.
 
 On the 143 test cases that had never been run before, the agent with the weighing step could not be told apart from the agent without it. It gave 123 correct and fully cited answers, and the agent without the weighing step gave 117. The difference is +4.2 percentage points, with a 95% interval from −0.7 to +9.4 (p = 0.26). By the rule fixed before the test, that is not distinguishable from chance. It does not show that the two are equally good, because a test of this size can miss a real difference. This test found no evidence that weighing helps.
 
@@ -119,11 +121,11 @@ The cases:
 
 - Changed after weighing, gained: contract_128__q01, contract_128__q02, contract_144__q12, contract_4__q02, contract_4__q05, contract_67__q08, contract_6__q02, contract_75__q07, contract_7__q03, contract_8__q05
 - Changed after weighing, lost: contract_103__q03, contract_103__q07, contract_144__q08, contract_14__q09, contract_31__q03, contract_39__q06, contract_4__q07, contract_4__q09, contract_67__q11, contract_6__q01, contract_77__q04, contract_8__q07, contract_8__q09
-- Changed by repairing quotes, gained: contract_103__q03, contract_144__q07, contract_31__q03, contract_39__q06, contract_4__q07, contract_67__q11, contract_8__q07, contract_99__q07
+- Changed by sending an answer back, gained: contract_103__q03, contract_144__q07, contract_31__q03, contract_39__q06, contract_4__q07, contract_67__q11, contract_8__q07, contract_99__q07
 
 Where the agent and one search differ, this is the step that last decided the agent's result:
 
-|  | Draft | Changed after weighing | Changed by repairing quotes |
+|  | Draft | Changed after weighing | Changed by sending an answer back |
 |---|---|---|---|
 | Only the agent is correct | 18 | 5 | 2 |
 | Only one search is correct | 3 | 4 | 0 |
