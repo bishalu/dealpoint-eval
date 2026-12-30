@@ -311,6 +311,7 @@ FOUR_ARM_JSON_PATH = REPORTS_DIR / "four_arm.json"
 FOUR_ARM_MD_PATH = REPORTS_DIR / "four_arm.md"
 README_PATH = REPO_ROOT / "README.md"
 # The runs before the final comparison. Their generators write here and not into the README.
+EVALUATION_PATH = REPO_ROOT / "docs" / "evaluation.md"
 EARLIER_RESULTS_PATH = REPO_ROOT / "docs" / "results-earlier.md"
 # GitHub shows a README on a light or a dark page, so its chart exists in both colours.
 FINAL_CHART_PATHS = {

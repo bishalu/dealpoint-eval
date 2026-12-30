@@ -83,7 +83,7 @@ final-usage STAGE:
 report:
     uv run python -m dealpoint.eval.report
 
-# rebuild the report of the final comparison: just final-report test (or dev; --preview for an unfinished run, --readme for the README's table and chart)
+# rebuild the report of the final comparison: just final-report test (or dev; --preview for an unfinished run, --readme for the tables and chart in the README and docs/evaluation.md)
 [group('3. Rebuild reports and saved files (free)')]
 final-report *ARGS:
     uv run python -m dealpoint.eval.final_report "$@"
