@@ -84,7 +84,7 @@ def build_dev_test_cases(
     """Return (dev_rows, test_rows, excluded_rows) for the 20 selected agreements.
 
     Refuses to run if `data/derived/sections/` holds files built by a
-    different `parser_version` (specs/milestones/m0_1.md §A.5).
+    different `parser_version`.
     """
     assert_sections_dir_not_stale(SECTIONS_DIR)
 
@@ -265,8 +265,7 @@ def build_out_of_scope_cases(
 
     Returns (rows, collision_report_rows, substitutions). For each question,
     every (question, test-agreement) pair is collision-checked and recorded
-    (specs/milestones/m0_1.md Problem B: "Write the result to
-    data/reports/m0_1_oos_collisions.json"). A question that collides on
+    in data/reports/m0_1_oos_collisions.json. A question that collides on
     every test agreement is replaced by the next unused spare, in order, and
     the substitution is recorded.
     """

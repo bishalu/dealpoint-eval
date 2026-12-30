@@ -163,4 +163,4 @@ Correct and fully cited answers on the development cases:
 - **The written procedure gives a hint.** For five of the questions (form of payment, no-shop liability, ordinary course, Material Adverse Effect wording, fiduciary duties), the notes that "Agent, better search and a written procedure" reads list the most common answer first. The short notes that other versions get were made from these, without the lines that name the answers.
 - **Where the notes come from.** They were committed together with the first results on 24 of the test cases, so nothing proves that they were written without knowing those. The 143 other cases had not been run.
 - **Extra text in every prompt.** The command line tool adds a few lines of its own, such as the date, the operating system and the email address of the account. They do not depend on the version.
-- **Questions by the author.** The plain wording of the questions was written for this project.
+- **Wording of the questions.** Their plain wording is not the lawyers'. It was written for this project.

@@ -2,10 +2,13 @@
 
 [![CI](https://github.com/bishalu/dealpoint-eval/actions/workflows/ci.yml/badge.svg)](https://github.com/bishalu/dealpoint-eval/actions/workflows/ci.yml)
 
-An AI agent that answers a lawyer's question about a 50,000-word merger agreement and quotes the clause that proves it.
-And a test, planned and published before it ran, of whether the agent is worth having.
+An AI agent for reviewing merger agreements, the contracts by which one company buys another. It answers a lawyer's
+question about a 50,000-word agreement and quotes the clause that proves the answer, so that the lawyer can check it.
 
-**What the test found, on 143 new cases (12 questions about 15 agreements) with one small model, Claude Haiku 5.5:**
+This repository holds the agent and the evaluation behind its design. The evaluation was planned and published before it
+ran, and uses only public agreements.
+
+**What it found, on 143 new cases (12 questions about 15 agreements) with one small model, Claude Haiku 5.5:**
 
 - **The agent beats one good search.** It got 123 right and one search got 105. That is 12.6 points more, with a 95%
   interval from 4.6 to 21.2.
@@ -23,6 +26,16 @@ And a test, planned and published before it ran, of whether the agent is worth h
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/score-and-price-dark.svg">
   <img src="docs/images/score-and-price-light.svg" alt="Correct answers against list price per question for the eight versions. The agent that weighs every answer has the most correct answers, 123, at $0.0087. The whole agreement has 119 at $0.0429, and one search has 105 at $0.0010.">
 </picture>
+
+## Which design to use
+
+| The work | Use |
+|---|---|
+| Single questions about long agreements | The agent. E1 costs about half as much as E, and E was not shown to be better |
+| Agreements under 100,000 tokens, or many questions about one | Compare with the whole agreement in the prompt. It was about as accurate and may cost no more |
+| Checking that something is *not* in an agreement | None of these alone. A lawyer has to confirm it |
+
+At 86% correct, every answer needs a lawyer's check. The quote is there to make that quick.
 
 ## An example
 
@@ -109,7 +122,7 @@ could not use it. An unfinished question is a miss. Code checks all of this, not
 - **It ran once.** The [results as they came out](https://github.com/bishalu/dealpoint-eval/commit/1454759) are their own
   commit. Tuning used 58 other questions from 5 other agreements, and
   [every round](data/eval/tuning_rounds.json) is listed.
-- **The answers are not mine.** They come from [MAUD](https://zenodo.org/records/7500064), a public dataset of 152 merger
+- **The answer key is independent.** It comes from [MAUD](https://zenodo.org/records/7500064), a public dataset of 152 merger
   agreements by The Atticus Project. Trained law students labelled it and an experienced lawyer checked each label
   ([the paper](https://arxiv.org/abs/2301.00876)).
 - **Every answer is saved** in `data/results/`, and `just final-report test` recomputes the report from them, free and
@@ -128,7 +141,7 @@ could not use it. An unfinished question is a miss. Code checks all of this, not
 - **A Claude subscription, not the API.** The calls went through the `claude` command line tool, which
   [adds a few lines of its own](docs/what-the-tool-adds.md) to every prompt. Nobody was billed the list prices.
 - **Not comparable to published MAUD scores.** There, the model is given the passage. Here, it has to find it.
-- **Not legal advice.** At 86%, one answer in seven is wrong or badly cited.
+- **Not legal advice.** One answer in seven is wrong or badly cited.
 
 ## Run it
 
@@ -162,7 +175,7 @@ set a key and a spending cap. `just --list` shows every command and marks the on
 | `data/eval/` | The questions, with the lawyers' answers and passages |
 | `data/results/`, `data/reports/` | Every saved answer, and the reports made from them |
 | `skills/` | The review procedure and the notes |
-| `docs/` | The scoring rule, the test plan, and [results of earlier runs](docs/results-earlier.md) on other models |
+| `docs/` | The scoring rule, the evaluation plan, and [results of earlier runs](docs/results-earlier.md) on other models |
 
 ## License
 

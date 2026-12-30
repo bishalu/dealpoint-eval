@@ -301,13 +301,11 @@ def test_n_contracts_constant_matches_dataset(dataset_available):
 
 @pytest.mark.gate_m0
 def test_parser_report_eligible_floor_and_gold_span_rate(dataset_available):
-    """See specs/milestones/m0_1.md Definition of Done: eligible >= 100 (a
-    floor, not the target).
+    """At least 100 eligible agreements (a floor, not the target).
 
-    Corpus `gold_span_section_rate` is report-only (amended 2026-09-04 after
-    reviewer escalation in session a534bc40): no numeric threshold on it, in
-    the spec or in any test -- a threshold chosen after measurement is
-    exactly the tuning §A.3 forbids. This test only asserts the field is
+    Corpus `gold_span_section_rate` is report-only with no numeric threshold on it in
+    any test -- a threshold chosen after measurement is
+    exactly the tuning to avoid. This test only asserts the field is
     present and well-formed; the full "equals a fresh recomputation" check
     lives in tests/test_reports.py::test_corpus_gold_span_section_rate_reported.
     """

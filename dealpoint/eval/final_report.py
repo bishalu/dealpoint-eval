@@ -1164,7 +1164,7 @@ def _limits(report: dict) -> list[str]:
             "depend on the version."
         ),
         (
-            "**Questions by the author.** The plain wording of the questions was written for this "
+            "**Wording of the questions.** Their plain wording is not the lawyers'. It was written for this "
             "project."
         ),
     ]

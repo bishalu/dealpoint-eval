@@ -108,45 +108,45 @@ li-rag-eval *ARGS:
 subset:
     uv run python -m dealpoint.eval.subset
 
-# ── 4. Repeat the published experiments ─────────────────────────────────────
+# ── 4. Repeat the earlier evaluations ─────────────────────────────────────
 
 # COSTS MONEY: the original comparison of the four agent versions, starting with a small trial
-[group('4. Repeat the experiments (costs money)')]
+[group('4. Repeat the earlier evaluations (costs money)')]
 sweep-m4 *ARGS:
     uv run python -m dealpoint.eval.four_arm_sweep "$@"
 
 # COSTS MONEY: the repeat comparison, made after fixing how runs failed; keeps the original files
-[group('4. Repeat the experiments (costs money)')]
+[group('4. Repeat the earlier evaluations (costs money)')]
 sweep-m4-1 *ARGS:
     uv run python -m dealpoint.eval.four_arm_sweep --v2 "$@"
 
 # COSTS MONEY: re-run a few cases that failed in the original comparison, to check the fixes (free with --before-only)
-[group('4. Repeat the experiments (costs money)')]
+[group('4. Repeat the earlier evaluations (costs money)')]
 probe-m4-1 *ARGS:
     uv run python -m dealpoint.eval.probe_m4_1 "$@"
 
 # COSTS MONEY: check that the model judges work, then have them score the frozen sample
-[group('4. Repeat the experiments (costs money)')]
+[group('4. Repeat the earlier evaluations (costs money)')]
 judge *ARGS:
     uv run python -m dealpoint.eval.judge_run "$@"
 
 # COSTS MONEY: check on two cases that each candidate model can use the tools (free with --dry-run)
-[group('4. Repeat the experiments (costs money)')]
+[group('4. Repeat the earlier evaluations (costs money)')]
 pareto-slate *ARGS:
     uv run python -m dealpoint.eval.pareto_slate "$@"
 
 # COSTS MONEY: run agent version D with each candidate model (free with --dry-run)
-[group('4. Repeat the experiments (costs money)')]
+[group('4. Repeat the earlier evaluations (costs money)')]
 pareto-sweep *ARGS:
     uv run python -m dealpoint.eval.pareto_sweep "$@"
 
 # COSTS MONEY: generate the synthetic search questions (needs the rag-lab extra)
-[group('4. Repeat the experiments (costs money)')]
+[group('4. Repeat the earlier evaluations (costs money)')]
 synth-queries *ARGS:
     uv run python -m dealpoint.rag_lab.synthetic "$@"
 
 # COSTS MONEY: score the judged sample a second way, with DeepEval (needs the deepeval extra)
-[group('4. Repeat the experiments (costs money)')]
+[group('4. Repeat the earlier evaluations (costs money)')]
 deepeval-crosscheck *ARGS:
     uv run python -m dealpoint.eval.deepeval_adapter "$@"
 

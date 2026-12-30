@@ -30,18 +30,17 @@ def test_eligible_count_floor(dataset_available):
         pytest.skip("parser report not built yet; run `uv run python -m dealpoint.cli data`")
     with open(PARSER_REPORT_PATH, encoding="utf-8") as fh:
         report = json.load(fh)
-    # Floor, not the target (specs/milestones/m0_1.md §A.6): the target
+    # Floor, not the target: the target
     # "~120" is reported, not gated.
     assert report["eligible_count"] >= MIN_ELIGIBLE_COUNT
 
 
 @pytest.mark.gate_m0
 def test_corpus_gold_span_section_rate_reported(dataset_available):
-    """See specs/milestones/m0_1.md Definition of Done (amended 2026-09-04,
-    after reviewer escalation in session a534bc40): corpus
+    """Corpus
     `gold_span_section_rate` is report-only and MUST NOT be gated by any
     numeric threshold -- a threshold chosen after measurement is exactly the
-    tuning §A.3 forbids. This test instead asserts the field is present, is
+    tuning to avoid. This test instead asserts the field is present, is
     a float in [0, 1], and equals a fresh, independent recomputation from
     the committed derived sections + alignment files (tolerance 1e-9) -- see
     `recompute_corpus_gold_span_section_rate_from_disk` in

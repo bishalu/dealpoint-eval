@@ -30,7 +30,7 @@ def from_repo_path(stored: str) -> Path:
 
 SEED = 42
 
-# --- Milestone 0 dataset facts (verified 2026-09-03, see specs/§0.1) -------
+# --- Facts about the dataset (verified 2026-09-03) ---
 ZENODO_URL = "https://zenodo.org/records/7500064/files/maud_v1.zip?download=1"
 ZIP_MD5 = "aad11e3f68cd4f3e0067a15b923a19ce"
 ZIP_BYTES = 29_153_514
@@ -44,8 +44,7 @@ MIN_FRAGMENT_COVER = 0.50
 MIN_STRUCTURAL_COVERAGE = 0.80
 
 # Fraction of body characters above which a single section is "giant" and
-# therefore excluded from eligibility and from gold_span_section_rate
-# (specs/milestones/m0_1.md §A.3).
+# therefore excluded from eligibility and from gold_span_section_rate.
 GIANT_SECTION_FRACTION = 0.40
 
 # A dense run of heading-like matches (table of contents, defined-terms
@@ -108,11 +107,11 @@ PARSER_VERSION_TXT_PATH = REPORTS_DIR / "parser_version.txt"
 DATASET_VERSION_TXT_PATH = REPORTS_DIR / "dataset_version.txt"
 
 # Eligible-agreement floor asserted by the gate_m0 test; the target ("~120")
-# is reported, not gated (specs/milestones/m0_1.md §A.6).
+# is reported, not gated.
 MIN_ELIGIBLE_COUNT = 100
 
 # Sliding-window size (canonical chars) for the out-of-scope collision check
-# (specs/milestones/m0_1.md Problem B).
+#.
 OOS_COLLISION_WINDOW = 400
 
 # --- Milestone 1: chunking, index, agent ----------------------------------
@@ -141,7 +140,7 @@ RETRIEVER_DEFAULT_K = 5
 
 MAX_TOOL_CALLS = 8  # brief §1.3 hard cap -> CAP_HIT -- NEVER raised (M4.1 spec deliverable 3)
 MAX_TOOL_RESULT_CHARS = 1500  # per tool result, section_ref preserved
-# M4.1 request-shape repair (specs/milestones/m4_1.md deliverable 3): the v1
+# M4.1 request-shape repair: the v1
 # ledger showed every one of the 21 GLM arm-A schema failures dying at
 # output_tokens == 1200 == 2 x the old MAX_TOKENS_FINAL (600) -- raised
 # uniformly for every arm and model, never a per-arm value.
@@ -206,9 +205,7 @@ MIN_GOLD_OVERLAP_CHARS = 50
 # are present in dev.jsonl (verified in the M2 plan).
 M2_SMOKE_CASE_IDS = ("contract_0__q01", "contract_0__q06", "contract_0__q12")
 M2_SMOKE_MAX_USD = 0.10  # 3 cases at the measured ~$0.026/case, with slack
-# specs/milestones/m2.md "Budget scaling": the $0.50 figure is the allocation
-# guide (target, reported) -- the enforced limit is double that, per the
-# spec's explicit "Absolute per-milestone limit: double the guide" clause.
+# The $0.50 is a target and only reported. The enforced limit is double that.
 M1_M2_TARGET_USD = 0.50  # the M1+M2 allocation guide -- reported, not gated
 M1_M2_MAX_USD = 1.00  # absolute per-milestone limit (2x guide) -- enforced
 

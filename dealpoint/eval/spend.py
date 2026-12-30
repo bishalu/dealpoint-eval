@@ -56,9 +56,9 @@ PINNED_PRICES: dict[str, dict[str, float]] = {
 # pareto_slate.PARETO_NEW_MODELS` imports this tuple directly rather than
 # keeping its own copy, so the estimate and the actual sweep can never drift
 # apart (spec DoD: "one list, never two that can drift").
-# Rows 3-7 of specs/milestones/openrouter_sweep_2026-09-04.md's ranked slate
+# Rows 3-7 of the candidates, ranked by price on 2026-09-04
 # (rows 1-2, Haiku and GLM, are REUSED from M4/M4.1, never re-run/re-priced
-# here). Kept in the sweep file's ranked order -- the cheap tier as a whole
+# here). Kept in that order -- the cheap tier as a whole
 # runs before the two ceiling anchors (rows 11-12); see PARETO_ANCHOR_MODELS.
 PARETO_NEW_MODELS: tuple[str, ...] = (
     "deepseek/deepseek-v4-flash",

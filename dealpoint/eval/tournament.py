@@ -461,7 +461,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.set != "dev":
         print(
             f"error: --set {args.set!r} refused. M3's tournament is LLM-free and dev-only "
-            "(specs/milestones/m3.md: nothing here may read the frozen holdout set); "
+            "(nothing here may read the frozen holdout set); "
             "only --set dev is permitted.",
             file=sys.stderr,
         )

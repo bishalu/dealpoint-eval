@@ -25,7 +25,7 @@ endorsed this work.
 Earlier commits contain copies of
 [Super Simple Software Factory](https://github.com/disler/super-simple-software-factory) by
 IndyDevDan, some of them changed for this project, in `adws/` and `.claude/skills/sssf/`. The
-evaluation does not use it. Some records in `specs/` and `docs/milestones/` still mention its files.
+evaluation does not use it.
 
 It is available under this licence:
 

@@ -1,8 +1,7 @@
 """Run-time verification of the M5 judge trio (spec §5.1/§5.2).
 
-The engineer's judge-trio instruction (`specs/milestones/openrouter_sweep_2026-09-04.md`)
-names three heterogeneous, non-candidate model families. Because that sweep file is
-dated and its ids may not exist on OpenRouter at run time, `verify_slate` confirms
+The three judges come from different model families, none of them a candidate. They were
+picked from a price list of 2026-09-04. Because that list is dated and its ids may not exist on OpenRouter at run time, `verify_slate` confirms
 each id is live, records its price, and makes one tiny JSON smoke call before any
 judge is trusted -- with a deterministic, recorded fallback ladder if a named judge
 is unavailable.
@@ -18,7 +17,7 @@ from dealpoint.eval.rubric import rubric_text
 from dealpoint.eval.spend import fetch_prices
 
 # Families a judge may NEVER come from: these are the M6 candidate-agent slate
-# (specs/milestones/openrouter_sweep_2026-09-04.md) plus the workhorse's family
+# plus the workhorse's family
 # (Zhipu, since z-ai/glm-5.3-flash is itself a judged variant in M5).
 CANDIDATE_FAMILIES: tuple[str, ...] = (
     "Anthropic",

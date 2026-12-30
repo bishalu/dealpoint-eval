@@ -2,7 +2,7 @@
 
 All offsets everywhere in this project index into the string produced by
 ``canonicalise``. Do not vary the pipeline below: it is what produced the
-alignment figures measured during recon (see specs/§0.2 C3-C5, §3.2).
+alignment figures measured during recon.
 """
 
 from __future__ import annotations

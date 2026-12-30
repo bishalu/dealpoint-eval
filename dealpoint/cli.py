@@ -10,7 +10,7 @@ Idempotent: re-running must not change any committed file (spec Gate 7 /
 Definition of Done #4). This command always rebuilds derived sections files
 from raw source rather than reusing whatever is on disk -- it is the thing
 that repairs a `parser_version` mismatch, so it must never trip the
-stale-state guard itself (specs/milestones/m0_1.md §A.5).
+stale-state guard itself.
 """
 
 from __future__ import annotations
@@ -59,8 +59,7 @@ def _rebuild_agreement_data() -> dict[str, AgreementData]:
     """Recompute canonical text + section map for all N_CONTRACTS from raw source.
 
     Always recomputed, never read back from `data/derived/sections/` -- this
-    is the rebuild step that repairs a stale `parser_version` on disk
-    (specs/milestones/m0_1.md §A.5).
+    is the rebuild step that repairs a stale `parser_version` on disk.
     """
     agreement_data: dict[str, AgreementData] = {}
     for agreement_id in list_all_agreement_ids():
@@ -75,8 +74,7 @@ def _clear_derived_dirs() -> None:
     document files (written later by `write_redacted_documents`); clearing it
     up front guarantees no stale file from a previous parser_version (or a
     previous, now-dropped redacted document) survives to trip the
-    stale-state guard this same run relies on (specs/milestones/m0_1.md
-    section A.5).
+    stale-state guard this same run relies on.
     """
     for directory in (CANONICAL_DIR, SECTIONS_DIR):
         if directory.is_dir():
@@ -93,9 +91,8 @@ def _persist_derived(agreement_data: dict[str, AgreementData]) -> None:
     the summary metrics) so that `gold_span_section_rate` -- report-only per
     the amended spec -- can be freshly recomputed directly from these
     committed derived files plus `data/derived/alignment.jsonl`, without
-    re-parsing raw contract text (specs/milestones/m0_1.md Definition of
-    Done: "a test asserts the field is present and equals a fresh
-    recomputation").
+    re-parsing raw contract text. A test compares the field with such a
+    fresh recomputation.
     """
     CANONICAL_DIR.mkdir(parents=True, exist_ok=True)
     SECTIONS_DIR.mkdir(parents=True, exist_ok=True)

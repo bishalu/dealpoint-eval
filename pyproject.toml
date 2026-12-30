@@ -1,7 +1,7 @@
 [project]
 name = "dealpoint"
 version = "0.1.0"
-description = "Deal-Point Eval — M&A deal-point review agent evaluation harness"
+description = "An AI agent that answers questions about merger agreements and quotes the clause"
 requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE"]

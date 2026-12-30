@@ -39,7 +39,7 @@ def test_out_of_scope_questions_count():
 
 
 def test_out_of_scope_questions_match_spec_fixed_list_verbatim():
-    # specs/milestones/m0_1.md Problem B, questions 1-10, verbatim.
+    # Fixed: the out-of-scope cases were built from exactly these.
     expected = (
         (
             "What percentage of the Target's employees have executed invention-assignment "
