@@ -80,9 +80,10 @@ class CallFailed(Exception):
     """A model call failed for good. `__cause__` says why."""
 
 
-def opening_messages(question, skill_block: str | None = None) -> list[dict]:
+def opening_messages(question, harness: Harness, skill_block: str | None = None) -> list[dict]:
     """How a version that uses tools starts."""
-    static_prefix = system_prompt() + "\n\n" + question_spec_block(question)
+    contract = question_spec_block(question, harness.asks_for_whole_clause)
+    static_prefix = system_prompt() + "\n\n" + contract
     if skill_block:
         static_prefix += "\n\n" + skill_block
     return [

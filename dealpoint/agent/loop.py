@@ -43,7 +43,7 @@ def run_agent(
         index_version=index_version,
         harness=harness,
     )
-    session.messages = opening_messages(session.question, skill_block)
+    session.messages = opening_messages(session.question, harness, skill_block)
     try:
         while (step := session.next_step()).tool_calls:
             if not session.run_tools(step):

@@ -217,7 +217,7 @@ def run_graph(
         index_version=index_version,
         harness=harness,
     )
-    session.messages = opening_messages(session.question, skill_block)
+    session.messages = opening_messages(session.question, harness, skill_block)
     try:
         # LangGraph sends every step to LangSmith if LANGSMITH_TRACING is set, for example
         # by another project. This keeps it off whatever the environment says.

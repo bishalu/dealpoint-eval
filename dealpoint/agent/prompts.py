@@ -34,20 +34,25 @@ def question_block(question: QuestionSpec) -> str:
     )
 
 
-def question_spec_block(question: QuestionSpec) -> str:
+def question_spec_block(question: QuestionSpec, whole_clause: bool = False) -> str:
     """The block shown in every arm: MAUD question, gloss, exact options, output contract.
 
     For an out-of-scope counterfactual question (no fixed option list), call
     `out_of_scope_question_block` directly instead -- this function is only
     for the 12-question `QuestionSpec` spec.
     """
+    how_much = (
+        ". Quote the whole clause that decides the answer, not only its key words"
+        if whole_clause
+        else ""
+    )
     return (
         f"{question_block(question)}\n\n"
         "Output contract: respond with a JSON object with exactly these fields:\n"
         '  "answer": one of the option strings above, verbatim, or "ABSTAIN"\n'
         '  "evidence": a list of 1 to 3 objects {"section_ref": ..., "quote": ...}, each '
-        "quote a verbatim substring of the agreement text (empty list only if answer is "
-        "ABSTAIN)\n"
+        f"quote a verbatim substring of the agreement text{how_much} (empty list only if "
+        "answer is ABSTAIN)\n"
         '  "rationale": at most 80 words, stating the option chosen and the clause it '
         "rests on"
     )

@@ -12,6 +12,7 @@ from dealpoint.agent.harness import CURRENT
 from dealpoint.agent.prompts import question_spec_block, system_prompt
 from dealpoint.agent.session import shown_question
 from dealpoint.agent.versions import build_version_retriever, run_version
+from dealpoint.config import ARMS
 from dealpoint.eval import run as runner
 from dealpoint.eval.cases import load_case_set, resolve_document_id, resolve_question
 from dealpoint.eval.query_writer import QueryError, load_queries
@@ -43,7 +44,7 @@ def test_a1_searches_once_with_the_saved_query(saved_queries):
     assert finding is not None
 
 
-def test_a_still_searches_with_the_text_that_a_person_wrote(saved_queries):
+def test_a_still_searches_with_the_prepared_text(saved_queries):
     _, _, client_a, search = run("A")
     assert search.queries == [QUESTION.canonical_query]
     # With the same passages found, A and A1 send the same request.
@@ -85,7 +86,7 @@ def test_w_sends_the_whole_agreement_first_and_the_question_after_it():
     assert block["text"].endswith(DOC.text)
     assert block["cache_control"]
     shown = shown_question(QUESTION, CASE["case_id"], CURRENT)
-    assert user["content"].startswith(question_spec_block(shown))
+    assert user["content"].startswith(question_spec_block(shown, whole_clause=True))
     assert json.dumps(call["messages"]).count(DOC.text) == 1
     assert QUESTION.gloss not in block["text"]
     assert call["tools"] is None
@@ -136,3 +137,11 @@ def test_w_reads_a_redacted_agreement_without_the_removed_clause(require_derived
         run_version("W", case, doc, None, client, resolve_question(case), GLM)
         sent = client.calls[0]["messages"][0]["content"][0]["text"]
         assert sent.endswith(redacted) and original not in sent
+
+
+@pytest.mark.parametrize("arm", ARMS)
+def test_every_version_is_asked_for_the_whole_deciding_clause(arm, saved_queries):
+    client = FakeClient([answer(REAL_QUOTE)] * 5)
+    question = resolve_question({"question_id": QUESTION.id})
+    run_version(arm, CASE, DOC, Search(), client, question, GLM)
+    assert "Quote the whole clause that decides" in json.dumps(client.calls[0]["messages"])

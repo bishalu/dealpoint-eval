@@ -58,7 +58,7 @@ def run_pipeline(
     static_prefix = (
         system_prompt()
         + "\n\n"
-        + question_spec_block(session.question)
+        + question_spec_block(session.question, harness.asks_for_whole_clause)
         + "\n\nRetrieved passages from this agreement:\n"
         + (found.text or "(no chunks retrieved)")
     )

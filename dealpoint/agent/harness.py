@@ -29,6 +29,8 @@ class Harness:
     # Whether the allowed answers are shown in an order drawn for each case. Without it
     # the dataset's most common answer always comes first.
     shuffles_options: bool
+    # Whether the output contract asks for the whole deciding clause as a quote.
+    asks_for_whole_clause: bool
     # Whether a case that the model service failed is run again on resume.
     retries_provider_failures: bool
 
@@ -40,6 +42,7 @@ HARNESS_1 = Harness(
     max_shown_chars=MAX_TOOL_RESULT_CHARS,
     pages=False,
     shuffles_options=False,
+    asks_for_whole_clause=False,
     retries_provider_failures=False,
 )
 
@@ -51,6 +54,7 @@ HARNESS_2 = Harness(
     max_shown_chars=6000,
     pages=True,
     shuffles_options=True,
+    asks_for_whole_clause=True,
     retries_provider_failures=True,
 )
 

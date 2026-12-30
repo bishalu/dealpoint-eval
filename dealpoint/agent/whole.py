@@ -42,7 +42,7 @@ def run_whole(
         build_system_message(f"{system_prompt()}\n\nThe whole agreement:\n{doc.text}"),
         {
             "role": "user",
-            "content": question_spec_block(session.question)
+            "content": question_spec_block(session.question, harness.asks_for_whole_clause)
             + "\n\nGive your final answer based only on the agreement above.",
         },
     ]
