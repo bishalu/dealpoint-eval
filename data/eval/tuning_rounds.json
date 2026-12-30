@@ -14,6 +14,21 @@
         "E": 47,
         "W": 51
       }
+    },
+    {
+      "round": 1,
+      "changed": "Every version is asked to quote the whole clause that decides the answer, not only its key words.",
+      "why": "A1, E and W gave right answers whose quotes were too short or left out the deciding words.",
+      "correct": {
+        "A1": 39,
+        "A": 36,
+        "B": 47,
+        "C": 50,
+        "D": 49,
+        "E1": 50,
+        "E": 51,
+        "W": 49
+      }
     }
   ]
 }
