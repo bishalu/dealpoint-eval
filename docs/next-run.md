@@ -1,112 +1,134 @@
-# Plan for the next comparison
+# Plan for the final comparison
 
-> **Superseded on 2026-12-29, before any run:** the sections on the model, the cost, the power and the deciding comparison. New runs use Claude Haiku 5.5, and the deciding comparison will be the new version against a version A that searches with model-written text, on the 143 unused test questions.
+Written on 2026-12-30, before any version was scored on Claude Haiku 5.5. Until then, that model had only been called to check that the connection works. Those checks included one development case each with versions A and C, and no test case.
 
-Written on 2026-12-29, before any of these runs. Nothing below has been run. If the plan changes, the change and its reason are added here, and the original text stays.
+This plan replaces an earlier draft for another model, `z-ai/glm-5.3-flash`. None of the runs in that draft was ever made. The draft is in this file's git history.
+
+If the plan changes, the change and its reason are added under [Changes](#changes), and the text above it stays as it is.
 
 ## The question
 
-Does version E answer more questions correctly than version C? E uses C's search, tools, prompt and model. Only its loop differs, in three ways:
+Does an AI agent answer questions about merger agreements better than one simple search?
 
-- a ninth tool call leads to an answer from what was already read, where C stops with nothing
-- a quote that is not in the agreement goes back to the model, at most twice
-- an answer that still cannot be used becomes an abstention marked as forced
+The agent is version E. It searches and reads, drafts an answer, lists the wording for and against every allowed answer, and then decides. If a quote is not in the agreement word for word, it has to correct it. Its opponent is version A1: one search, then one answer.
 
-Versions A, B and D run beside them on the same cases, so that all five stand in one table.
+A second question follows from the first. Current models can read a whole agreement at once. Is an agent needed at all, or is it enough to give the model the full text?
 
-All five use harness 2, the settings around the model ([`harness.py`](../dealpoint/agent/harness.py)). It fixes four faults that every earlier run had:
+## The versions
 
-- **A step cut off by the token limit passed for "finished searching".** It is now asked for again, with up to four times the room.
-- **Hidden reasoning could use up the answer.** All 13 failures in the repeat comparison ended at the token limit. glm-5.3-flash cannot turn reasoning off and uses the most by default, so it is now asked for the least it accepts.
-- **Text was cut at 1,500 characters while the record said that all of it was shown.** Search results are now shown whole, long sections and definitions have pages, and the record holds what was shown.
-- **The allowed answers were listed with the dataset's most common one first.** They are now in an order drawn for each case, the same for every version, and each row records it.
+| Id | Name in the report | Search | After the search |
+|---|---|---|---|
+| A1 | One search | combined, with text that a model wrote | one answer |
+| A | One search, prepared text | by meaning, with prepared text | one answer |
+| B | Agent | by meaning, with its own text | one answer |
+| C | Agent, better search | combined, with its own text | one answer |
+| D | Agent, better search and a written procedure | combined, with its own text | one answer |
+| E1 | Agent that always finishes | as C | an answer, and corrected quotes |
+| E | Agent that weighs every answer | as C | a draft, the weighing, an answer, and corrected quotes |
+| W | Whole agreement, no search | none | one answer |
 
-Every earlier run counts as harness 1. The code refuses to compare the two, so the published results cannot be set beside the new ones.
+"Combined" means search by meaning together with search by keyword.
+
+A1 is meant to be a fair opponent for E. It searches the same index in the same way. A model writes its search text from what E also sees before its first search: the question, the dataset's label for it and the allowed answers. That text is written once per question, before any development run, and is not changed afterwards.
+
+## What stays fixed
+
+- **The model:** `claude-haiku-5-5`, through the `claude` command line tool, with one effort setting (how long it thinks) for all versions.
+- **What the model sees:** the prompt of its version, and a few lines that the tool adds to every prompt. It gets no files, no settings and no tools of the command line tool.
+- **The order of the allowed answers:** drawn for each case, and the same for every version. The dataset lists its most common answer first, and the earlier runs showed them in that order.
+- **The limits:** eight tool calls, one repeat of an invalid answer, two corrections of quotes.
+- The questions, the cases, the search index, the scoring rule and the text of the statements in the report.
 
 ## Steps
 
-1. **Write search queries** (`just write-queries --yes`). A model writes queries from the 12 plain questions. Then `just plain-search` measures them on the development questions, free of charge. The plain question alone already finds the passage in the first five results for 42 of 58 cases with combined search, and 45 with reranking ([plain_search.md](../data/reports/plain_search.md)), so that is what the written queries have to beat. This measures search alone: no version uses these queries, because E would then differ from C in two ways.
-2. **Development baseline** (`just five-versions dev`). All five versions on the 58 development cases.
-3. **Tuning**, on the development cases only. See the next section.
-4. **Report code.** The report on five versions does not exist yet. It is written and tested on the development rows before the freeze, so that nobody chooses how to count after seeing test results.
-5. **Freeze** (`just five-versions freeze`), then commit the file. It records the commit and hashes of the code, prompts, case files and dependencies, with the model, index, harness and all five versions. The test stage refuses to start if any of them has changed, except the commit.
-6. **Test run** (`just five-versions test`), once: 167 test cases and 30 redacted cases for all five versions.
+1. **Development run:** all eight versions on the 58 development cases. They come from 5 agreements that are not in the test.
+2. **Tuning,** on those cases only, as described in the next section.
+3. **A check:** if E does not have more correct answers than A1 on the development cases, the work stops, and the owner decides whether the test is run. If it is not, the development result is published as what it is.
+4. **Freeze:** the code, prompts, queries, settings, version of the command line tool and report code are written down and published before the first test call.
+5. **Test run,** once: 167 test cases and 30 cases whose clause was deleted, for all eight versions.
+6. **Report:** `just final-report test`. It refuses rows made with other settings, and a run with cases missing.
 
 ## What may be tuned
 
-Only on development cases, and only before the freeze:
+Only on development cases, only before the freeze, and in at most three rounds:
 
-- the reasoning setting (low or high) and the two token limits
-- how many characters one page shows
-- how often a quote may be sent back, and the wording of that message
+- **Wording.** Each round reads the mistakes of A1 and W as well as those of E, and each of the three may get the same kind of change to its wording.
+- **The effort setting,** once, for all versions together. It starts at `medium`, the model's default. The setting with the highest average score of A1, E and W is kept. How far E is ahead plays no part.
+- **One weighing request per allowed answer** instead of one for all of them, only if the single request does not help.
 
-The first two apply to all versions alike. A change to them gets a new harness number, and all five versions are run again on the development cases. The eight-call limit, the scoring rule, the questions, the system prompt and the search settings stay as they are.
+[`data/eval/tuning_rounds.json`](../data/eval/tuning_rounds.json) lists what each round changed, why, and the score of every version after it. The report prints all of it.
 
 ## How it is judged
 
-The rule is in [scoring.md](scoring.md). Three results are reported separately, whatever they show:
+An answer is correct if it is the lawyers' answer, every quote is in the agreement word for word, and at least one quote is from the lawyers' passage. An unfinished case is a miss. [scoring.md](scoring.md) has the full rule.
 
-| Cases | Why separately |
-|---|---|
-| All 167 test cases | the main result |
-| The 143 never used before | the only untouched ones |
-| The 24 used earlier | chosen to be hard, and used to find faults in the runner |
+**The deciding comparison is E against A1 on the 143 test cases that have never been run.** E is better only if p is below 0.05 in the exact McNemar test and the 95% interval lies above zero. If only one of the two holds, the result is "not distinguishable from chance". The mistakes on the other 24 test cases informed the design of E, so they do not decide.
 
-**E is an improvement on C** if, on the 167, p is below 0.05 in the exact McNemar test **and** the 95% interval lies above zero. The result on the 143 must point the same way; if it does not, the claim is dropped. This is the only comparison that decides anything. The other nine pairs are shown as description, with a note that p is not adjusted for their number.
+**The second comparison is E against W on the same 143 cases,** by the same rule. Unless E is better, the README says in its opening that this test found no evidence that the agent is needed for documents of this size.
 
-Shown beside it:
+**Whether weighing helps** is judged only by E against E1, by the same rule. The report also shows which cases changed after the weighing, but a second look alone can change an answer.
 
-- **The 30 redacted cases.** E must not choose to abstain less often than C there. A forced abstention does not count as correct.
-- **Which steps fired.** Each row records them. Cases that E gains are split into those where the limit or a repair was involved and those where neither was. Gains of the second kind are chance or harness 2, not the new loop, and nothing is credited to LangGraph itself.
-- **The simple baseline.** Always giving the most common answer gets 77 of the 167 right without any citation. It is compared with "right answer, citation ignored" only.
+All other pairs are only described. The sentences for "better", "not distinguishable" and "worse" were written before the test and are in [`final_report.py`](../dealpoint/eval/final_report.py). The result is published whichever it is.
 
-## How likely the run is to show a difference
+These sets are reported separately:
 
-The test looks only at the cases where exactly one version is correct. In the saved runs, two versions differed on 25% to 33% of the 24 cases. This is the chance of p below 0.05 with 167 cases (`python -m dealpoint.eval.power`):
+| Cases | Why separately | Always giving the most common answer |
+|---|---|---|
+| The 143 never run | they decide | 77 right |
+| All 167 test cases | the full test set | 77 right |
+| The 24 used earlier | picked because the most common answer is wrong | 0 right |
+| 30 with the clause deleted (6 used earlier, 24 not) | only saying that there is no answer is right | 0 right |
+
+The most common answer comes without a quote. It is compared only with "right answer, citation ignored".
+
+The report also gives, for each version, the calls per case and the list price per case. Nobody pays that price, because the runs use a subscription. It is shown with nothing cached, which is the fair comparison, and as run.
+
+## How likely the test is to show a difference
+
+The McNemar test looks only at the cases where exactly one version is correct. In the earlier runs, two versions differed on 25% to 33% of 24 hard cases. This is the chance of p below 0.05 with 143 cases (`python -m dealpoint.eval.power`):
 
 | True gain | versions differ on 20% | versions differ on 25% | versions differ on 33% |
 |---|---|---|---|
-| 5 points | 24% | 21% | 17% |
-| 8 points | 58% | 49% | 39% |
-| 10 points | 80% | 70% | 57% |
-| 12 points | 93% | 86% | 74% |
-| 15 points | 100% | 98% | 92% |
-| 20 points | 100% | 100% | 100% |
+| 5 points | 20% | 17% | 15% |
+| 8 points | 50% | 42% | 34% |
+| 10 points | 72% | 62% | 50% |
+| 12 points | 89% | 79% | 67% |
+| 15 points | 99% | 95% | 87% |
+| 20 points | 100% | 100% | 99% |
 
-So the run will probably show a true gain of 12 points or more and probably miss one of 5. These figures are on the generous side: questions about one agreement are related, and the interval must agree as well. If that makes 167 cases worth about 111, the chance of showing a 10-point gain falls from 70% to 49% at 25% disagreement. The 24 cases that the disagreement rates come from were hard ones on harness 1, so the development baseline replaces them before the freeze.
+That treats every case as independent. But there are 9 or 10 cases per agreement, and cases of one agreement may be related. If they are related a little (a correlation of 0.06), 143 cases are worth about 95:
 
-A gain of that size is possible but not assured. C reached the tool limit in 10 of its 32 saved cases on glm-5.3-flash. If a third of those became correct, that would be about 10 points. Harness 2 may also lower that share, which would leave E less to gain.
-
-If the result is "not distinguishable from chance", that is what gets reported. It will not mean that the versions are equal, and the test cases will not be run a second time to look for a better result.
-
-## Cost
-
-One model, `z-ai/glm-5.3-flash`. The expected cost per case is the average in the ledger for each version. E has never run, so it is priced at twice C.
-
-| Step | Cases | Expected | Worst case |
+| True gain | versions differ on 20% | versions differ on 25% | versions differ on 33% |
 |---|---|---|---|
-| Write search queries | 12 calls | $0.01 | $0.01 |
-| Development baseline | 5 × 58 | $0.74 | $3.43 |
-| One more development run after tuning | 5 × 58 | $0.74 | $3.43 |
-| Test run | 5 × 197 | $2.52 | $11.66 |
-| **Total** | | **$4.01** | **$18.53** |
+| 5 points | 14% | 11% | 9% |
+| 8 points | 34% | 27% | 21% |
+| 10 points | 52% | 42% | 33% |
+| 12 points | 71% | 59% | 46% |
+| 15 points | 92% | 82% | 67% |
+| 20 points | 100% | 99% | 92% |
 
-The worst case prices every case at twice the dearest one recorded for its version. That covers retries and the longer text that harness 2 shows. It is not a mathematical limit: the spending cap is. The cap is checked before each version and after every case, and a stopped run resumes without paying again for finished cases. It counts everything in the ledger, now $3.71, so allowing the worst case means `MAX_OPENROUTER_SPEND_USD=22.25`. The average for harness 2 replaces these figures as soon as the first development cases have run.
+So a true gain of 15 points would probably show, and a gain of 5 points probably would not. The real chances are a little lower than in the tables, because the interval has to agree as well. The 0.06 is an assumption, and the disagreement rates are from another model. Both are estimated again from the development run before the test.
 
-## When a call to the model fails
+## If a run is interrupted
 
-A failed case used to be final. An outage would then count as wrong answers for whichever version was running. In this run:
+- **The account's usage limit is reached.** The run stops. Unfinished cases get no row. The same command continues later, and finished cases are not run again. The report lists each pause, the cases that began again and the usage that was lost.
+- **The model service fails** (a timeout, a dropped connection, a server error). The case is run again from the start, at most twice, by the same rule for every version. Its row keeps the reason and the cost of each failed attempt. After the third failure it counts as a miss.
+- **The model gives an unusable answer.** That is a result. It is sent back once, as in every version, and the case is not run again.
+- **The command line tool changes its version.** The run refuses to continue until the frozen version is back.
 
-- **Only failures of the service are run again:** timeouts, dropped connections, rate limits, server errors, and an account that is out of credit or refused. A tool limit, an invalid answer or a request that the service rejects as malformed is a result, and stays.
-- Each call is already tried several times. A case that still fails is run again from the start when the same command is repeated, **at most twice**, by the same rule for every version.
-- The row keeps the reason and the cost of each failed attempt. The report says how many cases per version were run again.
-- A case that fails all three times counts as a miss.
-- The report is made only when no case is left to run again.
+The report is made only when no case is left to run.
 
-## Known limits
+## Limits
 
-- One model. Whether E helps another one is not tested.
-- One run per case. The service does not promise the same answer twice, so part of any difference is noise.
-- The 58 development cases come from 5 agreements and the test cases from 15. Results say little about agreements unlike these.
-- Version A searches with text prepared in advance for each question, by someone who knew the questions and their possible answers. The other versions write their own.
-- The plain questions were written for this project, by the same hand as that search text.
+- There are 12 questions and 15 agreements. The 143 cases have not been run, but they are not new material: all 12 questions and 12 of the 15 agreements were used in earlier runs, in other combinations.
+- Each case is run once. The model may answer differently the next time, so part of any difference is noise.
+- One model is tested. Whether the agent helps another model stays open.
+- The dataset has been public since January 2023, so the model may know some answers from its training. That can raise every score. The 30 cases with the clause deleted show whether a version answers without it.
+- A win would be a win for the whole design over one search and one answer. E also makes many more calls, and A1 does not get the same budget.
+- The plain wording of the questions was written for this project, and so was version A's search text, with the allowed answers known.
+- The notes that version D reads list the most common answer first for five of the 12 questions: q01, q02, q04, q06 and q10.
+- The command line tool adds a few lines to every prompt, such as the date and the operating system.
+
+## Changes
+
+None so far.

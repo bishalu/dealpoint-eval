@@ -96,6 +96,13 @@ def compare(a: dict, b: dict) -> dict:
     }
 
 
+def result(comparison: dict) -> str:
+    """How `b` did against `a`: "better", "worse" or "not distinguishable"."""
+    if not comparison["distinguishable"]:
+        return "not distinguishable"
+    return "better" if comparison["difference"] > 0 else "worse"
+
+
 def verdict(comparison: dict) -> str:
     """In words. Both views must agree before a difference is called real."""
     c = comparison

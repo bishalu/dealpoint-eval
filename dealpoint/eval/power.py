@@ -52,7 +52,8 @@ def table(n: int) -> list[str]:
 
 
 def main() -> int:
-    for n in (167, 143, 111, 58):
+    # 95 is what 143 cases are worth if questions about one agreement are related.
+    for n in (143, 95, 58):
         print(f"{n} cases\n")
         print("\n".join(table(n)) + "\n")
     return 0

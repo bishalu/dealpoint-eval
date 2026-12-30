@@ -59,6 +59,10 @@ data/index/
 !data/reports/pareto_slate.json
 !data/reports/pareto_manifest.json
 
+# the report on the development run of the final comparison
+!data/reports/final_dev.json
+!data/reports/final_dev.md
+
 # dealpoint (M7a framework roles)
 !data/reports/li_rag_eval.json
 !data/reports/li_rag_eval.md
