@@ -2,69 +2,64 @@
 
 [![CI](https://github.com/bishalu/dealpoint-eval/actions/workflows/ci.yml/badge.svg)](https://github.com/bishalu/dealpoint-eval/actions/workflows/ci.yml)
 
-Can an AI agent read a 50,000-word merger agreement, answer a lawyer's question about it, and quote the clause that
-proves the answer? This project builds that agent in four versions and scores them against answers and passages that experienced
-lawyers have checked.
+An AI agent that answers a lawyer's question about a 50,000-word merger agreement and quotes the clause that proves it.
+And a test, planned and published before it ran, of whether the agent is worth having.
+
+**What the test found, on 143 new questions with one small model (Claude Haiku 5.5):**
+
+- **The agent beats one good search.** It got 123 right and one search got 105. That is 12.6 points more, with a 95%
+  interval from 4.6 to 21.2.
+- **It was not shown to be more accurate than reading everything.** The same model with the whole agreement in its prompt
+  got 119, and a gap of 4 can be chance. This test found no evidence that the agent is needed to be accurate on documents
+  of this size. What it saves is money: about a fifth of the list price per question.
+- **It is bad at saying "that is not in here".** With the clause deleted from the agreement, it still gave an answer in
+  23 of 30 cases. Reading everything did so in 15.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/score-and-price-dark.svg">
+  <img src="docs/images/score-and-price-light.svg" alt="Correct answers against list price per question for the eight versions. The agent that weighs every answer has the most correct answers, 123, at $0.0087. The whole agreement has 119 at $0.0429, and one search has 105 at $0.0010.">
+</picture>
 
 ## An example
 
 > **Question, in plain words:** Does the agreement's definition of "Knowledge" cover only what people actually knew, or
 > also what they should have known?
 >
-> **Agent (version D):** Actual knowledge.
->
-> **Quote, Section 1.1:** "'Knowledge' of the Company, with respect to any matter in question, means the actual knowledge
-> of the Company's Chief Executive Officer; Chief Financial Officer and Chief Legal Officer."
+> **The clause it found, Section 9.13:** "'knowledge' means the actual knowledge, *after reasonable investigation*, of,
+> (a) in the case of the Company, the individuals listed in Schedule 1.1 …"
 
-The dataset has the same answer, and the quote is in the agreement word for word and overlaps the marked passage. So this
-counts as correct (case `contract_128__q05`).
+The agent's first draft said *actual knowledge*. Then it had to list the wording for and against each allowed answer. "After
+reasonable investigation" speaks for the other one: whoever has to investigate is held to what they would have found. It
+changed its answer to *constructive knowledge*, which is also the lawyers' answer, and called it a close call (case
+`contract_8__q05`; the emphasis is added).
 
-## How an answer is scored
+This step does not always help. In the 30 cases with a deleted clause, 11 drafts correctly said that there was no answer,
+and after weighing the agent answered 6 of them anyway.
 
-An answer is correct only if all three are true:
-
-1. It matches the dataset's answer.
-2. Every quote appears in the agreement, word for word.
-3. At least one quote comes from the passage marked as the source of that answer.
-
-A right answer with a wrong citation scores zero, because a lawyer could not use it. A question the agent did not finish
-counts as a miss. Code checks all of this, not another AI model. [docs/scoring.md](docs/scoring.md) has the exact rule and
-its limits.
-
-The answers come from [MAUD](https://zenodo.org/records/7500064), a public dataset by The Atticus Project covering 152
-merger agreements. Trained law students labelled it and an experienced lawyer checked each label
-([the paper](https://arxiv.org/abs/2301.00876)). These are what "the lawyers' answer" and "the lawyers' passage" mean below.
-
-## The four versions
+## How the agent works
 
 ```mermaid
 flowchart LR
-    Q[Question] --> A1
-    subgraph A [Version A]
-        A1[One search] --> A2[Answer with quotes]
-    end
-    Q --> B1
-    subgraph BCD [Versions B, C and D]
-        B1[Model chooses a step] --> T[Search, open a section,<br/>or look up a definition]
-        T -->|up to 8 times| B1
-        B1 --> B2[Answer with quotes]
-    end
-    A2 --> S[Scoring code]
-    B2 --> S
-    L[Lawyer-checked answers<br/>and passages] --> S
+    Q[Question] --> S{Next step?}
+    S -->|"search, open a section,<br/>or look up a definition<br/>(at most 8 times)"| T[Tool]
+    T --> S
+    S -->|read enough| D[Draft an answer]
+    D --> W[List the wording for and<br/>against every answer]
+    W --> A[Answer with quotes]
+    A --> C{Usable, and every quote<br/>in the agreement?}
+    C -->|no: say what is wrong| A
+    C -->|yes| E[Done]
 ```
 
-| Version | What it does |
-|---|---|
-| A | One search by meaning, with search text prepared in advance for that question, then one answer |
-| B | An agent that writes its own searches, with three tools and at most eight tool calls |
-| C | B, with keyword search added to search by meaning |
-| D | C, with a [written review procedure](skills/ma-deal-point-review/SKILL.md) to follow |
-
-A version may also say that the agreement has no answer. Thirty extra cases test that, by deleting the clause that holds
-the answer.
+It is a [LangGraph](https://github.com/langchain-ai/langgraph) graph, in [`graph.py`](dealpoint/agent/graph.py). The
+check at the end is plain code that looks for each quote in the text. Search combines meaning and keywords.
 
 ## Results
+
+An answer counts as correct only if it is the lawyers' answer, every quote is in the agreement word for word, and at least
+one quote comes from the passage that the lawyers marked. A right answer with a wrong citation scores zero, because a lawyer
+could not use it. An unfinished question is a miss. Code checks all of this, not another AI model
+([the rule](docs/scoring.md)).
 
 <!-- BEGIN FINAL -->
 | Version | Correct and fully cited | Share | 95% interval | Tokens in | Tokens out | List price per question |
@@ -81,68 +76,84 @@ the answer.
 † Gets short notes on the question: where the answer usually stands, and what it is easily confused with. The interval comes from drawing the 15 agreements again at random. Tokens and price are averages per question over all 197 cases that were run, with nothing cached. Nobody was billed these prices.
 <!-- END FINAL -->
 
-Results of earlier runs, on other models and with other settings, are in [docs/results-earlier.md](docs/results-earlier.md).
-
-### Finding the right passage
-
-This table shows how often the lawyers' passage was among the first five search results, on 58 development questions.
-
-| Search method | Search text prepared in advance for each question | The dataset's own label for the question |
+| Id | Version | What it does |
 |---|---|---|
-| By meaning | 81% | 28% |
-| By keyword | 86% | 33% |
-| Both combined (used in C and D) | 91% | 28% |
+| A1 | One search | One search with text that a model wrote, then one answer. The fair opponent: same model, same index, same notes |
+| A | One search, prepared text | One search by meaning only, with text prepared from the allowed answers |
+| B | Agent | Chooses its own steps, up to eight, and searches by meaning |
+| C | Agent, better search | B, with keyword search added |
+| D | Agent, better search and a written procedure | C, with a [review procedure](skills/ma-deal-point-review/SKILL.md) and longer notes of its own |
+| E1 | Agent that always finishes | C with short notes. It answers when its steps run out, and has to correct bad quotes |
+| **E** | **Agent that weighs every answer** | E1, with the draft and the weighing |
+| W | Whole agreement, no search | The full text and the question in one request |
 
-The wording of the search matters more than the method. The 91% depends on prepared search text, and the combined
-method was chosen on these same questions, so expect less on new ones.
-[data/reports/tournament.md](data/reports/tournament.md) also covers reranking and searching with several queries.
+- **Does weighing help?** Not shown. E got 6 more right than E1, which can be chance (p = 0.26), and costs nearly twice as
+  much. E1 is the better buy if price matters.
+- **On all 167 test questions,** which include 24 that informed the design, E and the whole agreement both got 140.
+
+[The full report](data/reports/final.md) has every comparison, the results per question and what each step gained or lost.
+
+## Why you can check this
+
+- **The plan came first.** The questions, the scoring rule, the wording of every possible result, the code and the prompts
+  were [published](https://github.com/bishalu/dealpoint-eval/commit/66a713b632a626213bff31f62b7b0f755f586411) before the
+  first test question ran. [docs/next-run.md](docs/next-run.md) is that plan, with every later change listed.
+- **It ran once.** The [results as they came out](https://github.com/bishalu/dealpoint-eval/commit/1454759) are their own
+  commit. Tuning used 58 other questions from 5 other agreements, and
+  [every round](data/eval/tuning_rounds.json) is listed.
+- **The answers are not mine.** They come from [MAUD](https://zenodo.org/records/7500064), a public dataset of 152 merger
+  agreements by The Atticus Project. Trained law students labelled it and an experienced lawyer checked each label
+  ([the paper](https://arxiv.org/abs/2301.00876)).
+- **Every answer is saved** in `data/results/`, and one free command recomputes the report from them.
 
 ## Limits
 
-- **Version A has a head start.** Its search text was prepared with the answer choices known, so it shows what one good search can do, not what
-  a model manages alone.
+- **Small test.** 12 questions, 15 agreements, one model, one run. Another run would give slightly different numbers.
+- **Not all new.** The 143 questions had never been run, but 12 of the 15 agreements were used in earlier runs, with other
+  questions.
+- **The model may have seen the answers.** MAUD has been public since January 2023. That can raise every score.
+- **Close is a generous word.** The agent counts as close to the whole agreement because the test rules out that it is 10
+  points or more behind. That limit was set before the test, but after the first practice scores were known.
+- **The notes are not blind.** They were committed together with the first results on the 24 questions named above, so
+  nothing proves that they were written without knowing those. The 143 had not been run.
+- **A Claude subscription, not the API.** The calls went through the `claude` command line tool, which
+  [adds a few lines of its own](docs/what-the-tool-adds.md) to every prompt. Nobody was billed the list prices.
 - **Not comparable to published MAUD scores.** There, the model is given the passage. Here, it has to find it.
+- **Not legal advice.** At 86%, one answer in seven is wrong or badly cited.
 
 ## Run it
 
-You need [uv](https://docs.astral.sh/uv/) and [just](https://just.systems/). uv installs Python 3.12 or later and the
-packages the first time you run a command. CI runs the tests on Linux and macOS.
+You need [uv](https://docs.astral.sh/uv/) and [just](https://just.systems/). uv installs Python and the packages the first
+time you run a command. CI runs the tests on Linux and macOS.
 
 ```bash
 git clone https://github.com/bishalu/dealpoint-eval
 cd dealpoint-eval
+just final-report test   # recompute the report from the saved answers: free, no key, no model
+just test                # the offline tests
 ```
 
-These commands are free and need no key:
+To ask the agent a question yourself, build the data and the index once, and sign in to the
+[`claude` command line tool](https://code.claude.com/docs). A question uses about one cent of your plan, at list price.
 
 ```bash
-just test          # the offline tests
-just data          # download MAUD and build the questions
-just index         # build the search index; takes several minutes
-just tournament    # measure the search methods
-just report        # rebuild the comparison from the saved runs
+just data                # download MAUD and build the questions
+just index               # build the search index; takes several minutes
+just agent --case contract_0__q05 --arm E --model claude-haiku-5-5
 ```
 
-To run the agent, copy `.env.sample` to `.env`, add an [OpenRouter](https://openrouter.ai/) key and set a spending cap.
-The cap covers everything in the spending ledger, which starts at $3.71.
-
-```bash
-just eval D z-ai/glm-5.3-flash dev --limit 5
-```
-
-Each question is saved as it finishes, so repeating the command after an interruption runs only the rest. The cap is
-checked before every question. `just --list` shows every command and marks the ones that cost money.
+Models with other names go through [OpenRouter](https://openrouter.ai/) and cost money: copy `.env.sample` to `.env` and
+set a key and a spending cap. `just --list` shows every command and marks the ones that cost money or use your plan.
 
 ## Where things are
 
 | Folder | Contents |
 |---|---|
-| `dealpoint/` | The code: `data/` and `corpus/` prepare and search agreements, `agent/` answers, `eval/` scores and reports |
+| `dealpoint/` | The code: `agent/` answers, `corpus/` prepares and searches agreements, `llm/` calls models, `eval/` scores and reports |
 | `data/eval/` | The questions, with the lawyers' answers and passages |
-| `data/results/` | Every saved answer, and the spending ledger |
-| `data/reports/` | Full reports, starting with [four_arm.md](data/reports/four_arm.md) |
-| `skills/` | The review procedure that version D follows |
-| `docs/`, `specs/` | The scoring rule, and the project's plans and notes |
+| `data/results/`, `data/reports/` | Every saved answer, and the reports made from them |
+| `skills/` | The review procedure and the notes |
+| `docs/` | The scoring rule, the test plan, and [results of earlier runs](docs/results-earlier.md) on other models |
 
 ## License
 

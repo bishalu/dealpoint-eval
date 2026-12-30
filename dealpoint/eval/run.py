@@ -142,7 +142,7 @@ class OfflineChunkRetriever:
         return chunks[:k]
 
 
-def _client_maker(model: str, fake: bool, milestone_tag: str) -> Callable[[], object]:
+def client_maker(model: str, fake: bool, milestone_tag: str) -> Callable[[], object]:
     """A function that gives the client for the next case.
 
     Cases that run side by side need a client each, so that a call is never logged under
@@ -364,7 +364,7 @@ def run_eval_set(
     client (real or `FakeClient`) to use instead of constructing one
     internally -- lets a caller drive this exact code path offline with a
     scripted `FakeClient`. Default `None` preserves the existing
-    behaviour: `_client_maker` chooses. Its cases run one after another.
+    behaviour: `client_maker` chooses. Its cases run one after another.
     """
     from dealpoint.agent.schema import ExecutionRecord, Usage
     from dealpoint.corpus.document import load_document
@@ -506,7 +506,7 @@ def run_eval_set(
         require_inputs(arm)
         check_cap(len(to_run))
         one_client = client is not None or not through_claude
-        make_client = (lambda: client) if client else _client_maker(model, fake, milestone_tag)
+        make_client = (lambda: client) if client else client_maker(model, fake, milestone_tag)
         retriever = _build_retriever(fake, arm)
         summary_path.unlink(missing_ok=True)  # it no longer describes a finished run
         stopped, begun = _run_side_by_side(

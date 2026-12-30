@@ -44,14 +44,14 @@ budget SWEEP:
 
 # ── 2. Run the agent ────────────────────────────────────────────────────────
 
-# COSTS MONEY: answer one case and print the result: just agent --case contract_0__q01 --arm B (add --fake for a free dry run)
+# COSTS MONEY, or USES YOUR CLAUDE ACCOUNT for claude-... models: answer one case and print the result: just agent --case contract_0__q05 --arm E --model claude-haiku-5-5 (add --fake for a free dry run)
 [group('2. Run the agent (costs money)')]
 agent *ARGS:
     uv run python -m dealpoint.agent.run "$@"
 
 # `shift 3` drops ARM, MODEL and SET from "$@", so that only the extra options are passed on.
 #
-# COSTS MONEY: run and score one version of the agent with one model: just eval D z-ai/glm-5.3-flash dev --limit 5 (add --fake for a free dry run)
+# COSTS MONEY, or USES YOUR CLAUDE ACCOUNT for claude-... models: run and score one version: just eval E claude-haiku-5-5 dev --limit 5 (add --fake for a free dry run)
 [group('2. Run the agent (costs money)')]
 eval ARM MODEL SET *ARGS:
     shift 3 && uv run python -m dealpoint.eval.run --arm {{ARM}} --model {{MODEL}} --set {{SET}} "$@"

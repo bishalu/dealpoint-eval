@@ -1,7 +1,8 @@
 """CLI: `python -m dealpoint.agent.run --case <case_id> --arm VERSION --model <id> [--fake]`.
 
 Prints `{"finding": ..., "record": ...}` as JSON to stdout. Resolves the case
-from dev/test/counterfactual JSONL by `case_id`. Exit non-zero on
+from dev/test/counterfactual JSONL by `case_id`. `claude-...` models run through the `claude`
+command line tool, all others through OpenRouter. Exit non-zero on
 `EXECUTION_FAILED` so the CLI is usable in a shell chain.
 """
 
@@ -16,29 +17,7 @@ from dealpoint.config import ARMS, DEFAULT_MODEL
 from dealpoint.eval.cases import find_case as _find_case
 from dealpoint.eval.cases import resolve_document_id as _resolve_document_id
 from dealpoint.eval.cases import resolve_question as _resolve_question
-
-
-def _build_client(fake: bool):
-    if fake:
-        from dealpoint.llm.client import FakeClient, ScriptedTurn
-
-        return FakeClient(
-            script=[
-                ScriptedTurn(content=None, tool_calls=None),
-                ScriptedTurn(
-                    content=json.dumps(
-                        {
-                            "answer": "ABSTAIN",
-                            "evidence": [],
-                            "rationale": "Fake client scripted response for CLI smoke check.",
-                        }
-                    )
-                ),
-            ]
-        )
-    from dealpoint.llm.client import OpenRouterClient
-
-    return OpenRouterClient()
+from dealpoint.eval.run import client_maker
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -56,7 +35,7 @@ def main(argv: list[str] | None = None) -> int:
     document_id = _resolve_document_id(case)
     doc = load_document(document_id)
     question = _resolve_question(case)
-    client = _build_client(args.fake)
+    client = client_maker(args.model, args.fake, milestone_tag="one_case")()
     retriever = build_version_retriever(args.arm, dense=LazyRetriever())
     finding, record = run_version(args.arm, case, doc, retriever, client, question, args.model)
 
