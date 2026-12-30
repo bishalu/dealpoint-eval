@@ -1,6 +1,6 @@
 """The eval runner: an arm x model over a case set (spec §4).
 
-`python -m dealpoint.eval.run --set dev|test|counterfactual --arm A|B|C|D|E --model <id>
+`python -m dealpoint.eval.run --set dev|test|counterfactual --arm A1|A|B|C|D|E1|E|W --model <id>
                               [--limit N] [--cases id,id] [--fake] [--out-dir DIR]
                               [--harness 1|2] [--start-over]`
 
@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from dealpoint.agent.harness import CURRENT, HARNESSES, Harness
-from dealpoint.agent.versions import build_version_retriever, run_version
+from dealpoint.agent.versions import build_version_retriever, require_inputs, run_version
 from dealpoint.config import ARMS, MAX_PROVIDER_RETRIES, RESULTS_DIR, to_repo_path
 from dealpoint.corpus.chunks import Chunk, chunk_document
 from dealpoint.corpus.chunks import chunk_version as _chunk_version
@@ -35,6 +35,7 @@ from dealpoint.eval.cases import (
     resolve_question,
     slugify_model,
 )
+from dealpoint.eval.query_writer import QueryError
 from dealpoint.eval.results_file import (
     ResumeError,
     append_row,
@@ -151,10 +152,10 @@ def _build_client(fake: bool, milestone_tag: str):
 # raises `RuntimeError: already accessed by another instance`. Caching by a
 # key that only depends on the *retriever config* (never on `arm`) means
 # repeated calls across arms/sweeps in one process reuse the same client.
-_RETRIEVER_CACHE: dict[str, Retriever] = {}
+_RETRIEVER_CACHE: dict[str, Retriever | None] = {}
 
 
-def _build_retriever(fake: bool, arm: str) -> Retriever:
+def _build_retriever(fake: bool, arm: str) -> Retriever | None:
     """Build (or reuse) the search that a version uses.
 
     Every version shares one `DenseRetriever`, because Qdrant local mode allows one open
@@ -299,6 +300,7 @@ def run_eval_set(
         est_usd = round(per_case * len(selected), 6)
 
     if to_run:
+        require_inputs(arm)
         if not fake:
             _assert_affordable(per_case * len(to_run))
         client = client if client is not None else _build_client(fake, milestone_tag)
@@ -481,7 +483,13 @@ def main(argv: list[str] | None = None) -> int:
             start_over=args.start_over,
             harness=HARNESSES[args.harness],
         )
-    except (ResumeError, RunStoppedError, SpendCapError, MilestoneSpendCapError) as exc:
+    except (
+        QueryError,
+        ResumeError,
+        RunStoppedError,
+        SpendCapError,
+        MilestoneSpendCapError,
+    ) as exc:
         print(exc, file=sys.stderr)
         return 1
     print(json.dumps(summary, indent=2, sort_keys=True, ensure_ascii=False))

@@ -99,6 +99,18 @@ def price_list_offline(monkeypatch):
     monkeypatch.setattr(requests, "get", unreachable)
 
 
+@pytest.fixture
+def saved_queries(monkeypatch, tmp_path):
+    """Made-up queries for version A1, in place of the ones that a model writes."""
+    from dealpoint.eval import query_writer
+
+    path = tmp_path / "saved" / "queries.json"
+    path.parent.mkdir()
+    query_writer.generate(query_writer.FakeWriter(), "fake", path)
+    monkeypatch.setattr(query_writer, "MODEL_QUERIES_PATH", path)
+    return path
+
+
 def _dataset_present() -> bool:
     if not CONTRACTS_DIR.is_dir():
         return False

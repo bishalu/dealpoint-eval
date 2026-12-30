@@ -482,7 +482,7 @@ requires-dist = [
     { name = "llama-index-core", marker = "extra == 'rag-lab'" },
     { name = "llama-index-retrievers-bm25", marker = "extra == 'rag-lab'" },
     { name = "openai", marker = "extra == 'agent'" },
-    { name = "pydantic", specifier = ">=2.7" },
+    { name = "pydantic", specifier = ">=2.12" },
     { name = "python-dotenv", specifier = ">=1.0" },
     { name = "qdrant-client", extras = ["fastembed"], marker = "extra == 'retrieval'" },
     { name = "rapidfuzz", specifier = ">=3.9" },

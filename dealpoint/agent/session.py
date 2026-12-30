@@ -54,6 +54,8 @@ HARNESS_STEPS = {
     "invalid_answer_returned": "sent an invalid answer back once",
     "answered_at_tool_limit": "asked for an answer when a ninth tool call was requested",
     "quotes_returned": "sent back an answer with a quote that is not in the agreement",
+    "weighing_returned": "sent back a weighing that was invalid or left out an answer",
+    "weighing_dropped": "gave up on the weighing and kept the draft",
 }
 
 
@@ -244,6 +246,13 @@ class Session:
         if downgrade_detail:
             error = f"{error} ({downgrade_detail})" if error else downgrade_detail
         return None, error
+
+    def ask_json(self, response_format: dict, attempt: int = 0) -> ChatResult:
+        """One request for JSON other than the answer. A repeat gets twice the room."""
+        room = _max_tokens(self._limits.answer_tokens, attempt)
+        result = self._call(call_with_retries, response_format=response_format, **room)
+        self._results.append(result)
+        return result
 
     def return_invalid_answer(self, error: str | None) -> None:
         self.steps["invalid_answer_returned"] += 1

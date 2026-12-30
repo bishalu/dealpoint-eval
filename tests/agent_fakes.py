@@ -37,10 +37,19 @@ def search(times: int = 1) -> ScriptedTurn:
     return ScriptedTurn(tool_calls=calls)
 
 
-def answer(*quotes: str) -> ScriptedTurn:
+def answer(*quotes: str, choice: str = "All Cash") -> ScriptedTurn:
     evidence = [{"section_ref": "6.3", "quote": quote} for quote in quotes]
-    finding = {"answer": "All Cash", "evidence": evidence, "rationale": "Section 6.3 says so."}
+    finding = {"answer": choice, "evidence": evidence, "rationale": "Section 6.3 says so."}
     return ScriptedTurn(content=json.dumps(finding))
+
+
+def weighing(*answers: str) -> ScriptedTurn:
+    """A weighing with one entry for each of `answers`, by default all that are allowed."""
+    entries = [
+        {"answer": each, "wording_for": [REAL_QUOTE], "wording_against": []}
+        for each in answers or QUESTION.options
+    ]
+    return ScriptedTurn(content=json.dumps({"entries": entries}))
 
 
 DONE_SEARCHING = ScriptedTurn(content="")

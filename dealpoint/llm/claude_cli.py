@@ -160,7 +160,7 @@ STEP_REQUEST = (
     f'run for you, and its result is added below. Choose "{FINISHED}" once you have read enough '
     "to answer. You will be asked for the answer after that, so do not give it yet."
 )
-REPLY_REQUEST = "Searching is over. Give your reply now, in the required output format."
+REPLY_REQUEST = "Give your reply now, in the required output format."
 
 
 def _text(content) -> str:

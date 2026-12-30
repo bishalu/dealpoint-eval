@@ -7,7 +7,7 @@ license = "MIT"
 license-files = ["LICENSE"]
 dependencies = [
     "rapidfuzz>=3.9",
-    "pydantic>=2.7",
+    "pydantic>=2.12",
     "python-dotenv>=1.0",
     "requests>=2.32",
 ]
