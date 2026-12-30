@@ -48,9 +48,9 @@ v1 result files are preserved (see v1_artifacts below); v2 is this report's live
 
 ## v1 artefacts (preserved before the v2 re-run)
 
-- `four_arm_json`: `/home/exedev/repos/dealpoint-eval/data/reports/four_arm_v1_execution_defects.json`
-- `four_arm_md`: `/home/exedev/repos/dealpoint-eval/data/reports/four_arm_v1_execution_defects.md`
-- `four_arm_manifest`: `/home/exedev/repos/dealpoint-eval/data/reports/four_arm_manifest_v1.json`
+- `four_arm_json`: `data/reports/four_arm_v1_execution_defects.json`
+- `four_arm_md`: `data/reports/four_arm_v1_execution_defects.md`
+- `four_arm_manifest`: `data/reports/four_arm_manifest_v1.json`
 
 ## Model: `anthropic/claude-haiku-4.5`
 

@@ -28,6 +28,7 @@ from dealpoint.config import (
     M7A_MAX_SUBSET_FOR_WIDE_SCORES,
     M7A_REVIEW_SET_N,
     SEED,
+    from_repo_path,
 )
 from dealpoint.eval.braintrust_adapter import PROJECT
 
@@ -366,7 +367,7 @@ def _agent_experiment_plans() -> list[dict]:
             results_path = entry.get("results_path")
             if not results_path:
                 continue
-            rows = _load_jsonl(results_path)
+            rows = _load_jsonl(from_repo_path(results_path))
             if not rows:
                 continue
             index_version = rows[0].get("index_version") or "unknown"

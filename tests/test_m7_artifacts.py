@@ -19,7 +19,9 @@ from dealpoint.config import (
     BTQL_INVESTIGATIONS_PATH,
     DEEPEVAL_CROSSCHECK_JSON_PATH,
     DEEPEVAL_CROSSCHECK_MD_PATH,
+    DERIVED_DIR,
     FRAMEWORK_VERSIONS_PATH,
+    INDEX_DIR,
     LI_RAG_EVAL_JSON_PATH,
     LI_RAG_EVAL_MD_PATH,
     REPO_ROOT,
@@ -117,7 +119,8 @@ def test_demo_walkthrough_exists_with_role_diagram():
 def test_demo_walkthrough_named_artifacts_resolve_on_disk():
     """Mechanised version of the reviewer's \"walkthrough reproducibility\"
     check: every backtick-quoted path under data/, docs/ or specs/ that the
-    walkthrough names must exist on disk.
+    walkthrough names must exist on disk, except the two folders that
+    `just data` and `just index` build and git ignores.
     """
     path = REPO_ROOT / "docs" / "demo-walkthrough.md"
     if not path.exists():
@@ -129,6 +132,8 @@ def test_demo_walkthrough_named_artifacts_resolve_on_disk():
     for rel in candidates:
         # strip any trailing punctuation a sentence might have glued on
         clean_rel = rel.rstrip(".,;:")
+        if REPO_ROOT / clean_rel in (DERIVED_DIR, INDEX_DIR):
+            continue
         if not (REPO_ROOT / clean_rel).exists():
             missing.append(clean_rel)
     assert not missing, f"demo-walkthrough.md names paths that do not exist: {missing}"

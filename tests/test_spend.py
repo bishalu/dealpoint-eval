@@ -9,7 +9,9 @@ import sys
 import pytest
 
 from dealpoint.config import DEFAULT_MODEL
+from dealpoint.eval.judge_slate import JUDGE_TRIO, SPARE_JUDGE
 from dealpoint.eval.spend import (
+    JUDGE_TRIO_MODELS,
     PINNED_PRICES,
     SpendCapError,
     assert_within_cap,
@@ -111,17 +113,17 @@ def test_cap_usd_none_when_unparseable(tmp_path, monkeypatch):
 # --- fetch_prices ----------------------------------------------------------
 
 
-def test_fetch_prices_falls_back_to_pinned_on_failure(monkeypatch):
-    import requests
-
-    def _boom(*args, **kwargs):
-        raise requests.ConnectionError("network unreachable")
-
-    monkeypatch.setattr(requests, "get", _boom)
+@pytest.mark.usefixtures("price_list_offline")
+def test_fetch_prices_falls_back_to_pinned_on_failure():
     prices, basis = fetch_prices()
     assert basis.startswith("pinned:")
     assert "anthropic/claude-haiku-4.5" in prices
     assert prices == PINNED_PRICES
+
+
+def test_every_configured_judge_has_a_pinned_price():
+    judges = {judge["model"] for judge in (*JUDGE_TRIO, SPARE_JUDGE)} | set(JUDGE_TRIO_MODELS)
+    assert judges <= PINNED_PRICES.keys()
 
 
 def test_pinned_haiku_prices_reproduce_a_real_ledger_row_to_the_cent():
@@ -142,6 +144,7 @@ def test_pinned_haiku_prices_reproduce_a_real_ledger_row_to_the_cent():
 # --- estimate --------------------------------------------------------------
 
 
+@pytest.mark.usefixtures("price_list_offline")
 @pytest.mark.parametrize("sweep_name", ["four_arm", "judges", "pareto"])
 def test_estimate_returns_required_keys(sweep_name):
     data = estimate(sweep_name)

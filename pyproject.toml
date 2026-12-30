@@ -3,11 +3,13 @@ name = "dealpoint"
 version = "0.1.0"
 description = "Deal-Point Eval — M&A deal-point review agent evaluation harness"
 requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = [
     "rapidfuzz>=3.9",
     "pydantic>=2.7",
     "python-dotenv>=1.0",
-    "pytest>=8.0",
+    "requests>=2.32",
 ]
 
 [project.optional-dependencies]
@@ -21,7 +23,10 @@ rag-lab = ["llama-index-core", "llama-index-retrievers-bm25"]
 deepeval = ["deepeval"]
 
 [dependency-groups]
+# uv installs this group by default. The tests need the agent and retrieval extras.
 dev = [
+    "dealpoint[agent,retrieval]",
+    "pytest>=8.0",
     "ruff>=0.6",
     "pyright>=1.1",
 ]

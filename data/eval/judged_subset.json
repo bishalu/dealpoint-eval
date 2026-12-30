@@ -72,37 +72,37 @@
     {
       "arm": "A",
       "model": "anthropic/claude-haiku-4.5",
-      "results_path": "/home/exedev/repos/dealpoint-eval/data/results/test_subset_v1_tranche1_A_A_anthropic_claude-haiku-4.5_e2b4a2b97561_e3ee9cc.jsonl",
+      "results_path": "data/results/test_subset_v1_tranche1_A_A_anthropic_claude-haiku-4.5_e2b4a2b97561_e3ee9cc.jsonl",
       "variant_id": "A@haiku"
     },
     {
       "arm": "D",
       "model": "anthropic/claude-haiku-4.5",
-      "results_path": "/home/exedev/repos/dealpoint-eval/data/results/test_subset_v1_tranche1_D_D_anthropic_claude-haiku-4.5_e2b4a2b97561_e3ee9cc.jsonl",
+      "results_path": "data/results/test_subset_v1_tranche1_D_D_anthropic_claude-haiku-4.5_e2b4a2b97561_e3ee9cc.jsonl",
       "variant_id": "D@haiku"
     },
     {
       "arm": "D",
       "model": "z-ai/glm-5.3-flash",
-      "results_path": "/home/exedev/repos/dealpoint-eval/data/results/test_subset_v1_D_D_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc.jsonl",
+      "results_path": "data/results/test_subset_v1_D_D_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc.jsonl",
       "variant_id": "D@glm"
     },
     {
       "arm": "D",
       "model": "deepseek/deepseek-v4-flash",
-      "results_path": "/home/exedev/repos/dealpoint-eval/data/results/pareto_D_deepseek_deepseek-v4-flash_D_deepseek_deepseek-v4-flash_e2b4a2b97561_3fcdae7.jsonl",
+      "results_path": "data/results/pareto_D_deepseek_deepseek-v4-flash_D_deepseek_deepseek-v4-flash_e2b4a2b97561_3fcdae7.jsonl",
       "variant_id": "D@deepseek-v4-flash"
     },
     {
       "arm": "D",
       "model": "qwen/qwen3.7-flash",
-      "results_path": "/home/exedev/repos/dealpoint-eval/data/results/pareto_D_qwen_qwen3.7-flash_D_qwen_qwen3.7-flash_e2b4a2b97561_3fcdae7.jsonl",
+      "results_path": "data/results/pareto_D_qwen_qwen3.7-flash_D_qwen_qwen3.7-flash_e2b4a2b97561_3fcdae7.jsonl",
       "variant_id": "D@qwen3.7-flash"
     },
     {
       "arm": "D",
       "model": "google/gemini-3.1-flash-lite",
-      "results_path": "/home/exedev/repos/dealpoint-eval/data/results/pareto_D_google_gemini-3.1-flash-lite_D_google_gemini-3.1-flash-lite_e2b4a2b97561_3fcdae7.jsonl",
+      "results_path": "data/results/pareto_D_google_gemini-3.1-flash-lite_D_google_gemini-3.1-flash-lite_e2b4a2b97561_3fcdae7.jsonl",
       "variant_id": "D@gemini-3.1-flash-lite"
     }
   ],

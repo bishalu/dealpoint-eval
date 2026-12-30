@@ -25,6 +25,8 @@ from dealpoint.config import (
     PARETO_SLATE_PATH,
     PARETO_SVG_PATH,
     README_PATH,
+    from_repo_path,
+    to_repo_path,
 )
 from dealpoint.eval.report import arm_metrics
 
@@ -756,7 +758,11 @@ def generate_report(
                 "family": price.get("family"),
                 "rank": 0,
                 "reused": True,
-                "rows": _read_jsonl(leg["results_path"]) if leg.get("results_path") else [],
+                "rows": (
+                    _read_jsonl(from_repo_path(leg["results_path"]))
+                    if leg.get("results_path")
+                    else []
+                ),
                 "variant_id": variant_by_model.get(model),
                 "prompt_usd_per_token": price.get("prompt_usd_per_token"),
                 "completion_usd_per_token": price.get("completion_usd_per_token"),
@@ -778,7 +784,7 @@ def generate_report(
                 "family": price.get("family"),
                 "rank": entry.get("rank"),
                 "reused": False,
-                "rows": _read_jsonl(entry["results_path"]),
+                "rows": _read_jsonl(from_repo_path(entry["results_path"])),
                 "variant_id": variant_by_model.get(model),
                 "prompt_usd_per_token": price.get("prompt_usd_per_token"),
                 "completion_usd_per_token": price.get("completion_usd_per_token"),
@@ -932,7 +938,7 @@ def generate_report(
         not_run=not_run,
         partial_runs=partial_runs,
         slate={
-            "path": str(PARETO_SLATE_PATH),
+            "path": to_repo_path(PARETO_SLATE_PATH),
             "probe_spend_usd": (slate_payload or {}).get("probe_spend_usd"),
             "excluded": [
                 {

@@ -27,6 +27,7 @@ from dealpoint.config import (
     M2_SMOKE_CASE_IDS,
     M2_SMOKE_MAX_USD,
     RESULTS_DIR,
+    from_repo_path,
 )
 from dealpoint.eval.cases import git_sha7
 
@@ -119,7 +120,7 @@ def run_smoke() -> dict:
     from dealpoint.eval.braintrust_adapter import braintrust_available, run_eval
 
     if braintrust_available():
-        results_path = summary["results_path"]
+        results_path = from_repo_path(summary["results_path"])
         rows = []
         with open(results_path, encoding="utf-8") as fh:
             for line in fh:

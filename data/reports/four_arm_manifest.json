@@ -10,8 +10,8 @@
     "model": "z-ai/glm-5.3-flash",
     "n_cases": 32,
     "realized_usd": 0.031689,
-    "results_path": "/home/exedev/repos/dealpoint-eval/data/results/test_subset_v1_A_A_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc.jsonl",
-    "summary_path": "/home/exedev/repos/dealpoint-eval/data/results/test_subset_v1_A_A_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc_summary.json",
+    "results_path": "data/results/test_subset_v1_A_A_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc.jsonl",
+    "summary_path": "data/results/test_subset_v1_A_A_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc_summary.json",
     "tranche": "full",
     "version": "v2"
   },
@@ -26,8 +26,8 @@
     "model": "z-ai/glm-5.3-flash",
     "n_cases": 32,
     "realized_usd": 0.077744,
-    "results_path": "/home/exedev/repos/dealpoint-eval/data/results/test_subset_v1_B_B_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc.jsonl",
-    "summary_path": "/home/exedev/repos/dealpoint-eval/data/results/test_subset_v1_B_B_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc_summary.json",
+    "results_path": "data/results/test_subset_v1_B_B_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc.jsonl",
+    "summary_path": "data/results/test_subset_v1_B_B_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc_summary.json",
     "tranche": "full",
     "version": "v2"
   },
@@ -42,8 +42,8 @@
     "model": "z-ai/glm-5.3-flash",
     "n_cases": 32,
     "realized_usd": 0.076958,
-    "results_path": "/home/exedev/repos/dealpoint-eval/data/results/test_subset_v1_C_C_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc.jsonl",
-    "summary_path": "/home/exedev/repos/dealpoint-eval/data/results/test_subset_v1_C_C_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc_summary.json",
+    "results_path": "data/results/test_subset_v1_C_C_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc.jsonl",
+    "summary_path": "data/results/test_subset_v1_C_C_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc_summary.json",
     "tranche": "full",
     "version": "v2"
   },
@@ -58,8 +58,8 @@
     "model": "z-ai/glm-5.3-flash",
     "n_cases": 32,
     "realized_usd": 0.088812,
-    "results_path": "/home/exedev/repos/dealpoint-eval/data/results/test_subset_v1_D_D_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc.jsonl",
-    "summary_path": "/home/exedev/repos/dealpoint-eval/data/results/test_subset_v1_D_D_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc_summary.json",
+    "results_path": "data/results/test_subset_v1_D_D_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc.jsonl",
+    "summary_path": "data/results/test_subset_v1_D_D_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc_summary.json",
     "tranche": "full",
     "version": "v2"
   },
@@ -74,8 +74,8 @@
     "model": "anthropic/claude-haiku-4.5",
     "n_cases": 18,
     "realized_usd": 0.060404,
-    "results_path": "/home/exedev/repos/dealpoint-eval/data/results/test_subset_v1_tranche1_A_A_anthropic_claude-haiku-4.5_e2b4a2b97561_e3ee9cc.jsonl",
-    "summary_path": "/home/exedev/repos/dealpoint-eval/data/results/test_subset_v1_tranche1_A_A_anthropic_claude-haiku-4.5_e2b4a2b97561_e3ee9cc_summary.json",
+    "results_path": "data/results/test_subset_v1_tranche1_A_A_anthropic_claude-haiku-4.5_e2b4a2b97561_e3ee9cc.jsonl",
+    "summary_path": "data/results/test_subset_v1_tranche1_A_A_anthropic_claude-haiku-4.5_e2b4a2b97561_e3ee9cc_summary.json",
     "tranche": "tranche_1",
     "version": "v2"
   },
@@ -90,8 +90,8 @@
     "model": "anthropic/claude-haiku-4.5",
     "n_cases": 18,
     "realized_usd": 0.824328,
-    "results_path": "/home/exedev/repos/dealpoint-eval/data/results/test_subset_v1_tranche1_D_D_anthropic_claude-haiku-4.5_e2b4a2b97561_e3ee9cc.jsonl",
-    "summary_path": "/home/exedev/repos/dealpoint-eval/data/results/test_subset_v1_tranche1_D_D_anthropic_claude-haiku-4.5_e2b4a2b97561_e3ee9cc_summary.json",
+    "results_path": "data/results/test_subset_v1_tranche1_D_D_anthropic_claude-haiku-4.5_e2b4a2b97561_e3ee9cc.jsonl",
+    "summary_path": "data/results/test_subset_v1_tranche1_D_D_anthropic_claude-haiku-4.5_e2b4a2b97561_e3ee9cc_summary.json",
     "tranche": "tranche_1",
     "version": "v2"
   }

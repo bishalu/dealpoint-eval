@@ -25,6 +25,7 @@ from dealpoint.config import (
     M4_1_MILESTONE_TAG,
     REPORTS_DIR,
     WORKHORSE_MODEL,
+    from_repo_path,
 )
 from dealpoint.eval.run import run_eval_set
 
@@ -274,7 +275,7 @@ def publish_to_braintrust(manifest_path: Path = MANIFEST_PATH) -> list[dict]:
         return []
     results = []
     for entry in load_manifest(manifest_path):
-        rows = _read_jsonl(Path(entry["results_path"]))
+        rows = _read_jsonl(from_repo_path(entry["results_path"]))
         if not rows:
             continue
         res = run_eval(

@@ -33,6 +33,8 @@ from dealpoint.config import (
     M4_TARGET_USD,
     README_PATH,
     VERSIONS_JSON_PATH,
+    from_repo_path,
+    to_repo_path,
 )
 from dealpoint.eval.braintrust_adapter import BRAINTRUST_RUNS_PATH
 from dealpoint.eval.braintrust_adapter import experiment_name as _bt_experiment_name
@@ -798,9 +800,9 @@ def build_report(
             "probes": probes or {},
         }
         report["v1_artifacts"] = v1_artifacts or {
-            "four_arm_json": str(FOUR_ARM_V1_JSON_PATH),
-            "four_arm_md": str(FOUR_ARM_V1_MD_PATH),
-            "four_arm_manifest": str(FOUR_ARM_MANIFEST_V1_PATH),
+            "four_arm_json": to_repo_path(FOUR_ARM_V1_JSON_PATH),
+            "four_arm_md": to_repo_path(FOUR_ARM_V1_MD_PATH),
+            "four_arm_manifest": to_repo_path(FOUR_ARM_MANIFEST_V1_PATH),
         }
         stats = tool_turn_truncation_stats(rows_by_arm_model)
         report["tool_turn_truncation"] = {
@@ -1191,7 +1193,7 @@ def load_rows_from_manifest(manifest_path: Path) -> dict[tuple[str, str], list[d
     out: dict[tuple[str, str], list[dict]] = {}
     for entry in load_manifest(manifest_path):
         key = (entry["model"], entry["arm"])
-        rows = _read_jsonl(Path(entry["results_path"]))
+        rows = _read_jsonl(from_repo_path(entry["results_path"]))
         out.setdefault(key, [])
         out[key].extend(rows)
     return out
@@ -1254,9 +1256,9 @@ def generate_report(
         v1_rows_by_arm_model = load_rows_from_manifest(FOUR_ARM_MANIFEST_V1_PATH)
         version = "v2 after harness repair"
         v1_artifacts = {
-            "four_arm_json": str(FOUR_ARM_V1_JSON_PATH),
-            "four_arm_md": str(FOUR_ARM_V1_MD_PATH),
-            "four_arm_manifest": str(FOUR_ARM_MANIFEST_V1_PATH),
+            "four_arm_json": to_repo_path(FOUR_ARM_V1_JSON_PATH),
+            "four_arm_md": to_repo_path(FOUR_ARM_V1_MD_PATH),
+            "four_arm_manifest": to_repo_path(FOUR_ARM_MANIFEST_V1_PATH),
         }
         try:
             full_test_baseline_cases = load_case_set("test")

@@ -49,6 +49,7 @@ def test_pareto_new_models_is_the_single_source_of_truth():
     assert set(PARETO_NEW_MODELS) <= candidate_models
 
 
+@pytest.mark.usefixtures("price_list_offline")
 def test_estimate_pareto_is_nonzero_and_within_cap():
     from dealpoint.eval.spend import cap_usd
 

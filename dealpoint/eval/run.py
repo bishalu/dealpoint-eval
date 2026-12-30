@@ -18,7 +18,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from dealpoint.config import RESULTS_DIR
+from dealpoint.config import RESULTS_DIR, to_repo_path
 from dealpoint.corpus.chunks import Chunk, chunk_document
 from dealpoint.corpus.chunks import chunk_version as _chunk_version
 from dealpoint.eval.cases import (
@@ -395,8 +395,8 @@ def run_eval_set(
         json.dump(summary, fh, indent=2, sort_keys=True, ensure_ascii=False)
         fh.write("\n")
 
-    summary["results_path"] = str(results_path)
-    summary["summary_path"] = str(summary_path)
+    summary["results_path"] = to_repo_path(results_path)
+    summary["summary_path"] = to_repo_path(summary_path)
     return summary
 
 

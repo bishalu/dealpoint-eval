@@ -435,9 +435,9 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "pydantic" },
-    { name = "pytest" },
     { name = "python-dotenv" },
     { name = "rapidfuzz" },
+    { name = "requests" },
 ]
 
 [package.optional-dependencies]
@@ -463,7 +463,9 @@ retrieval = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "dealpoint", extra = ["agent", "retrieval"] },
     { name = "pyright" },
+    { name = "pytest" },
     { name = "ruff" },
 ]
 
@@ -477,17 +479,19 @@ requires-dist = [
     { name = "llama-index-retrievers-bm25", marker = "extra == 'rag-lab'" },
     { name = "openai", marker = "extra == 'agent'" },
     { name = "pydantic", specifier = ">=2.7" },
-    { name = "pytest", specifier = ">=8.0" },
     { name = "python-dotenv", specifier = ">=1.0" },
     { name = "qdrant-client", extras = ["fastembed"], marker = "extra == 'retrieval'" },
     { name = "rapidfuzz", specifier = ">=3.9" },
+    { name = "requests", specifier = ">=2.32" },
     { name = "uvicorn", marker = "extra == 'api'" },
 ]
 provides-extras = ["agent", "retrieval", "api", "rag-lab", "deepeval"]
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "dealpoint", extras = ["agent", "retrieval"] },
     { name = "pyright", specifier = ">=1.1" },
+    { name = "pytest", specifier = ">=8.0" },
     { name = "ruff", specifier = ">=0.6" },
 ]
 

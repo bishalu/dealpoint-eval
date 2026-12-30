@@ -25,12 +25,14 @@ def _ledger_path():
     return _P
 
 
+@pytest.mark.usefixtures("price_list_offline")
 def test_m7a_sweep_resolves_and_estimate_is_nonzero():
     assert "m7a" in SWEEP_DEFS
     data = estimate("m7a")
     assert data["est_usd"] > 0
 
 
+@pytest.mark.usefixtures("price_list_offline")
 def test_realized_plus_estimate_within_global_cap():
     from dealpoint.eval.spend import cap_usd
 

@@ -10,6 +10,24 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
+
+def to_repo_path(path: Path | str) -> str:
+    """The form in which manifests and reports store a path.
+
+    Relative to the repository root, so that a run saved on one machine loads
+    on another. A path outside the repository stays absolute.
+    """
+    resolved = Path(path).resolve()
+    if resolved.is_relative_to(REPO_ROOT):
+        return resolved.relative_to(REPO_ROOT).as_posix()
+    return str(resolved)
+
+
+def from_repo_path(stored: str) -> Path:
+    """The file that a path written by `to_repo_path` names in this checkout."""
+    return REPO_ROOT / stored
+
+
 SEED = 42
 
 # --- Milestone 0 dataset facts (verified 2026-09-03, see specs/§0.1) -------

@@ -26,7 +26,8 @@ from dealpoint.config import (
 CAP_ENV = "MAX_OPENROUTER_SPEND_USD"
 LEDGER_PATH = SPEND_LEDGER_PATH
 
-PINNED_PRICES_DATE = "2026-09-04"
+# Every price below matched https://openrouter.ai/api/v1/models on this date.
+PINNED_PRICES_DATE = "2026-12-29"
 # USD per token. Verified 2026-09-04: input_tokens*1e-6 + output_tokens*5e-6
 # reproduces `usd` exactly on every M1 ledger row for this model.
 PINNED_PRICES: dict[str, dict[str, float]] = {
@@ -37,6 +38,12 @@ PINNED_PRICES: dict[str, dict[str, float]] = {
     # prompt $0.000000075/token, completion $0.00000025/token; supports tools,
     # tool_choice, response_format, structured_outputs.
     "z-ai/glm-5.3-flash": {"prompt": 7.5e-08, "completion": 2.5e-07},
+    # The three judges and the spare (`dealpoint.eval.judge_slate`). seed-2.0-mini
+    # costs twice this above 128,000 prompt tokens; no judge call comes near that.
+    "mistralai/mistral-small-3.2-24b-instruct": {"prompt": 7.5e-08, "completion": 2e-07},
+    "nvidia/nemotron-3-super-120b-a12b": {"prompt": 7.5e-08, "completion": 4e-07},
+    "bytedance-seed/seed-2.0-mini": {"prompt": 1e-07, "completion": 4e-07},
+    "amazon/nova-lite-v1": {"prompt": 6e-08, "completion": 2.4e-07},
 }
 
 # M6 (spec deliverable 1, "Cheap workhorse model"/"Slate and judges"

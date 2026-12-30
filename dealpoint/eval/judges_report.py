@@ -17,6 +17,7 @@ from pathlib import Path
 from dealpoint.config import (
     M5_MAX_USD,
     M5_TARGET_USD,
+    from_repo_path,
 )
 from dealpoint.eval.agreement import (
     correlate_with_grounded_accuracy,
@@ -198,7 +199,7 @@ def load_trace_scores(judged_subset: dict) -> dict[tuple[str, str], bool | None]
     case_ids = set(judged_subset.get("case_ids", []))
     for variant in judged_subset.get("variants", []):
         variant_id = variant["variant_id"]
-        for row in _load_jsonl(Path(variant["results_path"])):
+        for row in _load_jsonl(from_repo_path(variant["results_path"])):
             case_id = row.get("case_id")
             if not case_id or case_id not in case_ids:
                 continue

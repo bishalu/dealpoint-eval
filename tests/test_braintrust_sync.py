@@ -79,6 +79,7 @@ class FakeBraintrustClient:
         return span
 
 
+@pytest.mark.usefixtures("require_derived_data")
 def test_sync_creates_every_dataset_and_experiment_exactly_once():
     from dealpoint.eval.braintrust_sync import DATASET_PLAN_NAMES, experiment_plan, sync
 
@@ -91,6 +92,7 @@ def test_sync_creates_every_dataset_and_experiment_exactly_once():
     assert result["n_experiments"] == len(expected_experiment_names)
 
 
+@pytest.mark.usefixtures("require_derived_data")
 def test_sync_is_idempotent_second_call_creates_nothing_new():
     from dealpoint.eval.braintrust_sync import sync
 
@@ -195,6 +197,7 @@ def test_representative_cases_selects_one_per_category_deterministically():
     ]
 
 
+@pytest.mark.usefixtures("require_derived_data")
 def test_review_set_satisfies_rule_and_extends_unchanged_to_30():
     from dealpoint.eval.braintrust_sync import review_set
 

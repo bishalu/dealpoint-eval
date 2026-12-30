@@ -18,7 +18,7 @@ import json
 from datetime import UTC, datetime
 from pathlib import Path
 
-from dealpoint.config import PARETO_SLATE_PATH
+from dealpoint.config import PARETO_SLATE_PATH, from_repo_path
 from dealpoint.eval.spend import (
     PARETO_ANCHOR_MODELS,
     PARETO_NEW_MODELS,
@@ -188,7 +188,7 @@ def probe_candidate(
         fake=fake,
     )
 
-    rows = _read_jsonl(summary["results_path"])
+    rows = _read_jsonl(from_repo_path(summary["results_path"]))
     n_cases = len(rows)
     n_tool_calls = sum(int((r.get("scores") or {}).get("tool_calls") or 0) for r in rows)
     n_with_tool_call = sum(

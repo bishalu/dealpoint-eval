@@ -37,6 +37,7 @@ from dealpoint.config import (
     DEEPEVAL_MODEL_ENV,
     JUDGED_SUBSET_PATH,
     MAX_TOOL_CALLS,
+    from_repo_path,
 )
 from dealpoint.eval.scorers import parse_required_evidence
 
@@ -681,7 +682,8 @@ def main(argv: list[str] | None = None) -> int:
     all_rows: list[dict] = []
     all_variant_ids: list[str] = []
     for variant in variants:
-        rows_by_case = {r["case_id"]: r for r in _load_jsonl(variant["results_path"])}
+        rows = _load_jsonl(from_repo_path(variant["results_path"]))
+        rows_by_case = {r["case_id"]: r for r in rows}
         for cid in case_ids:
             row = rows_by_case.get(cid)
             if row is None:

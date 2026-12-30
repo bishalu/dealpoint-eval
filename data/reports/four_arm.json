@@ -7965,7 +7965,7 @@
               "model": "anthropic/claude-haiku-4.5",
               "n": 2,
               "realized_usd": 0.087089,
-              "results_path": "/home/exedev/repos/dealpoint-eval/data/results/m4_1_probe_D_D_anthropic_claude-haiku-4.5_e2b4a2b97561_e3ee9cc.jsonl"
+              "results_path": "data/results/m4_1_probe_D_D_anthropic_claude-haiku-4.5_e2b4a2b97561_e3ee9cc.jsonl"
             },
             {
               "arm": "A",
@@ -7982,7 +7982,7 @@
               "model": "z-ai/glm-5.3-flash",
               "n": 2,
               "realized_usd": 0.0,
-              "results_path": "/home/exedev/repos/dealpoint-eval/data/results/m4_1_probe_A_A_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc.jsonl"
+              "results_path": "data/results/m4_1_probe_A_A_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc.jsonl"
             },
             {
               "arm": "B",
@@ -7999,7 +7999,7 @@
               "model": "z-ai/glm-5.3-flash",
               "n": 2,
               "realized_usd": 0.00096,
-              "results_path": "/home/exedev/repos/dealpoint-eval/data/results/m4_1_probe_B_B_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc.jsonl"
+              "results_path": "data/results/m4_1_probe_B_B_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc.jsonl"
             }
           ],
           "round": "after",
@@ -8028,7 +8028,7 @@
               "n": 2,
               "provider_attribution": "Residual failure is the model's own malformed JSON (unescaped double-quotes inside a string value, not a harness parsing defect -- extract_json_object correctly finds the balanced-brace span but json.loads still rejects the invalid escaping inside it): schema validation failed: 2 validation errors for Finding\nanswer\n  Field required [type=missing, input_value={'section_ref': 'Section ...ries, taken as a whole'}, input_type=dict]\n    For further info",
               "realized_usd": 0.087089,
-              "results_path": "/home/exedev/repos/dealpoint-eval/data/results/m4_1_probe_D_D_anthropic_claude-haiku-4.5_e2b4a2b97561_e3ee9cc.jsonl"
+              "results_path": "data/results/m4_1_probe_D_D_anthropic_claude-haiku-4.5_e2b4a2b97561_e3ee9cc.jsonl"
             },
             {
               "arm": "A",
@@ -8045,7 +8045,7 @@
               "model": "z-ai/glm-5.3-flash",
               "n": 2,
               "realized_usd": 0.000793,
-              "results_path": "/home/exedev/repos/dealpoint-eval/data/results/m4_1_probe_A_A_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc.jsonl"
+              "results_path": "data/results/m4_1_probe_A_A_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc.jsonl"
             },
             {
               "arm": "B",
@@ -8064,7 +8064,7 @@
               "model": "z-ai/glm-5.3-flash",
               "n": 2,
               "realized_usd": 0.003263,
-              "results_path": "/home/exedev/repos/dealpoint-eval/data/results/m4_1_probe_B_B_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc.jsonl"
+              "results_path": "data/results/m4_1_probe_B_B_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc.jsonl"
             }
           ],
           "round": "after2",
@@ -8432,8 +8432,8 @@
       "model": "z-ai/glm-5.3-flash",
       "n_cases": 32,
       "realized_usd": 0.031689,
-      "results_path": "/home/exedev/repos/dealpoint-eval/data/results/test_subset_v1_A_A_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc.jsonl",
-      "summary_path": "/home/exedev/repos/dealpoint-eval/data/results/test_subset_v1_A_A_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc_summary.json",
+      "results_path": "data/results/test_subset_v1_A_A_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc.jsonl",
+      "summary_path": "data/results/test_subset_v1_A_A_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc_summary.json",
       "tranche": "full",
       "version": "v2"
     },
@@ -8449,8 +8449,8 @@
       "model": "z-ai/glm-5.3-flash",
       "n_cases": 32,
       "realized_usd": 0.077744,
-      "results_path": "/home/exedev/repos/dealpoint-eval/data/results/test_subset_v1_B_B_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc.jsonl",
-      "summary_path": "/home/exedev/repos/dealpoint-eval/data/results/test_subset_v1_B_B_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc_summary.json",
+      "results_path": "data/results/test_subset_v1_B_B_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc.jsonl",
+      "summary_path": "data/results/test_subset_v1_B_B_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc_summary.json",
       "tranche": "full",
       "version": "v2"
     },
@@ -8466,8 +8466,8 @@
       "model": "z-ai/glm-5.3-flash",
       "n_cases": 32,
       "realized_usd": 0.076958,
-      "results_path": "/home/exedev/repos/dealpoint-eval/data/results/test_subset_v1_C_C_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc.jsonl",
-      "summary_path": "/home/exedev/repos/dealpoint-eval/data/results/test_subset_v1_C_C_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc_summary.json",
+      "results_path": "data/results/test_subset_v1_C_C_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc.jsonl",
+      "summary_path": "data/results/test_subset_v1_C_C_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc_summary.json",
       "tranche": "full",
       "version": "v2"
     },
@@ -8483,8 +8483,8 @@
       "model": "z-ai/glm-5.3-flash",
       "n_cases": 32,
       "realized_usd": 0.088812,
-      "results_path": "/home/exedev/repos/dealpoint-eval/data/results/test_subset_v1_D_D_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc.jsonl",
-      "summary_path": "/home/exedev/repos/dealpoint-eval/data/results/test_subset_v1_D_D_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc_summary.json",
+      "results_path": "data/results/test_subset_v1_D_D_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc.jsonl",
+      "summary_path": "data/results/test_subset_v1_D_D_z-ai_glm-5.3-flash_e2b4a2b97561_e3ee9cc_summary.json",
       "tranche": "full",
       "version": "v2"
     },
@@ -8500,8 +8500,8 @@
       "model": "anthropic/claude-haiku-4.5",
       "n_cases": 18,
       "realized_usd": 0.060404,
-      "results_path": "/home/exedev/repos/dealpoint-eval/data/results/test_subset_v1_tranche1_A_A_anthropic_claude-haiku-4.5_e2b4a2b97561_e3ee9cc.jsonl",
-      "summary_path": "/home/exedev/repos/dealpoint-eval/data/results/test_subset_v1_tranche1_A_A_anthropic_claude-haiku-4.5_e2b4a2b97561_e3ee9cc_summary.json",
+      "results_path": "data/results/test_subset_v1_tranche1_A_A_anthropic_claude-haiku-4.5_e2b4a2b97561_e3ee9cc.jsonl",
+      "summary_path": "data/results/test_subset_v1_tranche1_A_A_anthropic_claude-haiku-4.5_e2b4a2b97561_e3ee9cc_summary.json",
       "tranche": "tranche_1",
       "version": "v2"
     },
@@ -8517,8 +8517,8 @@
       "model": "anthropic/claude-haiku-4.5",
       "n_cases": 18,
       "realized_usd": 0.824328,
-      "results_path": "/home/exedev/repos/dealpoint-eval/data/results/test_subset_v1_tranche1_D_D_anthropic_claude-haiku-4.5_e2b4a2b97561_e3ee9cc.jsonl",
-      "summary_path": "/home/exedev/repos/dealpoint-eval/data/results/test_subset_v1_tranche1_D_D_anthropic_claude-haiku-4.5_e2b4a2b97561_e3ee9cc_summary.json",
+      "results_path": "data/results/test_subset_v1_tranche1_D_D_anthropic_claude-haiku-4.5_e2b4a2b97561_e3ee9cc.jsonl",
+      "summary_path": "data/results/test_subset_v1_tranche1_D_D_anthropic_claude-haiku-4.5_e2b4a2b97561_e3ee9cc_summary.json",
       "tranche": "tranche_1",
       "version": "v2"
     }
@@ -8556,9 +8556,9 @@
     "raised": false
   },
   "v1_artifacts": {
-    "four_arm_json": "/home/exedev/repos/dealpoint-eval/data/reports/four_arm_v1_execution_defects.json",
-    "four_arm_manifest": "/home/exedev/repos/dealpoint-eval/data/reports/four_arm_manifest_v1.json",
-    "four_arm_md": "/home/exedev/repos/dealpoint-eval/data/reports/four_arm_v1_execution_defects.md"
+    "four_arm_json": "data/reports/four_arm_v1_execution_defects.json",
+    "four_arm_manifest": "data/reports/four_arm_manifest_v1.json",
+    "four_arm_md": "data/reports/four_arm_v1_execution_defects.md"
   },
   "verdicts": {
     "anthropic/claude-haiku-4.5": {

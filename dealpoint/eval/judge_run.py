@@ -17,6 +17,7 @@ from dealpoint.config import (
     JUDGE_MAX_TOKENS,
     JUDGE_SCORES_PATH,
     JUDGES_MILESTONE_TAG,
+    from_repo_path,
 )
 from dealpoint.eval.judge_slate import JUDGE_EXTRA_BODY, OUTPUT_CONTRACT_TEXT, parse_judge_json
 from dealpoint.eval.rubric import rubric_text, rubric_version
@@ -256,9 +257,7 @@ def build_all_packets() -> list[dict]:
 
 
 def _load_jsonl_path(path: str) -> list[dict]:
-    from pathlib import Path
-
-    return _load_jsonl(Path(path))
+    return _load_jsonl(from_repo_path(path))
 
 
 def main(argv: list[str] | None = None) -> int:

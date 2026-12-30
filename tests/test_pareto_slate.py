@@ -19,6 +19,12 @@ pytestmark = pytest.mark.gate_m6
 _MODELS = [c["model"] for c in PARETO_CANDIDATES]
 
 
+@pytest.fixture(autouse=True)
+def _results_in_tmp_path(monkeypatch, tmp_path):
+    """Keep the probe's result files out of the committed `data/results/`."""
+    monkeypatch.setattr("dealpoint.eval.run.RESULTS_DIR", tmp_path)
+
+
 def _valid_answer_json() -> str:
     # ABSTAIN is valid regardless of a question's option list (empty
     # evidence is all the schema requires alongside it), so one script

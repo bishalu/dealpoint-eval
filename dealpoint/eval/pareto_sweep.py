@@ -19,6 +19,7 @@ from pathlib import Path
 from dealpoint.config import (
     M6_STOP_USD,
     PARETO_MANIFEST_PATH,
+    from_repo_path,
 )
 from dealpoint.eval.cases import slugify_model
 from dealpoint.eval.spend import PARETO_NEW_MODELS, PARETO_STRETCH_MODELS
@@ -100,7 +101,7 @@ def run_model_sweep(model: str, *, milestone_tag: str = "m6") -> dict:
     for entry in existing:
         if entry.get("model") == model and entry.get("arm") == "D" and not entry.get("reused"):
             results_path = entry.get("results_path")
-            if results_path and Path(results_path).exists():
+            if results_path and from_repo_path(results_path).exists():
                 return {"model": model, "status": "already_swept", "entry": entry}
 
     per_case, basis = per_case_usd("D", model)
