@@ -64,6 +64,7 @@ def reused_legs() -> list[dict]:
                 "leg": "pareto",
                 "arm": "D",
                 "model": entry["model"],
+                "tranche": entry["tranche"],
                 "n_cases": entry["n_cases"],
                 "est_usd": entry.get("est_usd"),
                 "est_basis": entry.get("est_basis"),

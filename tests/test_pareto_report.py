@@ -166,12 +166,28 @@ def test_render_markdown_first_sentence_carries_disclosures():
     assert "not comparable" in md
 
 
+def _scoreboard(**correct_of):
+    return {
+        "scores": [
+            {"model": m, "correct_rate": correct / n, "n_answerable": n}
+            for m, (correct, n) in correct_of.items()
+        ]
+    }
+
+
+def test_a_model_scored_on_fewer_cases_is_not_on_the_frontier():
+    entries = [{"model": m, "rows": [_row("c1")]} for m in ("full", "partial")]
+    report = build_pareto_report(entries, scoreboard=_scoreboard(full=(1, 24), partial=(12, 12)))
+    assert report["frontier"]["models"] == ["full"]
+    assert report["models"]["partial"]["correct_rate"] is None
+
+
 def test_render_svg_one_marker_per_model_and_byte_identical():
     entries = [
         {"model": "modelA", "rows": [_row("c1", grounded=True, usd=0.01, wall_ms=100)]},
         {"model": "modelB", "rows": [_row("c2", grounded=True, usd=0.02, wall_ms=200)]},
     ]
-    report = build_pareto_report(entries)
+    report = build_pareto_report(entries, scoreboard=_scoreboard(modelA=(1, 2), modelB=(2, 2)))
     svg1 = render_svg(report)
     svg2 = render_svg(report)
     assert svg1 == svg2

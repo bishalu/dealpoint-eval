@@ -15,6 +15,7 @@ import subprocess
 from dealpoint.config import (
     COUNTERFACTUAL_JSONL_PATH,
     DEV_JSONL_PATH,
+    REPO_ROOT,
     TEST_JSONL_PATH,
 )
 from dealpoint.data.questions import OUT_OF_SCOPE_QUESTION_BY_ID, QUESTION_BY_ID, QuestionSpec
@@ -93,10 +94,11 @@ def resolve_question(case: dict) -> QuestionSpec:
 
 
 def git_sha7() -> str:
-    """Short (7-char) git sha of HEAD, or `"nogit"` if unavailable."""
+    """Short (7-char) git sha of this repository's HEAD, or `"nogit"` if unavailable."""
     try:
         result = subprocess.run(
             ["git", "rev-parse", "--short=7", "HEAD"],
+            cwd=REPO_ROOT,
             capture_output=True,
             text=True,
             timeout=10,

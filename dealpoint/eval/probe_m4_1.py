@@ -193,6 +193,7 @@ def run_after_leg(model: str, arm: str, case_ids: list[str], milestone_tag: str 
         model=model,
         case_rows=case_rows,
         milestone_tag=milestone_tag,
+        start_over=True,
     )
     rows = _read_jsonl(from_repo_path(summary["results_path"]))
     stats = _leg_stats(rows, case_ids, model, arm, before=False)

@@ -27,19 +27,10 @@ from dealpoint.config import (
     WORKHORSE_MODEL,
     from_repo_path,
 )
+from dealpoint.eval.results_file import read_rows
 from dealpoint.eval.run import run_eval_set
 
 MANIFEST_PATH = REPORTS_DIR / "four_arm_manifest.json"
-
-
-def _read_jsonl(path: Path) -> list[dict]:
-    rows: list[dict] = []
-    with open(path, encoding="utf-8") as fh:
-        for line in fh:
-            line = line.strip()
-            if line:
-                rows.append(json.loads(line))
-    return rows
 
 
 def _append_manifest(entry: dict, path: Path = MANIFEST_PATH) -> None:
@@ -50,6 +41,8 @@ def _append_manifest(entry: dict, path: Path = MANIFEST_PATH) -> None:
             existing = json.loads(path.read_text(encoding="utf-8"))
         except (json.JSONDecodeError, OSError):
             existing = []
+    # A sweep repeated after an interruption lists its finished runs once.
+    existing = [e for e in existing if e.get("results_path") != entry["results_path"]]
     existing.append(entry)
     path.write_text(json.dumps(existing, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
@@ -90,8 +83,10 @@ def run_caching_probe(model: str = DEFAULT_MODEL) -> dict:
     from dealpoint.eval.spend import read_ledger
 
     before = len(read_ledger())
-    run_eval_set(case_set="dev", arm="B", model=model, limit=1, milestone_tag="m4")
-    run_eval_set(case_set="dev", arm="B", model=model, limit=1, milestone_tag="m4")
+    for _ in range(2):
+        run_eval_set(
+            case_set="dev", arm="B", model=model, limit=1, milestone_tag="m4", start_over=True
+        )
     rows = read_ledger()[before:]
     cached_tokens = [r.get("cached_tokens", 0) for r in rows]
     input_tokens = [r.get("input_tokens", 0) for r in rows]
@@ -275,9 +270,7 @@ def publish_to_braintrust(manifest_path: Path = MANIFEST_PATH) -> list[dict]:
         return []
     results = []
     for entry in load_manifest(manifest_path):
-        rows = _read_jsonl(from_repo_path(entry["results_path"]))
-        if not rows:
-            continue
+        rows = read_rows(from_repo_path(entry["results_path"]))
         res = run_eval(
             rows,
             arm=entry["arm"],

@@ -1,16 +1,4 @@
 {
-  "arm_d_improves_over_c": {
-    "anthropic/claude-haiku-4.5": null,
-    "z-ai/glm-5.3-flash": {
-      "delta": -0.019607843137254832,
-      "improves": false,
-      "metric": "grounded_accuracy",
-      "n_common": 15,
-      "n_from": 21,
-      "n_to": 17,
-      "sentence": "At z-ai/glm-5.3-flash, arm D does NOT improve grounded_accuracy over arm C (66.7% -> 64.7%, delta -2.0%). See adherence, fabrication, abstention, trajectory and efficiency deltas below instead."
-    }
-  },
   "arms": {
     "anthropic/claude-haiku-4.5": {
       "A": {
@@ -7605,8 +7593,7 @@
     "m4_1_ledger_total": 1.420234,
     "m4_1_target_usd": 1.0,
     "m4_ledger_total": 0.751879,
-    "target_usd": 1.5,
-    "total_ledger_usd": 3.713288
+    "target_usd": 1.5
   },
   "deltas": {
     "anthropic/claude-haiku-4.5": {
@@ -8094,63 +8081,6 @@
     "sentence": "Majority-baseline accuracy on this subset is 0.0% by construction: data/eval/test_subset_v1.json's selection rule prefers cases where gold_answer != majority_answer (the majority already gets these wrong), so a near-zero subset baseline is not evidence the majority baseline is generally weak. For context, the majority baseline on the full 167-case MAUD test set is 46.1%.",
     "subset_overall": 0.0
   },
-  "paired": {
-    "anthropic/claude-haiku-4.5": {
-      "A_to_D": {
-        "gained": [
-          "contract_32__q04",
-          "contract_32__q06"
-        ],
-        "lost": [],
-        "unchanged_correct": 2,
-        "unchanged_wrong": 3
-      }
-    },
-    "z-ai/glm-5.3-flash": {
-      "A_to_B": {
-        "gained": [],
-        "lost": [
-          "contract_103__q02",
-          "contract_77__q12",
-          "contract_7__q07"
-        ],
-        "unchanged_correct": 8,
-        "unchanged_wrong": 3
-      },
-      "A_to_D": {
-        "gained": [],
-        "lost": [
-          "contract_103__q08",
-          "contract_103__q10"
-        ],
-        "unchanged_correct": 9,
-        "unchanged_wrong": 2
-      },
-      "B_to_C": {
-        "gained": [
-          "contract_144__q09",
-          "contract_39__q09",
-          "contract_77__q12",
-          "contract_7__q07"
-        ],
-        "lost": [
-          "contract_32__q08"
-        ],
-        "unchanged_correct": 9,
-        "unchanged_wrong": 3
-      },
-      "C_to_D": {
-        "gained": [],
-        "lost": [
-          "contract_103__q08",
-          "contract_103__q10",
-          "contract_39__q09"
-        ],
-        "unchanged_correct": 10,
-        "unchanged_wrong": 2
-      }
-    }
-  },
   "residual_failures": {
     "z-ai/glm-5.3-flash/A": {
       "attribution": "provider",
@@ -8160,6 +8090,580 @@
       "attribution": "provider",
       "explanation": "5/32 (15.6%) EXECUTION_FAILED; most common failure_detail class: 'empty response content' (4/5). 5/5 of these end with finish_reason == 'length' on both the initial attempt and the schema retry -- the model spends its whole MAX_TOKENS_FINAL=1200 budget (already doubled from 600 per this milestone's fix) on prose reasoning before ever emitting the JSON object, so raw_final_text is a truncated reasoning preamble with no JSON in it at all. This is the model's own verbosity, not a request-shape defect the harness can fix without an unbounded token ceiling (out of scope: CAP_HIT-style caps are deliberate, not to be raised without limit). 5/5 of these failed cases (and 27/32 of this leg's cases overall) finalised immediately after a tool-calling turn whose finish_reason was 'length' -- MAX_TOKENS_TOOL_TURN (300) cut that turn off before the model could keep searching, so the loop moved to finalisation with fewer tool calls used than it would otherwise have made. This is left-at-300, unfixed for this v2 report (no budget for another sweep); it is a contributing cause alongside, not instead of, final-answer verbosity."
     }
+  },
+  "scoreboard": {
+    "comparisons": [
+      {
+        "a": "A on glm-5.3-flash",
+        "b": "B on glm-5.3-flash",
+        "correct_a": 13,
+        "correct_b": 9,
+        "difference": -0.16666666666666666,
+        "distinguishable": false,
+        "interval": [
+          -0.4117647058823529,
+          0.045454545454545456
+        ],
+        "interval_excludes_zero": false,
+        "n_agreements": 11,
+        "n_shared": 24,
+        "only_a_correct": [
+          "contract_103__q02",
+          "contract_14__q02",
+          "contract_4__q12",
+          "contract_77__q12",
+          "contract_7__q07",
+          "contract_99__q03"
+        ],
+        "only_b_correct": [
+          "contract_144__q05",
+          "contract_32__q08"
+        ],
+        "p_value": 0.2890625,
+        "verdict": "not distinguishable from chance"
+      },
+      {
+        "a": "A on glm-5.3-flash",
+        "b": "C on glm-5.3-flash",
+        "correct_a": 13,
+        "correct_b": 12,
+        "difference": -0.041666666666666664,
+        "distinguishable": false,
+        "interval": [
+          -0.2916666666666667,
+          0.21428571428571427
+        ],
+        "interval_excludes_zero": false,
+        "n_agreements": 11,
+        "n_shared": 24,
+        "only_a_correct": [
+          "contract_103__q02",
+          "contract_4__q12",
+          "contract_77__q01",
+          "contract_99__q03"
+        ],
+        "only_b_correct": [
+          "contract_144__q05",
+          "contract_144__q09",
+          "contract_39__q09"
+        ],
+        "p_value": 1.0,
+        "verdict": "not distinguishable from chance"
+      },
+      {
+        "a": "A on glm-5.3-flash",
+        "b": "D on glm-5.3-flash",
+        "correct_a": 13,
+        "correct_b": 11,
+        "difference": -0.08333333333333333,
+        "distinguishable": false,
+        "interval": [
+          -0.39285714285714285,
+          0.21739130434782608
+        ],
+        "interval_excludes_zero": false,
+        "n_agreements": 11,
+        "n_shared": 24,
+        "only_a_correct": [
+          "contract_103__q02",
+          "contract_103__q08",
+          "contract_103__q10",
+          "contract_14__q02"
+        ],
+        "only_b_correct": [
+          "contract_144__q05",
+          "contract_144__q09"
+        ],
+        "p_value": 0.6875,
+        "verdict": "not distinguishable from chance"
+      },
+      {
+        "a": "B on glm-5.3-flash",
+        "b": "C on glm-5.3-flash",
+        "correct_a": 9,
+        "correct_b": 12,
+        "difference": 0.125,
+        "distinguishable": false,
+        "interval": [
+          -0.04,
+          0.3157894736842105
+        ],
+        "interval_excludes_zero": false,
+        "n_agreements": 11,
+        "n_shared": 24,
+        "only_a_correct": [
+          "contract_32__q08",
+          "contract_77__q01"
+        ],
+        "only_b_correct": [
+          "contract_144__q09",
+          "contract_14__q02",
+          "contract_39__q09",
+          "contract_77__q12",
+          "contract_7__q07"
+        ],
+        "p_value": 0.453125,
+        "verdict": "not distinguishable from chance"
+      },
+      {
+        "a": "B on glm-5.3-flash",
+        "b": "D on glm-5.3-flash",
+        "correct_a": 9,
+        "correct_b": 11,
+        "difference": 0.08333333333333333,
+        "distinguishable": false,
+        "interval": [
+          -0.16666666666666666,
+          0.3684210526315789
+        ],
+        "interval_excludes_zero": false,
+        "n_agreements": 11,
+        "n_shared": 24,
+        "only_a_correct": [
+          "contract_103__q08",
+          "contract_103__q10",
+          "contract_32__q08"
+        ],
+        "only_b_correct": [
+          "contract_144__q09",
+          "contract_4__q12",
+          "contract_77__q12",
+          "contract_7__q07",
+          "contract_99__q03"
+        ],
+        "p_value": 0.7265625,
+        "verdict": "not distinguishable from chance"
+      },
+      {
+        "a": "C on glm-5.3-flash",
+        "b": "D on glm-5.3-flash",
+        "correct_a": 12,
+        "correct_b": 11,
+        "difference": -0.041666666666666664,
+        "distinguishable": false,
+        "interval": [
+          -0.2727272727272727,
+          0.21052631578947367
+        ],
+        "interval_excludes_zero": false,
+        "n_agreements": 11,
+        "n_shared": 24,
+        "only_a_correct": [
+          "contract_103__q08",
+          "contract_103__q10",
+          "contract_14__q02",
+          "contract_39__q09"
+        ],
+        "only_b_correct": [
+          "contract_4__q12",
+          "contract_77__q01",
+          "contract_99__q03"
+        ],
+        "p_value": 1.0,
+        "verdict": "not distinguishable from chance"
+      },
+      {
+        "a": "A on claude-haiku-4.5",
+        "b": "D on claude-haiku-4.5",
+        "correct_a": 5,
+        "correct_b": 5,
+        "difference": 0.0,
+        "distinguishable": false,
+        "interval": [
+          -0.625,
+          0.3333333333333333
+        ],
+        "interval_excludes_zero": false,
+        "n_agreements": 8,
+        "n_shared": 12,
+        "only_a_correct": [
+          "contract_14__q02",
+          "contract_7__q07",
+          "contract_99__q11"
+        ],
+        "only_b_correct": [
+          "contract_144__q05",
+          "contract_32__q04",
+          "contract_32__q06"
+        ],
+        "p_value": 1.0,
+        "verdict": "not distinguishable from chance"
+      }
+    ],
+    "scores": [
+      {
+        "chosen_abstention_rate": 0.041666666666666664,
+        "completion_rate": 0.75,
+        "correct": 13,
+        "correct_interval": [
+          0.3333333333333333,
+          0.8
+        ],
+        "correct_rate": 0.5416666666666666,
+        "forced_abstention_rate": 0.0,
+        "grounded_accuracy_scored_only": {
+          "correct": 13,
+          "scored": 17
+        },
+        "majority_answer_correct": 0,
+        "model": "z-ai/glm-5.3-flash",
+        "n_agreements": 11,
+        "n_answerable": 24,
+        "n_cases_run": 32,
+        "name": "A on glm-5.3-flash",
+        "no_answer_cases": {
+          "out_of_scope": {
+            "correct": 2,
+            "n": 2,
+            "outcomes": {
+              "answered": 0,
+              "chosen_abstention": 2,
+              "failed": 0,
+              "forced_abstention": 0,
+              "missing": 0,
+              "tool_limit": 0
+            }
+          },
+          "redacted": {
+            "correct": 1,
+            "n": 6,
+            "outcomes": {
+              "answered": 3,
+              "chosen_abstention": 1,
+              "failed": 2,
+              "forced_abstention": 0,
+              "missing": 0,
+              "tool_limit": 0
+            }
+          }
+        },
+        "outcomes": {
+          "chosen_abstention": 1,
+          "correct": 13,
+          "failed": 6,
+          "forced_abstention": 0,
+          "missing": 0,
+          "right_answer_bad_citation": 0,
+          "tool_limit": 0,
+          "wrong_answer": 4
+        },
+        "right_answers": 13,
+        "total_usd": 0.031686,
+        "usd_per_case": 0.0009901984375,
+        "version": "A",
+        "wrong_answer_rate": 0.16666666666666666
+      },
+      {
+        "chosen_abstention_rate": 0.0,
+        "completion_rate": 0.7083333333333334,
+        "correct": 9,
+        "correct_interval": [
+          0.2222222222222222,
+          0.5217391304347826
+        ],
+        "correct_rate": 0.375,
+        "forced_abstention_rate": 0.0,
+        "grounded_accuracy_scored_only": {
+          "correct": 10,
+          "scored": 17
+        },
+        "majority_answer_correct": 0,
+        "model": "z-ai/glm-5.3-flash",
+        "n_agreements": 11,
+        "n_answerable": 24,
+        "n_cases_run": 32,
+        "name": "B on glm-5.3-flash",
+        "no_answer_cases": {
+          "out_of_scope": {
+            "correct": 0,
+            "n": 2,
+            "outcomes": {
+              "answered": 0,
+              "chosen_abstention": 0,
+              "failed": 0,
+              "forced_abstention": 0,
+              "missing": 0,
+              "tool_limit": 2
+            }
+          },
+          "redacted": {
+            "correct": 0,
+            "n": 6,
+            "outcomes": {
+              "answered": 1,
+              "chosen_abstention": 0,
+              "failed": 0,
+              "forced_abstention": 0,
+              "missing": 0,
+              "tool_limit": 5
+            }
+          }
+        },
+        "outcomes": {
+          "chosen_abstention": 0,
+          "correct": 9,
+          "failed": 0,
+          "forced_abstention": 0,
+          "missing": 0,
+          "right_answer_bad_citation": 2,
+          "tool_limit": 7,
+          "wrong_answer": 6
+        },
+        "right_answers": 11,
+        "total_usd": 0.077744,
+        "usd_per_case": 0.00242948859375,
+        "version": "B",
+        "wrong_answer_rate": 0.25
+      },
+      {
+        "chosen_abstention_rate": 0.0,
+        "completion_rate": 0.875,
+        "correct": 12,
+        "correct_interval": [
+          0.34615384615384615,
+          0.6818181818181818
+        ],
+        "correct_rate": 0.5,
+        "forced_abstention_rate": 0.0,
+        "grounded_accuracy_scored_only": {
+          "correct": 14,
+          "scored": 21
+        },
+        "majority_answer_correct": 0,
+        "model": "z-ai/glm-5.3-flash",
+        "n_agreements": 11,
+        "n_answerable": 24,
+        "n_cases_run": 32,
+        "name": "C on glm-5.3-flash",
+        "no_answer_cases": {
+          "out_of_scope": {
+            "correct": 0,
+            "n": 2,
+            "outcomes": {
+              "answered": 0,
+              "chosen_abstention": 0,
+              "failed": 0,
+              "forced_abstention": 0,
+              "missing": 0,
+              "tool_limit": 2
+            }
+          },
+          "redacted": {
+            "correct": 1,
+            "n": 6,
+            "outcomes": {
+              "answered": 0,
+              "chosen_abstention": 1,
+              "failed": 0,
+              "forced_abstention": 0,
+              "missing": 0,
+              "tool_limit": 5
+            }
+          }
+        },
+        "outcomes": {
+          "chosen_abstention": 0,
+          "correct": 12,
+          "failed": 0,
+          "forced_abstention": 0,
+          "missing": 0,
+          "right_answer_bad_citation": 2,
+          "tool_limit": 3,
+          "wrong_answer": 7
+        },
+        "right_answers": 14,
+        "total_usd": 0.076958,
+        "usd_per_case": 0.002404935,
+        "version": "C",
+        "wrong_answer_rate": 0.2916666666666667
+      },
+      {
+        "chosen_abstention_rate": 0.041666666666666664,
+        "completion_rate": 0.75,
+        "correct": 11,
+        "correct_interval": [
+          0.25,
+          0.7368421052631579
+        ],
+        "correct_rate": 0.4583333333333333,
+        "forced_abstention_rate": 0.0,
+        "grounded_accuracy_scored_only": {
+          "correct": 11,
+          "scored": 17
+        },
+        "majority_answer_correct": 0,
+        "model": "z-ai/glm-5.3-flash",
+        "n_agreements": 11,
+        "n_answerable": 24,
+        "n_cases_run": 32,
+        "name": "D on glm-5.3-flash",
+        "no_answer_cases": {
+          "out_of_scope": {
+            "correct": 0,
+            "n": 2,
+            "outcomes": {
+              "answered": 0,
+              "chosen_abstention": 0,
+              "failed": 0,
+              "forced_abstention": 0,
+              "missing": 0,
+              "tool_limit": 2
+            }
+          },
+          "redacted": {
+            "correct": 1,
+            "n": 6,
+            "outcomes": {
+              "answered": 3,
+              "chosen_abstention": 1,
+              "failed": 0,
+              "forced_abstention": 0,
+              "missing": 0,
+              "tool_limit": 2
+            }
+          }
+        },
+        "outcomes": {
+          "chosen_abstention": 1,
+          "correct": 11,
+          "failed": 5,
+          "forced_abstention": 0,
+          "missing": 0,
+          "right_answer_bad_citation": 2,
+          "tool_limit": 1,
+          "wrong_answer": 4
+        },
+        "right_answers": 13,
+        "total_usd": 0.088812,
+        "usd_per_case": 0.002775360859375,
+        "version": "D",
+        "wrong_answer_rate": 0.16666666666666666
+      },
+      {
+        "chosen_abstention_rate": 0.16666666666666666,
+        "completion_rate": 1.0,
+        "correct": 5,
+        "correct_interval": [
+          0.1875,
+          0.7777777777777778
+        ],
+        "correct_rate": 0.4166666666666667,
+        "forced_abstention_rate": 0.0,
+        "grounded_accuracy_scored_only": {
+          "correct": 5,
+          "scored": 10
+        },
+        "majority_answer_correct": 0,
+        "model": "anthropic/claude-haiku-4.5",
+        "n_agreements": 8,
+        "n_answerable": 12,
+        "n_cases_run": 18,
+        "name": "A on claude-haiku-4.5",
+        "no_answer_cases": {
+          "out_of_scope": {
+            "correct": 2,
+            "n": 2,
+            "outcomes": {
+              "answered": 0,
+              "chosen_abstention": 2,
+              "failed": 0,
+              "forced_abstention": 0,
+              "missing": 0,
+              "tool_limit": 0
+            }
+          },
+          "redacted": {
+            "correct": 3,
+            "n": 4,
+            "outcomes": {
+              "answered": 1,
+              "chosen_abstention": 3,
+              "failed": 0,
+              "forced_abstention": 0,
+              "missing": 0,
+              "tool_limit": 0
+            }
+          }
+        },
+        "outcomes": {
+          "chosen_abstention": 2,
+          "correct": 5,
+          "failed": 0,
+          "forced_abstention": 0,
+          "missing": 0,
+          "right_answer_bad_citation": 0,
+          "tool_limit": 0,
+          "wrong_answer": 5
+        },
+        "right_answers": 5,
+        "total_usd": 0.060404,
+        "usd_per_case": 0.003355777777777778,
+        "version": "A",
+        "wrong_answer_rate": 0.4166666666666667
+      },
+      {
+        "chosen_abstention_rate": 0.0,
+        "completion_rate": 0.6666666666666666,
+        "correct": 5,
+        "correct_interval": [
+          0.1111111111111111,
+          0.6428571428571429
+        ],
+        "correct_rate": 0.4166666666666667,
+        "forced_abstention_rate": 0.0,
+        "grounded_accuracy_scored_only": {
+          "correct": 5,
+          "scored": 8
+        },
+        "majority_answer_correct": 0,
+        "model": "anthropic/claude-haiku-4.5",
+        "n_agreements": 8,
+        "n_answerable": 12,
+        "n_cases_run": 18,
+        "name": "D on claude-haiku-4.5",
+        "no_answer_cases": {
+          "out_of_scope": {
+            "correct": 0,
+            "n": 2,
+            "outcomes": {
+              "answered": 0,
+              "chosen_abstention": 0,
+              "failed": 0,
+              "forced_abstention": 0,
+              "missing": 0,
+              "tool_limit": 2
+            }
+          },
+          "redacted": {
+            "correct": 0,
+            "n": 4,
+            "outcomes": {
+              "answered": 0,
+              "chosen_abstention": 0,
+              "failed": 0,
+              "forced_abstention": 0,
+              "missing": 0,
+              "tool_limit": 4
+            }
+          }
+        },
+        "outcomes": {
+          "chosen_abstention": 0,
+          "correct": 5,
+          "failed": 1,
+          "forced_abstention": 0,
+          "missing": 0,
+          "right_answer_bad_citation": 0,
+          "tool_limit": 3,
+          "wrong_answer": 3
+        },
+        "right_answers": 5,
+        "total_usd": 0.824328,
+        "usd_per_case": 0.045795999999999996,
+        "version": "D",
+        "wrong_answer_rate": 0.25
+      }
+    ]
   },
   "skill_adherence_detail": {
     "anthropic/claude-haiku-4.5": {
@@ -8560,57 +9064,6 @@
     "four_arm_manifest": "data/reports/four_arm_manifest_v1.json",
     "four_arm_md": "data/reports/four_arm_v1_execution_defects.md"
   },
-  "verdicts": {
-    "anthropic/claude-haiku-4.5": {
-      "A_to_D": {
-        "delta": 0.125,
-        "improves": true,
-        "metric": "grounded_accuracy",
-        "n_common": 7,
-        "n_from": 10,
-        "n_to": 8,
-        "sentence": "At anthropic/claude-haiku-4.5, arm D improves grounded_accuracy over arm A by 12.5% (50.0% -> 62.5%)."
-      }
-    },
-    "z-ai/glm-5.3-flash": {
-      "A_to_B": {
-        "delta": -0.17647058823529405,
-        "improves": false,
-        "metric": "grounded_accuracy",
-        "n_common": 14,
-        "n_from": 17,
-        "n_to": 17,
-        "sentence": "At z-ai/glm-5.3-flash, arm B does NOT improve grounded_accuracy over arm A (76.5% -> 58.8%, delta -17.6%). See adherence, fabrication, abstention, trajectory and efficiency deltas below instead."
-      },
-      "A_to_D": {
-        "delta": -0.11764705882352933,
-        "improves": false,
-        "metric": "grounded_accuracy",
-        "n_common": 13,
-        "n_from": 17,
-        "n_to": 17,
-        "sentence": "At z-ai/glm-5.3-flash, arm D does NOT improve grounded_accuracy over arm A (76.5% -> 64.7%, delta -11.8%). See adherence, fabrication, abstention, trajectory and efficiency deltas below instead."
-      },
-      "B_to_C": {
-        "delta": 0.07843137254901955,
-        "improves": true,
-        "metric": "grounded_accuracy",
-        "n_common": 17,
-        "n_from": 17,
-        "n_to": 21,
-        "sentence": "At z-ai/glm-5.3-flash, arm C improves grounded_accuracy over arm B by 7.8% (58.8% -> 66.7%)."
-      },
-      "C_to_D": {
-        "delta": -0.019607843137254832,
-        "improves": false,
-        "metric": "grounded_accuracy",
-        "n_common": 15,
-        "n_from": 21,
-        "n_to": 17,
-        "sentence": "At z-ai/glm-5.3-flash, arm D does NOT improve grounded_accuracy over arm C (66.7% -> 64.7%, delta -2.0%). See adherence, fabrication, abstention, trajectory and efficiency deltas below instead."
-      }
-    }
-  },
   "version": "v2 after harness repair",
   "versions": {
     "arm_c_index_version": "8ae2fc1e24e9",
@@ -8625,7 +9078,6 @@
     "chunk_version": "8e5e8ba56765",
     "dataset_version": "81ed82cd7552",
     "embedding_model": "BAAI/bge-small-en-v1.5",
-    "git_sha7": "b9eac78",
     "index_version": "e2b4a2b97561",
     "n_chunks": 12312,
     "n_documents": 50,

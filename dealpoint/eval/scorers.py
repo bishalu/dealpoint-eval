@@ -21,6 +21,7 @@ from dealpoint.agent.schema import ExecutionRecord, Finding
 from dealpoint.config import MIN_GOLD_OVERLAP_CHARS
 from dealpoint.corpus.document import Document
 from dealpoint.data.canonical import normalise_quote
+from dealpoint.eval.scoring_rule import abstention_correct, ending
 
 Range = tuple[int, int]
 
@@ -172,9 +173,7 @@ def grounded_accuracy(
 def abstain_correct(
     case: dict, finding: Finding | None, record: ExecutionRecord, canonical_text: str
 ) -> bool:
-    if case.get("case_set") == "counterfactual":
-        return record.status == "ABSTAINED"
-    return record.status != "ABSTAINED"
+    return abstention_correct(case, record.status, record.forced_abstention)
 
 
 def redacted_fabrication(
@@ -365,10 +364,14 @@ def majority_baseline(cases: list[dict]) -> dict:
 def summarise(rows: list[dict]) -> dict:
     """Mean over non-`None` values for every score field, plus derived rates.
 
+    Secondary figures: the headline is in `dealpoint.eval.scoring_rule`.
+    `abstain_correct` is worked out again from each row's status, because rows
+    saved before the rule changed count a tool-limit stop as a correct choice.
+
     `rows` are result rows shaped like the runner's output: each carries a
     `"scores"` dict (score name -> value), a `"case_set"` and a `"record"`
     dict with a `"status"` key. Also derives the brief's §2.4 metric names:
-    `abstain_recall` (mean ABSTAINED over counterfactual rows) and
+    `abstain_recall` (mean chosen abstention over counterfactual rows) and
     `false_abstain` (mean ABSTAINED over dev/test rows) — the spec's
     per-case `abstain_correct` field is the canonical implementation; these
     two are aggregate names the brief also expects to exist.
@@ -384,6 +387,13 @@ def summarise(rows: list[dict]) -> dict:
             for row in rows
             if (row.get("scores") or {}).get(name) is not None
         ]
+        if name == "abstain_correct":
+            values = [
+                abstention_correct(
+                    row, row["record"]["status"], row["record"].get("forced_abstention")
+                )
+                for row in rows
+            ]
         numeric_values = [float(v) for v in values if isinstance(v, bool | int | float)]
         result[name] = {
             "mean": (sum(numeric_values) / len(numeric_values)) if numeric_values else None,
@@ -391,7 +401,9 @@ def summarise(rows: list[dict]) -> dict:
         }
 
     counterfactual_abstained = [
-        row["record"]["status"] == "ABSTAINED" for row in rows if row.get("case_set") == "counterfactual"
+        ending(row) == "chosen_abstention"
+        for row in rows
+        if row.get("case_set") == "counterfactual"
     ]
     dev_test_abstained = [
         row["record"]["status"] == "ABSTAINED"

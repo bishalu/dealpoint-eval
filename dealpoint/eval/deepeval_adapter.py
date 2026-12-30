@@ -39,6 +39,7 @@ from dealpoint.config import (
     MAX_TOOL_CALLS,
     from_repo_path,
 )
+from dealpoint.eval.results_file import read_rows
 from dealpoint.eval.scorers import parse_required_evidence
 
 # No generic RAG metrics weaker than MAUD truth (spec section 2): these were
@@ -682,7 +683,7 @@ def main(argv: list[str] | None = None) -> int:
     all_rows: list[dict] = []
     all_variant_ids: list[str] = []
     for variant in variants:
-        rows = _load_jsonl(from_repo_path(variant["results_path"]))
+        rows = read_rows(from_repo_path(variant["results_path"]))
         rows_by_case = {r["case_id"]: r for r in rows}
         for cid in case_ids:
             row = rows_by_case.get(cid)

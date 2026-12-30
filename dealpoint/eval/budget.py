@@ -33,7 +33,9 @@ def run_sample(sweep_name: str) -> dict:
     before = realized_usd()
     per_case, _basis = per_case_usd("B", DEFAULT_MODEL)
     sample_est = per_case * 3
-    run_eval_set(case_set="dev", arm="B", model=DEFAULT_MODEL, limit=3, fake=False)
+    run_eval_set(
+        case_set="dev", arm="B", model=DEFAULT_MODEL, limit=3, fake=False, start_over=True
+    )
     after = realized_usd()
 
     data = estimate(sweep_name)
