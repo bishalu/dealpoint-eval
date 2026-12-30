@@ -1,0 +1,106 @@
+{
+  "agreement_texts": "b17d84365294",
+  "arms": {
+    "A": {
+      "loop": "pipeline",
+      "retriever": {
+        "fetch_k": 5,
+        "kind": "dense",
+        "multi_query": false,
+        "name": "dense",
+        "rerank_model": null,
+        "rrf_k": 60
+      },
+      "skill": false
+    },
+    "A1": {
+      "loop": "written_query",
+      "retriever": {
+        "fetch_k": 20,
+        "kind": "hybrid_rrf",
+        "multi_query": false,
+        "name": "hybrid_rrf",
+        "rerank_model": null,
+        "rrf_k": 60
+      },
+      "skill": "notes"
+    },
+    "B": {
+      "loop": "agent",
+      "retriever": {
+        "fetch_k": 5,
+        "kind": "dense",
+        "multi_query": false,
+        "name": "dense",
+        "rerank_model": null,
+        "rrf_k": 60
+      },
+      "skill": false
+    },
+    "C": {
+      "loop": "agent",
+      "retriever": {
+        "fetch_k": 20,
+        "kind": "hybrid_rrf",
+        "multi_query": false,
+        "name": "hybrid_rrf",
+        "rerank_model": null,
+        "rrf_k": 60
+      },
+      "skill": false
+    },
+    "D": {
+      "loop": "agent",
+      "retriever": {
+        "fetch_k": 20,
+        "kind": "hybrid_rrf",
+        "multi_query": false,
+        "name": "hybrid_rrf",
+        "rerank_model": null,
+        "rrf_k": 60
+      },
+      "skill": true
+    },
+    "E": {
+      "loop": "weighing_graph",
+      "retriever": {
+        "fetch_k": 20,
+        "kind": "hybrid_rrf",
+        "multi_query": false,
+        "name": "hybrid_rrf",
+        "rerank_model": null,
+        "rrf_k": 60
+      },
+      "skill": "notes"
+    },
+    "E1": {
+      "loop": "graph",
+      "retriever": {
+        "fetch_k": 20,
+        "kind": "hybrid_rrf",
+        "multi_query": false,
+        "name": "hybrid_rrf",
+        "rerank_model": null,
+        "rrf_k": 60
+      },
+      "skill": "notes"
+    },
+    "W": {
+      "loop": "whole_agreement",
+      "retriever": null,
+      "skill": "notes"
+    }
+  },
+  "chunk_version": "8e5e8ba56765",
+  "code_version": "b7368cc9819a",
+  "dependencies": "32c7da58d925",
+  "effort": "medium",
+  "git_sha7": "a97d812",
+  "harness_version": 2,
+  "index_contents": "1c7744dfc156",
+  "index_version": "e2b4a2b97561",
+  "model": "claude-haiku-5-5",
+  "prompt_version": "608c85488200",
+  "saved_queries": "b41b2269ad44",
+  "tool_version": "2.1.358"
+}
