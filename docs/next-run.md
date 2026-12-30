@@ -131,4 +131,8 @@ The report is made only when no case is left to run.
 
 ## Changes
 
-None so far.
+These were made on 2026-12-30, after the first two development rounds had started and before any test case was run. The scores of the first round were known: E 47, W 51, D 51 and A1 38 of 58.
+
+1. **A1, E1, E and W get short notes on each question.** They say where the answer usually stands and what it is easily confused with. In the first round, version D had such notes, made fewer calls than E and scored higher. The notes come from D's, without the lines that name the allowed answers, and with the leaning wording taken out of q05 and q08. All four versions get the same ones, so E and its opponents still know the same. E1 now differs from C in its ending and in the notes. D's notes were committed together with the first results on 24 of the test cases, so nothing proves that they were written without knowing those. Those 24 cases do not decide.
+2. **A1's search texts are written a second time.** E sees the notes before its first search, so the model that writes for A1 has to see them too. The first set is kept in [`model_queries_without_notes.json`](../data/eval/model_queries_without_notes.json).
+3. **A rule for "close" is added to the comparison of E with W.** A missing difference does not show that two versions are equally good. E is called close to W only if the 95% interval leaves out that E is behind by 10 points or more. The limit is generous, because of the size of the test. If two equally good versions differ on 10% to 20% of the cases, 143 independent cases call them close 76% to 97% of the time. With a limit of 5 points it would be 27% to 47%. Related cases lower both. It is stated wherever "close" is used, beside the tokens and the list price of both. It does not replace the comparison above: unless E is better, the README still says that the test found no evidence that the agent is needed to be accurate on documents of this size.

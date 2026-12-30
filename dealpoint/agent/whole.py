@@ -19,6 +19,7 @@ def run_whole(
     index_version: str | None = None,
     *,
     arm: str = "W",
+    skill_block: str | None = None,
     harness: Harness = CURRENT,
 ) -> tuple[Finding | None, ExecutionRecord]:
     """One answer from the full text of `doc`, which for a redacted case lacks the clause."""
@@ -43,6 +44,7 @@ def run_whole(
         {
             "role": "user",
             "content": question_spec_block(session.question, harness.asks_for_whole_clause)
+            + (f"\n\n{skill_block}" if skill_block else "")
             + "\n\nGive your final answer based only on the agreement above.",
         },
     ]

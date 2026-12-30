@@ -264,6 +264,7 @@ M4_ENVELOPE_USD = 4.00 # the whole unattended M1-M6 OpenRouter envelope
 
 SKILL_DIR = REPO_ROOT / "skills" / "ma-deal-point-review"
 SKILL_PLAYBOOKS_DIR = SKILL_DIR / "playbooks"
+SKILL_NOTES_DIR = SKILL_DIR / "notes"
 
 # Arm B's own retriever config (plain dense, same shape as arm C's config
 # dict so "arm differs by exactly one key" is checkable -- spec deliverable 3).
@@ -278,23 +279,25 @@ DENSE_RETRIEVER: dict = {
 
 # The versions of the agent. Exactly three keys each, so that a test can check that a
 # version differs from its base in one of them: A->B in `loop`, B->C in `retriever`,
-# C->D in `skill`, C->E1 and E1->E in `loop`.
+# C->D in `skill`, E1->E in `loop`. E1 differs from C in `loop` and `skill`.
 #
 # A1 is the fair opponent for E: one search, with text that a model wrote, on the same
 # index as E. W reads the whole agreement and searches nothing.
 #
+# `skill`: D gets the review procedure and its playbook for the question. A1, E1, E and W
+# get the same short notes on the question, which do not name the allowed answers.
+#
 # E1 and E are built on C and not on D. On the 24 answerable cases of the finished
-# comparison C got 12 right and D 11, C cost less, and C finished more of them. C also
-# needs no written procedure, so what E1 and E add is the loop alone.
+# comparison C got 12 right and D 11, C cost less, and C finished more of them.
 ARMS: dict[str, dict] = {
-    "A1": {"loop": "written_query", "retriever": ARM_C_RETRIEVER, "skill": False},
+    "A1": {"loop": "written_query", "retriever": ARM_C_RETRIEVER, "skill": "notes"},
     "A": {"loop": "pipeline", "retriever": DENSE_RETRIEVER, "skill": False},
     "B": {"loop": "agent", "retriever": DENSE_RETRIEVER, "skill": False},
     "C": {"loop": "agent", "retriever": ARM_C_RETRIEVER, "skill": False},
     "D": {"loop": "agent", "retriever": ARM_C_RETRIEVER, "skill": True},
-    "E1": {"loop": "graph", "retriever": ARM_C_RETRIEVER, "skill": False},
-    "E": {"loop": "weighing_graph", "retriever": ARM_C_RETRIEVER, "skill": False},
-    "W": {"loop": "whole_agreement", "retriever": None, "skill": False},
+    "E1": {"loop": "graph", "retriever": ARM_C_RETRIEVER, "skill": "notes"},
+    "E": {"loop": "weighing_graph", "retriever": ARM_C_RETRIEVER, "skill": "notes"},
+    "W": {"loop": "whole_agreement", "retriever": None, "skill": "notes"},
 }
 # The finished comparison of four versions. E is not part of it.
 ARM_ORDER: tuple[str, ...] = ("A", "B", "C", "D")

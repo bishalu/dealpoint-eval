@@ -4,7 +4,8 @@
 
 The fixed search text of version A was prepared in advance, with the possible answers
 known. Here a model writes it from the same question block that version E sees
-before its first search: the plain question, the dataset's label and the allowed answers.
+before its first search: the plain question, the dataset's label, the allowed answers and
+the short notes on the question.
 It gets no prepared search text, no agreement text and no correct answer.
 
 The result is saved with the model, its settings, the prompt's hash and the date, and is
@@ -29,6 +30,7 @@ from dealpoint.agent._common import call_with_retries
 from dealpoint.agent.harness import CURRENT
 from dealpoint.agent.prompts import question_block
 from dealpoint.agent.schema import extract_json_object
+from dealpoint.agent.skill import notes_block
 from dealpoint.config import (
     API_MAX_RETRIES,
     CLAUDE_SHORT_CALL_USD,
@@ -82,6 +84,7 @@ def question_texts() -> dict[str, str]:
     """Question id -> what the writer is shown."""
     return {
         question.id: question_block(replace(question, options=tuple(sorted(question.options))))
+        + f"\n\n{notes_block(question.id)}"
         for question in QUESTION_SPEC
     }
 

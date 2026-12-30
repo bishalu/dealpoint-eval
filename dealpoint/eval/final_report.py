@@ -51,7 +51,10 @@ TUNING_PATH = EVAL_DIR / "tuning_rounds.json"
 REPORT_NAMES = {"test": "final", "dev": "final_dev"}
 
 VERSIONS = {
-    "A1": ("One search", "One search with text that a model wrote, then one answer"),
+    "A1": (
+        "One search",
+        "Gets short notes on the question. One search with text that a model wrote, then one answer",
+    ),
     "A": (
         "One search, prepared text",
         "One search by meaning, with text prepared from the allowed answers, then one answer",
@@ -64,7 +67,7 @@ VERSIONS = {
     ),
     "E1": (
         "Agent that always finishes",
-        "Agent, better search, which also answers at its step limit and corrects its quotes",
+        "Agent, better search, with short notes, an answer at its step limit and corrected quotes",
     ),
     "E": (
         "Agent that weighs every answer",
@@ -72,7 +75,7 @@ VERSIONS = {
     ),
     "W": (
         "Whole agreement, no search",
-        "Reads the full text and the question in one request, then one answer",
+        "Reads the full text, the question and the short notes in one request, then one answer",
     ),
 }
 # The comparisons that may lead to a statement: first version, second version. The first one
@@ -83,6 +86,9 @@ FIXED = {"deciding": ("A1", "E"), "whole_agreement": ("W", "E"), "weighing": ("E
 # LONG_PROMPT_TOKENS, and for longer ones. https://platform.claude.com/docs/en/about-claude/pricing
 LIST_PRICES = {"claude-haiku-5-5": ((0.10, 0.50), (0.50, 2.50))}
 LONG_PROMPT_TOKENS = 100_000
+
+# The agent is close to the whole agreement if the interval leaves out a deficit this large.
+CLOSE_MARGIN = 0.10
 
 E_STEPS = {
     "draft": "Draft",
@@ -234,6 +240,8 @@ def effort_and_cost(rows: list[dict], model: str) -> dict:
     return {
         "n_cases_run": len(rows),
         "calls_per_case": per_case(len(calls)),
+        "tokens_in_per_case": per_case(sum(call["input_tokens"] for call in calls)),
+        "tokens_out_per_case": per_case(sum(call["output_tokens"] for call in calls)),
         "usd_per_case_nothing_cached": per_case(sum(uncached_price(c, model) for c in calls)),
         "usd_per_case_as_run": per_case(sum(call["usd"] for call in calls)),
         "extra_attempts_inside_the_tool": sum(call["attempts"] - 1 for call in calls),
@@ -319,7 +327,9 @@ _NO_DIFFERENCE = (
     "By the rule fixed before the test, that is not distinguishable from chance. It does not "
     "show that the two are equally good, because a test of this size can miss a real difference."
 )
-_NOT_NEEDED = "{test} found no evidence that the agent is needed for documents of this size."
+_NOT_NEEDED = (
+    "{test} found no evidence that the agent is needed to be accurate on documents of this size."
+)
 STATEMENTS = {
     "deciding": {
         "better": (
@@ -416,6 +426,27 @@ def statement(kind: str, comparison: dict, stage: str) -> str:
     return text.format(where=where, numbers=numbers, test=test) + caveat
 
 
+def is_close(comparison: dict) -> bool:
+    """Whether the interval leaves out that `b` is behind by `CLOSE_MARGIN` or more."""
+    return comparison["interval"][0] > -CLOSE_MARGIN
+
+
+def closeness(comparison: dict) -> str | None:
+    """What is said beside a result that is not better. None if the agent is better."""
+    if result(comparison) == "better":
+        return None
+    margin = f"{CLOSE_MARGIN * 100:.0f} points"
+    if is_close(comparison):
+        return (
+            "By the rule for closeness, also fixed before the test, the agent is close: the "
+            f"interval leaves out that it is behind by {margin} or more."
+        )
+    return (
+        "By the rule for closeness, also fixed before the test, the agent is not shown to be "
+        f"close: the interval does not leave out that it is behind by {margin} or more."
+    )
+
+
 def compare_versions(cases: list[dict], runs: dict, stage: str, preview: bool) -> dict:
     """The fixed comparisons with their statements, and all other pairs as plain figures."""
     legs = {
@@ -427,6 +458,8 @@ def compare_versions(cases: list[dict], runs: dict, stage: str, preview: bool) -
         c = compare(legs[a], legs[b])
         # An unfinished run has no result, only figures.
         said = {} if preview else {"result": result(c), "statement": statement(kind, c, stage)}
+        if kind == "whole_agreement" and not preview:
+            said["closeness"] = closeness(c)
         fixed[kind] = {**c, **said}
     described = ("a", "b", "correct_a", "correct_b", "difference", "interval", "p_value")
     others = [
@@ -559,6 +592,20 @@ def _set_heading(name: str, each: dict) -> str:
     return SET_TITLES[name].format(each["n"])
 
 
+def _tokens(value: float | None) -> str:
+    return "n/a" if value is None else f"{value:,.0f}"
+
+
+def _price_beside(report: dict) -> str:
+    agent, whole = (report["effort_and_cost"][arm] for arm in ("E", "W"))
+    return (
+        f"Per case the agent read {_tokens(agent['tokens_in_per_case'])} tokens and the model "
+        f"with the whole agreement {_tokens(whole['tokens_in_per_case'])}. At list price with "
+        f"nothing cached, that is {_usd(agent['usd_per_case_nothing_cached'])} against "
+        f"{_usd(whole['usd_per_case_nothing_cached'])}, output included."
+    )
+
+
 def _opening(report: dict) -> list[str]:
     title = "# Does an agent answer merger-agreement questions better than one search?"
     main = report["sets"][report["main_set"]]
@@ -579,7 +626,9 @@ def _opening(report: dict) -> list[str]:
             "They do not decide anything. The test uses other agreements."
         )
     if not report["preview"]:
-        lines += [f"**{fixed['deciding']['statement']}**", fixed["whole_agreement"]["statement"]]
+        against_whole = fixed["whole_agreement"]
+        said = [against_whole["statement"], against_whole["closeness"], _price_beside(report)]
+        lines += [f"**{fixed['deciding']['statement']}**", " ".join(filter(None, said))]
     seen = report["agreements_used_earlier"]
     source = (
         f"The cases are new, but {seen} of the {main['n_agreements']} agreements were used "
@@ -603,7 +652,12 @@ def _versions(report: dict) -> list[str]:
     return [
         "## What was compared",
         table(["Version", "What it does"], rows),
-        f"All of them use the same model, {report['made_with']['model']}, with the same settings.",
+        (
+            f"All of them use the same model, {report['made_with']['model']}, with the same "
+            "settings. The short notes say where the answer usually stands and what it is easily "
+            "confused with. They do not name the allowed answers, and the four versions that get "
+            "them get the same ones."
+        ),
     ]
 
 
@@ -618,12 +672,16 @@ def _main_table(report: dict) -> list[str]:
             v["chose_to_abstain"],
             v["forced_to_abstain"],
             v["finished"],
+            _tokens(report["effort_and_cost"][arm]["tokens_in_per_case"]),
+            _tokens(report["effort_and_cost"][arm]["tokens_out_per_case"]),
+            _usd(report["effort_and_cost"][arm]["usd_per_case_nothing_cached"]),
         ]
         for arm, v in main["versions"].items()
     ]
-    rows.append(["Always the most common answer", "", main["most_common_answer"]] + [""] * 4)
+    rows.append(["Always the most common answer", "", main["most_common_answer"]] + [""] * 7)
     header = ["Version", "Correct and fully cited", "Right answer, citation ignored"]
     header += ["Wrong answer", "Chose to abstain", "Forced to abstain", "Finished"]
+    header += ["Tokens in per case", "Tokens out per case", "List price per case"]
     return [
         f"## Results on the {_set_heading(report['main_set'], main)}"
         + ("" if report["stage"] == "dev" else " test cases"),
@@ -632,7 +690,8 @@ def _main_table(report: dict) -> list[str]:
             "Finished cases are the right answers, the wrong answers and both kinds of abstention. "
             "A forced abstention is not the model's choice: its answer could not be used. "
             '"Always the most common answer" gives every question the answer that is most common '
-            "in the dataset. It reads and quotes nothing, so compare it only with the second column."
+            "in the dataset. It reads and quotes nothing, so compare it only with the second column. "
+            "Tokens and list price are averages over every case that was run, with nothing cached."
         ),
     ]
 
@@ -950,7 +1009,13 @@ def _limits(report: dict) -> list[str]:
             "**The written procedure gives a hint.** For five of the questions (form of payment, "
             "no-shop liability, ordinary course, Material Adverse Effect wording, fiduciary duties), "
             f'the notes that "{report["versions"]["D"]}" reads list the most common answer first. '
-            "The other versions do not see these notes."
+            "The short notes that other versions get were made from these, without the lines that "
+            "name the answers."
+        ),
+        (
+            "**Where the notes come from.** They were committed together with the first results on "
+            "24 of the test cases, so nothing proves that they were written without knowing those. "
+            "The 143 other cases had not been run."
         ),
         (
             "**Extra text in every prompt.** The command line tool adds a few lines of its own, such "

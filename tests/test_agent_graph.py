@@ -185,15 +185,20 @@ def test_every_model_call_adds_one_ledger_row(tmp_path, monkeypatch):
     assert record.usage.cost_usd == pytest.approx(sum(row["usd"] for row in rows))
 
 
-@pytest.mark.parametrize("pair", [("C", "E1"), ("E1", "E")])
-def test_each_step_from_c_to_e_changes_the_loop_alone(pair):
+@pytest.mark.parametrize(
+    ("pair", "changed"), [(("C", "E1"), ["loop", "skill"]), (("E1", "E"), ["loop"])]
+)
+def test_what_each_step_from_c_to_e_changes(pair, changed):
     base, other = (ARMS[arm] for arm in pair)
-    assert [key for key in base if base[key] != other[key]] == ["loop"]
+    assert [key for key in base if base[key] != other[key]] == changed
 
 
 @pytest.mark.parametrize(
     "turns",
-    [[search(2), DONE_SEARCHING, answer(REAL_QUOTE)], [DONE_SEARCHING, INVALID, answer(REAL_QUOTE)]],
+    [
+        [search(2), DONE_SEARCHING, answer(REAL_QUOTE)],
+        [DONE_SEARCHING, INVALID, answer(REAL_QUOTE)],
+    ],
     ids=["answer", "one invalid answer"],
 )
 def test_without_a_fault_to_repair_e1_sends_exactly_what_c_sends(turns):

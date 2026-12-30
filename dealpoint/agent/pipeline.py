@@ -31,6 +31,7 @@ def run_pipeline(
     *,
     arm: str = "A",
     query: str | None = None,
+    skill_block: str | None = None,
     harness: Harness = CURRENT,
 ) -> tuple[Finding | None, ExecutionRecord]:
     """One search, one answer. Without a `query` it uses the prepared one."""
@@ -59,6 +60,7 @@ def run_pipeline(
         system_prompt()
         + "\n\n"
         + question_spec_block(session.question, harness.asks_for_whole_clause)
+        + (f"\n\n{skill_block}" if skill_block else "")
         + "\n\nRetrieved passages from this agreement:\n"
         + (found.text or "(no chunks retrieved)")
     )

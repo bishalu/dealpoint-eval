@@ -12,7 +12,7 @@ from __future__ import annotations
 import hashlib
 import json
 
-from dealpoint.config import SKILL_DIR, SKILL_PLAYBOOKS_DIR, VERSIONS_JSON_PATH
+from dealpoint.config import SKILL_DIR, SKILL_NOTES_DIR, SKILL_PLAYBOOKS_DIR, VERSIONS_JSON_PATH
 
 SKILL_MD_PATH = SKILL_DIR / "SKILL.md"
 
@@ -65,6 +65,16 @@ def skill_block(question_id: str) -> str:
     if playbook is not None:
         parts.append(playbook)
     return "\n\n".join(parts)
+
+
+def notes_block(question_id: str) -> str:
+    """Short notes on where the answer stands and what it is easily confused with.
+
+    They come from the playbooks, without the lines that name the allowed answers: five of
+    those name the most common answer first. An error if there are none for the question.
+    """
+    notes = (SKILL_NOTES_DIR / f"{question_id}.md").read_text(encoding="utf-8")
+    return f"Notes on this question:\n{notes.strip()}"
 
 
 def stamp_skill_version() -> None:

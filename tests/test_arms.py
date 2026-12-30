@@ -29,6 +29,10 @@ def test_the_fair_opponent_searches_the_same_index_as_e():
     assert ARMS["A1"]["loop"] != ARMS["A"]["loop"]
 
 
+def test_e_and_what_it_is_judged_against_get_the_same_notes():
+    assert {ARMS[arm]["skill"] for arm in ("A1", "E1", "E", "W")} == {"notes"}
+
+
 def test_arm_order_is_a_b_c_d():
     assert ARM_ORDER == ("A", "B", "C", "D")
 
