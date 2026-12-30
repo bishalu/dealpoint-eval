@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 200" role="img" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif"><title>Question, search, draft, weigh, answer, check the quotes</title><style>@keyframes m0{0.00%{opacity:0}75.38%{opacity:0}77.69%{opacity:1}84.62%{opacity:1}87.69%{opacity:0}100.00%{opacity:0}}.m0{animation:m0 13s cubic-bezier(.22,1,.36,1) infinite;}@keyframes m1{0.00%{opacity:0}3.08%{opacity:0}5.38%{opacity:1}10.77%{opacity:1}14.62%{opacity:0}100.00%{opacity:0}}.m1{animation:m1 13s cubic-bezier(.22,1,.36,1) infinite;}@keyframes m2{0.00%{opacity:0}10.77%{opacity:0}13.08%{opacity:1}29.23%{opacity:1}33.08%{opacity:0}100.00%{opacity:0}}.m2{animation:m2 13s cubic-bezier(.22,1,.36,1) infinite;}@keyframes m3{0.00%{opacity:0}29.23%{opacity:0}31.54%{opacity:1}40.00%{opacity:1}43.85%{opacity:0}100.00%{opacity:0}}.m3{animation:m3 13s cubic-bezier(.22,1,.36,1) infinite;}@keyframes m4{0.00%{opacity:0}40.00%{opacity:0}42.31%{opacity:1}52.31%{opacity:1}56.15%{opacity:0}100.00%{opacity:0}}.m4{animation:m4 13s cubic-bezier(.22,1,.36,1) infinite;}@keyframes m5{0.00%{opacity:0}52.31%{opacity:0}54.62%{opacity:1}63.08%{opacity:1}66.92%{opacity:0}80.00%{opacity:0}81.54%{opacity:1}84.62%{opacity:1}87.69%{opacity:0}100.00%{opacity:0}}.m5{animation:m5 13s cubic-bezier(.22,1,.36,1) infinite;}@keyframes m6{0.00%{opacity:0}63.08%{opacity:0}65.38%{opacity:1}75.38%{opacity:1}79.23%{opacity:0}86.15%{opacity:0}88.46%{opacity:1}97.69%{opacity:1}100.00%{opacity:0}}.m6{animation:m6 13s cubic-bezier(.22,1,.36,1) infinite;}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<path d="M130 64h20" stroke="#d1d9e0" stroke-width="2"/>
+<path d="M270 64h20" stroke="#d1d9e0" stroke-width="2"/>
+<path d="M410 64h20" stroke="#d1d9e0" stroke-width="2"/>
+<path d="M550 64h20" stroke="#d1d9e0" stroke-width="2"/>
+<path d="M690 64h20" stroke="#d1d9e0" stroke-width="2"/>
+<path d="M770.0 134v20q0 8 -8 8H638.0q-8 0 -8 -8v-20" fill="none" stroke="#d1d9e0" stroke-width="2" stroke-dasharray="4 4"/>
+<path class="m0" opacity="0" d="M770.0 134v20q0 8 -8 8H638.0q-8 0 -8 -8v-20" fill="none" stroke="#0969da" stroke-width="2"/>
+<text x="700.0" y="184" font-size="12" font-weight="400" text-anchor="middle" fill="#59636e">no: correct it</text>
+<path d="M184.0 40v-10q0 -8 8 -8h36q8 0 8 8v10" fill="none" stroke="#d1d9e0" stroke-width="2" stroke-dasharray="4 4"/>
+<text x="210.0" y="14" font-size="12" font-weight="400" text-anchor="middle" fill="#59636e">up to 8 times</text>
+<rect x="10" y="40" width="120" height="48" rx="8" fill="#f6f8fa" stroke="#d1d9e0"/>
+<g class="m1" opacity="0"><rect x="10" y="40" width="120" height="48" rx="8" fill="#0969da" stroke="#0969da" fill-opacity=".14" stroke-width="2"/></g>
+<text x="70.0" y="69" font-size="16" font-weight="600" text-anchor="middle" fill="#1f2328">Question</text>
+<text x="70.0" y="110" font-size="12.5" font-weight="400" text-anchor="middle" fill="#59636e">from a lawyer</text>
+<rect x="150" y="40" width="120" height="48" rx="8" fill="#f6f8fa" stroke="#d1d9e0"/>
+<g class="m2" opacity="0"><rect x="150" y="40" width="120" height="48" rx="8" fill="#0969da" stroke="#0969da" fill-opacity=".14" stroke-width="2"/></g>
+<text x="210.0" y="69" font-size="16" font-weight="600" text-anchor="middle" fill="#1f2328">Search</text>
+<text x="210.0" y="110" font-size="12.5" font-weight="400" text-anchor="middle" fill="#59636e">clauses, sections,</text>
+<text x="210.0" y="127" font-size="12.5" font-weight="400" text-anchor="middle" fill="#59636e">definitions</text>
+<rect x="290" y="40" width="120" height="48" rx="8" fill="#f6f8fa" stroke="#d1d9e0"/>
+<g class="m3" opacity="0"><rect x="290" y="40" width="120" height="48" rx="8" fill="#0969da" stroke="#0969da" fill-opacity=".14" stroke-width="2"/></g>
+<text x="350.0" y="69" font-size="16" font-weight="600" text-anchor="middle" fill="#1f2328">Draft</text>
+<text x="350.0" y="110" font-size="12.5" font-weight="400" text-anchor="middle" fill="#59636e">a first answer</text>
+<rect x="430" y="40" width="120" height="48" rx="8" fill="#f6f8fa" stroke="#d1d9e0"/>
+<g class="m4" opacity="0"><rect x="430" y="40" width="120" height="48" rx="8" fill="#0969da" stroke="#0969da" fill-opacity=".14" stroke-width="2"/></g>
+<text x="490.0" y="69" font-size="16" font-weight="600" text-anchor="middle" fill="#1f2328">Weigh</text>
+<text x="490.0" y="110" font-size="12.5" font-weight="400" text-anchor="middle" fill="#59636e">for and against</text>
+<text x="490.0" y="127" font-size="12.5" font-weight="400" text-anchor="middle" fill="#59636e">every option</text>
+<rect x="570" y="40" width="120" height="48" rx="8" fill="#f6f8fa" stroke="#d1d9e0"/>
+<g class="m5" opacity="0"><rect x="570" y="40" width="120" height="48" rx="8" fill="#0969da" stroke="#0969da" fill-opacity=".14" stroke-width="2"/></g>
+<text x="630.0" y="69" font-size="16" font-weight="600" text-anchor="middle" fill="#1f2328">Answer</text>
+<text x="630.0" y="110" font-size="12.5" font-weight="400" text-anchor="middle" fill="#59636e">with exact quotes</text>
+<rect x="710" y="40" width="120" height="48" rx="8" fill="#f6f8fa" stroke="#d1d9e0"/>
+<g class="m6" opacity="0"><rect x="710" y="40" width="120" height="48" rx="8" fill="#0969da" stroke="#0969da" fill-opacity=".14" stroke-width="2"/></g>
+<text x="770.0" y="69" font-size="16" font-weight="600" text-anchor="middle" fill="#1f2328">Check</text>
+<text x="770.0" y="110" font-size="12.5" font-weight="400" text-anchor="middle" fill="#59636e">is every quote in</text>
+<text x="770.0" y="127" font-size="12.5" font-weight="400" text-anchor="middle" fill="#59636e">the agreement?</text>
+</svg>

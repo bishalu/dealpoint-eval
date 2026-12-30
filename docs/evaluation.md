@@ -16,6 +16,11 @@ The [README](../README.md) has the short version. [The full report](../data/repo
   23 of 30 cases, the most of any version. Reading everything did so in 15. Some of these cases may still be answerable:
   in 18 of the 23 it gave the lawyers' original answer, with quotes from the text that was left.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/score-and-price-dark.svg">
+  <img src="images/score-and-price-light.svg" alt="Correct answers against list price per question for the eight versions. The agent that weighs every answer has the most correct answers, 123, at $0.0087. The whole agreement has 119 at $0.0429, and one search has 105 at $0.0010.">
+</picture>
+
 ## Which design to use
 
 | The work | Use |

@@ -2,13 +2,22 @@
 
 [![CI](https://github.com/bishalu/dealpoint-eval/actions/workflows/ci.yml/badge.svg)](https://github.com/bishalu/dealpoint-eval/actions/workflows/ci.yml)
 
-An AI agent that reviews merger agreements, the contracts by which one company buys another. It answers a lawyer's
-question about a 50,000-word agreement and quotes the clause that proves the answer.
+A merger agreement, the contract by which one company buys another, runs to about 50,000 words. When you ask an AI a
+question about one, the answer may well be right, but you still have to find the clause before you can rely on it. This
+agent brings the clause with it. It answers with exact quotes, so you can check it by reading a paragraph instead of the
+whole contract.
 
-## Results
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/example-dark.svg">
+  <img src="docs/images/example-light.svg" alt="The agent is asked whether Knowledge includes what people should have known. It finds the definition in section 9.13 of a 78,000-word agreement, drafts the answer no, weighs the wording for both answers, and changes to yes because of the words after reasonable investigation. The quote is in the agreement, and the lawyers gave the same answer.">
+</picture>
 
-The agent was tested on 143 new cases with Claude Haiku 5.5. An experienced lawyer checked the answer key. An answer counts
-only if it is right, its quotes are word for word in the agreement, and at least one comes from the right clause.
+*A real question from the test. The first draft said no, and three words in the clause changed the answer.*
+
+## Does it work?
+
+We ran it on 143 new cases, each with an answer checked by an experienced lawyer. The marking was strict: a right answer
+with the wrong quote scored zero, because you couldn't use it. The model was Claude Haiku 5.5, a small one.
 
 <!-- BEGIN FINAL -->
 |  | Correct | Tokens in | Tokens out | List price per question |
@@ -18,50 +27,35 @@ only if it is right, its quotes are word for word in the agreement, and at least
 | One search | 105 of 143 (73%) | 4,792 | 1,094 | $0.0010 |
 <!-- END FINAL -->
 
-- The agent got 18 more right than one search with the same model.
-- Reading the whole agreement was about as accurate. This test found no evidence that the agent is needed to be accurate on
-  documents of this size. The agent costs less on agreements over 100,000 tokens and about the same on shorter ones.
+The agent beat a single good search by 18 answers. The plainest approach came close behind. When the model just reads
+the whole agreement, it is about as accurate, and this test found no evidence that the agent is needed to be accurate on
+documents of this size. The agent helps with the bill, since it costs less on agreements over 100,000 tokens and about
+the same on shorter ones.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/score-and-price-dark.svg">
-  <img src="docs/images/score-and-price-light.svg" alt="Correct answers against list price per question for the eight versions. The agent that weighs every answer has the most correct answers, 123, at $0.0087. The whole agreement has 119 at $0.0429, and one search has 105 at $0.0010.">
-</picture>
-
-The plan was [published before the test ran](https://github.com/bishalu/dealpoint-eval/commit/66a713b632a626213bff31f62b7b0f755f586411),
-and every answer is saved in this repository. [The evaluation in detail](docs/evaluation.md) covers all eight versions, the
-method and the limits.
-
-## Example
-
-> **Question:** Does "Knowledge" cover only what people actually knew, or also what they should have known?
->
-> **Clause found, Section 9.13:** "'knowledge' means the actual knowledge, *after reasonable investigation*, of …"
->
-> **Answer:** Also what they should have known. The lawyers gave the same answer.
-
-The agent's first draft was wrong. It corrected itself when it compared the wording for each possible answer.
+You don't have to take our word for any of it. The plan was [published before the test
+ran](https://github.com/bishalu/dealpoint-eval/commit/66a713b632a626213bff31f62b7b0f755f586411), every answer is saved
+in this repository, and [the evaluation in detail](docs/evaluation.md) has all eight versions we tried, the method and
+the limits.
 
 ## How it works
 
-```mermaid
-flowchart LR
-    Q[Question] --> S{Next step?}
-    S -->|"search, open a section,<br/>or look up a definition<br/>(at most 8 times)"| T[Tool]
-    T --> S
-    S -->|read enough| D[Draft an answer]
-    D --> W[List the wording for and<br/>against every answer]
-    W --> A[Answer with quotes]
-    A --> C{Usable, and every quote<br/>in the agreement?}
-    C -->|no: say what is wrong| A
-    C -->|yes| E[Done]
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/steps-dark.svg">
+  <img src="docs/images/steps-light.svg" alt="Six steps in a row: question, search up to 8 times, draft, weigh the wording for and against every option, answer with exact quotes, and check that every quote is in the agreement. If a quote is not, the answer goes back to be corrected.">
+</picture>
 
-The agent is a [LangGraph](https://github.com/langchain-ai/langgraph) graph in [`graph.py`](dealpoint/agent/graph.py).
-Search combines meaning (Qdrant) and keywords (BM25). Plain Python code checks every quote against the agreement.
+If you have ever reread your own email looking for typos and found none, you know the problem with checking your own
+work: you see what you meant to write. So the agent isn't asked whether its draft is right. It has to list the wording
+for and against every possible answer, and only then choose one.
+
+The quotes aren't left to the model either. Plain Python code looks for each one in the agreement, and an answer with a
+quote that isn't there goes back to be corrected. The steps are a [LangGraph](https://github.com/langchain-ai/langgraph)
+graph in [`graph.py`](dealpoint/agent/graph.py), and the search combines meaning (Qdrant) with keywords (BM25).
 
 ## Run it
 
-Install [uv](https://docs.astral.sh/uv/) and [just](https://just.systems/). These commands are free and need no key:
+You can recompute the results above without a key or a model. Install [uv](https://docs.astral.sh/uv/) and
+[just](https://just.systems/). Then run:
 
 ```bash
 git clone https://github.com/bishalu/dealpoint-eval
@@ -70,8 +64,8 @@ just final-report test   # recompute the results from the saved answers
 just test                # run the offline tests
 ```
 
-To ask the agent a question, sign in to the [`claude` command line tool](https://code.claude.com/docs). One question uses
-about one cent of your plan at list price.
+To ask the agent a question yourself, sign in to the [`claude` command line tool](https://code.claude.com/docs). One
+question uses about one cent of your plan at list price.
 
 ```bash
 just data                # download the agreements and build the questions
