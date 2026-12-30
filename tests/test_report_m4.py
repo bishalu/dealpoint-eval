@@ -1,5 +1,5 @@
 """Report generator tested on fake results (spec DoD: "report generator tested
-on fake results"), including the D-regresses honesty case (spec §7.1).
+on fake results"). Comparisons between versions are in test_paired_comparison.py.
 """
 
 from __future__ import annotations
@@ -11,9 +11,7 @@ from dealpoint.eval.report import (
     arm_metrics,
     build_report,
     config_diff,
-    paired_flips,
     render_markdown,
-    verdict,
 )
 
 pytestmark = pytest.mark.gate_m4
@@ -82,72 +80,19 @@ def test_arm_metrics_includes_abstain_recall_and_false_abstain():
     assert set(m["false_abstain"].keys()) == {"mean", "n"}
 
 
-def test_paired_flips_detects_gained_and_lost():
-    rows_a = [_row("c1", grounded=False), _row("c2", grounded=True), _row("c3", grounded=True)]
-    rows_b = [_row("c1", grounded=True), _row("c2", grounded=False), _row("c3", grounded=True)]
-    flips = paired_flips(rows_a, rows_b)
-    assert flips["gained"] == ["c1"]
-    assert flips["lost"] == ["c2"]
-    assert flips["unchanged_correct"] == 1
-    assert flips["unchanged_wrong"] == 0
-
-
 def _rows5(grounded):
     return [_row(f"c{i}", grounded=grounded) for i in range(1, 6)]
 
 
-def test_build_report_d_improves_over_c_positive_case():
+def test_report_shows_secondary_differences_without_a_verdict():
     model = "z-ai/glm-5.3-flash"
-    rows_by_arm_model = {
-        (model, "A"): _rows5(False),
-        (model, "B"): _rows5(False),
-        (model, "C"): _rows5(False),
-        (model, "D"): _rows5(True),
-    }
-    report = build_report(rows_by_arm_model)
-    verdict_cd = report["arm_d_improves_over_c"][model]
-    assert verdict_cd["improves"] is True
-    assert "improves" in verdict_cd["sentence"]
-    assert "NOT" not in verdict_cd["sentence"]
-
-
-def test_build_report_d_regresses_honesty_rule():
-    """Spec §7.1: if arm D does not improve grounded_accuracy over C, the report
-    says so and shows adherence/fabrication/abstention/trajectory/efficiency
-    deltas instead -- no wording may claim an improvement the numbers do not
-    support."""
-    model = "z-ai/glm-5.3-flash"
-    rows_by_arm_model = {
-        (model, "A"): _rows5(False),
-        (model, "B"): _rows5(False),
-        (model, "C"): _rows5(True),
-        (model, "D"): _rows5(False),
-    }
-    report = build_report(rows_by_arm_model)
-    v = report["arm_d_improves_over_c"][model]
-    assert v["improves"] is False
-    assert v["delta"] < 0
-    assert "NOT" in v["sentence"]
-    assert "improves" not in v["sentence"].split("NOT")[0].split("does")[-1]
-
+    report = build_report({(model, "C"): _rows5(True), (model, "D"): _rows5(False)})
+    assert report["deltas"][model]["C_to_D"]["fabrication"]["delta"] == pytest.approx(1.0)
     md = render_markdown(report)
-    # No unqualified "arm D improves" claim in the rendered markdown.
-    assert "does NOT improve" in md
-    # The delta table (adherence/fabrication/abstention/trajectory/efficiency)
-    # for C->D must be present.
     assert "C_to_D" in md
-    assert "skill_adherence" in md
-    assert "fabrication" in md
-    assert "abstain_correct" in md
-    assert "tool_calls" in md
-    assert "usd" in md
-
-
-def test_verdict_is_none_when_a_leg_is_missing():
-    report = {"arms": {}}
-    v = verdict(report, "some-model", "C", "D")
-    assert v["improves"] is None
-    assert "insufficient data" in v["sentence"]
+    for metric in ("skill_adherence", "fabrication", "abstain_correct", "tool_calls", "usd"):
+        assert metric in md
+    assert "improve" not in md
 
 
 def test_build_report_includes_per_question_tables():
@@ -197,26 +142,3 @@ def test_render_markdown_has_per_question_section_naming_a_question_id():
     assert "## Per-question metrics" in md
     assert "q01" in md
     assert "q02" in md
-
-
-def test_verdict_not_comparable_when_denominators_mismatch():
-    """Corrective task #3: n=9 vs n=2 with 1 common case must not be reported
-    as an improvement or a regression -- the Haiku A->D 55.6% claim this
-    fixes was computed from exactly this shape."""
-    model = "anthropic/claude-haiku-4.5"
-    rows_a = [_row(f"a{i}", grounded=(i % 2 == 0)) for i in range(9)]
-    rows_b = [_row("a0", grounded=True), _row("b1", grounded=True)]
-    report = {
-        "arms": {
-            model: {
-                "A": {"overall": arm_metrics(rows_a)},
-                "D": {"overall": arm_metrics(rows_b)},
-            }
-        }
-    }
-    v = verdict(report, model, "A", "D", rows_a=rows_a, rows_b=rows_b)
-    assert v["improves"] is None
-    assert "not comparable" in v["sentence"]
-    assert "9" in v["sentence"]
-    assert "2" in v["sentence"]
-    assert "1" in v["sentence"]

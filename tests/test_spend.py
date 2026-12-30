@@ -293,3 +293,19 @@ def test_budget_cli_unknown_sweep_exits_nonzero_with_names_on_stderr():
     )
     assert completed.returncode != 0
     assert "four_arm" in completed.stderr
+
+
+def test_repeated_runs_at_one_commit_are_not_added_together(tmp_path):
+    """Two runs of two cases at the same commit are four samples, not two dearer ones."""
+    ledger = tmp_path / "ledger.jsonl"
+    call = {"arm": "B", "model": DEFAULT_MODEL, "git_sha7": "aaaaaaa", "usd": 0.02}
+    cases = ("c1", "c2", "c1", "c2")
+    old = [{**call, "case_id": c, "ts": f"t{i}"} for i, c in enumerate(cases)]
+    _write_ledger(ledger, old)
+    assert per_case_usd("B", DEFAULT_MODEL, ledger_path=ledger)[0] == pytest.approx(0.02)
+
+    # One case run twice in a row can only be told apart by its run id.
+    _write_ledger(
+        ledger, [{**call, "case_id": "c1", "ts": f"t{i}", "run_id": f"r{i}"} for i in range(2)]
+    )
+    assert per_case_usd("B", DEFAULT_MODEL, ledger_path=ledger)[0] == pytest.approx(0.02)

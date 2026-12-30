@@ -156,9 +156,9 @@ numeric=2, out-of-scope=2`).
 
 ## 10. Model Economics
 
-`data/reports/pareto.md` — arm D held fixed, only the model varies. Frontier
-(min $/case, max grounded_accuracy): `qwen/qwen3.7-flash` and
-`deepseek/deepseek-v4-flash`. Braintrust experiments tagged `stage=economics`:
+`data/reports/pareto.md` — arm D held fixed, only the model varies. Under the
+rule in `docs/scoring.md`, no two models can be told apart by score on these
+cases; their costs differ by up to 40 times. Braintrust experiments tagged `stage=economics`:
 `pareto-deepseek_deepseek-v4-flash`, `pareto-qwen_qwen3.7-flash`,
 `pareto-google_gemini-3.1-flash-lite`, `pareto-anthropic_claude-haiku-4.5`,
 `pareto-z-ai_glm-5.3-flash`.

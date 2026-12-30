@@ -4,6 +4,67 @@
 
 This report covers a budget-scaled, 32-case frozen discriminative subset (18 cases at Haiku) of MAUD's test set -- not the brief's full 167-case test set. Task here is document -> (answer, citation); MAUD's published task is span -> answer, so scores are not comparable to MAUD leaderboard numbers. Every score in this report is deterministic Python over expert labels; there is no model judging in M4.
 
+## Results
+
+The rule, and why it replaced the old one, is in [docs/scoring.md](../../docs/scoring.md).
+
+### Answerable cases
+
+Every assigned case counts. An unfinished case is a miss.
+
+| run | correct and fully cited | 95% interval | right answer, citation failed | wrong answer | chose to abstain | forced to abstain | tool limit | failed | missing | finished | cost per case |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| A on glm-5.3-flash | 13 of 24 | 33% to 80% | 0 | 4 | 1 | 0 | 0 | 6 | 0 | 75% | $0.0010 |
+| B on glm-5.3-flash | 9 of 24 | 22% to 52% | 2 | 6 | 0 | 0 | 7 | 0 | 0 | 71% | $0.0024 |
+| C on glm-5.3-flash | 12 of 24 | 35% to 68% | 2 | 7 | 0 | 0 | 3 | 0 | 0 | 88% | $0.0024 |
+| D on glm-5.3-flash | 11 of 24 | 25% to 74% | 2 | 4 | 1 | 0 | 1 | 5 | 0 | 75% | $0.0028 |
+| A on claude-haiku-4.5 | 5 of 12 | 19% to 78% | 0 | 5 | 2 | 0 | 0 | 0 | 0 | 100% | $0.0034 |
+| D on claude-haiku-4.5 | 5 of 12 | 11% to 64% | 0 | 3 | 0 | 0 | 3 | 1 | 0 | 67% | $0.0458 |
+
+### Cases whose clause was deleted
+
+Only an abstention that the model chose is correct. The out-of-scope cases are left out,
+because ABSTAIN was the only answer that they allowed.
+
+| run | chose to abstain (correct) | forced to abstain | answered anyway | tool limit | failed | missing |
+|---|---|---|---|---|---|---|
+| A on glm-5.3-flash | 1 of 6 | 0 | 3 | 0 | 2 | 0 |
+| B on glm-5.3-flash | 0 of 6 | 0 | 1 | 5 | 0 | 0 |
+| C on glm-5.3-flash | 1 of 6 | 0 | 0 | 5 | 0 | 0 |
+| D on glm-5.3-flash | 1 of 6 | 0 | 3 | 2 | 0 | 0 |
+| A on claude-haiku-4.5 | 3 of 4 | 0 | 1 | 0 | 0 | 0 |
+| D on claude-haiku-4.5 | 0 of 4 | 0 | 0 | 4 | 0 | 0 |
+
+### Pairs, case by case
+
+p is an exact McNemar test, not adjusted for the number of pairs. The interval resamples
+agreements. A difference counts as more than chance only if p is below 0.05 and the interval
+leaves out zero.
+
+| pair | shared cases | correct | only one correct | 95% interval, second minus first | p | verdict |
+|---|---|---|---|---|---|---|
+| A on glm-5.3-flash and B on glm-5.3-flash | 24 (11 agreements) | 13 and 9 | 6 and 2 | -41 to +5 points | 0.29 | not distinguishable from chance |
+| A on glm-5.3-flash and C on glm-5.3-flash | 24 (11 agreements) | 13 and 12 | 4 and 3 | -29 to +21 points | 1.00 | not distinguishable from chance |
+| A on glm-5.3-flash and D on glm-5.3-flash | 24 (11 agreements) | 13 and 11 | 4 and 2 | -39 to +22 points | 0.69 | not distinguishable from chance |
+| B on glm-5.3-flash and C on glm-5.3-flash | 24 (11 agreements) | 9 and 12 | 2 and 5 | -4 to +32 points | 0.45 | not distinguishable from chance |
+| B on glm-5.3-flash and D on glm-5.3-flash | 24 (11 agreements) | 9 and 11 | 3 and 5 | -17 to +37 points | 0.73 | not distinguishable from chance |
+| C on glm-5.3-flash and D on glm-5.3-flash | 24 (11 agreements) | 12 and 11 | 4 and 3 | -27 to +21 points | 1.00 | not distinguishable from chance |
+| A on claude-haiku-4.5 and D on claude-haiku-4.5 | 12 (8 agreements) | 5 and 5 | 3 and 3 | -62 to +33 points | 1.00 | not distinguishable from chance |
+
+### Secondary: the answer alone
+
+The most common answer needs no reading and has no citation, so compare it with the first
+column and not with the headline.
+
+| run | right answer, citation ignored | always giving the most common answer | old `grounded_accuracy`, scored cases only |
+|---|---|---|---|
+| A on glm-5.3-flash | 13 of 24 | 0 of 24 | 13 of 17 |
+| B on glm-5.3-flash | 11 of 24 | 0 of 24 | 10 of 17 |
+| C on glm-5.3-flash | 14 of 24 | 0 of 24 | 14 of 21 |
+| D on glm-5.3-flash | 13 of 24 | 0 of 24 | 11 of 17 |
+| A on claude-haiku-4.5 | 5 of 12 | 0 of 12 | 5 of 10 |
+| D on claude-haiku-4.5 | 5 of 12 | 0 of 12 | 5 of 8 |
+
 ## Config diff between adjacent arms
 
 | from | to | key | from value | to value |
@@ -52,14 +113,18 @@ v1 result files are preserved (see v1_artifacts below); v2 is this report's live
 - `four_arm_md`: `data/reports/four_arm_v1_execution_defects.md`
 - `four_arm_manifest`: `data/reports/four_arm_manifest_v1.json`
 
-## Model: `anthropic/claude-haiku-4.5`
+## Secondary metrics: `anthropic/claude-haiku-4.5`
+
+Each mean covers only the cases where the metric applies, so the versions are averaged over different cases. Use the results above to compare them.
 
 | arm | n_cases | n_scored | grounded_accuracy | answer_correct | fabrication | abstain_correct | skill_adherence | execution_failed | cap_hit | tool_calls | usd |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | A | 18 | 10 | 50.0% (10/18) | 45.5% | 0.0% | 83.3% | 50.9% | 0.0% | 0.0% | 0.00 | $0.0034 |
 | D | 18 | 8 | 62.5% (8/18) | 62.5% | 12.5% | 66.7% | 71.5% | 5.6% | 50.0% | 6.44 | $0.0458 |
 
-## Model: `z-ai/glm-5.3-flash`
+## Secondary metrics: `z-ai/glm-5.3-flash`
+
+Each mean covers only the cases where the metric applies, so the versions are averaged over different cases. Use the results above to compare them.
 
 | arm | n_cases | n_scored | grounded_accuracy | answer_correct | fabrication | abstain_correct | skill_adherence | execution_failed | cap_hit | tool_calls | usd |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -188,15 +253,9 @@ Majority-baseline accuracy per question: q01=0.0%, q02=0.0%, q03=0.0%, q04=0.0%,
 | q11 | 0.0% (n=1) | 0.0% (n=1) | 100.0% (n=1) | 100.0% (n=2) | 100.0% (n=2) | 55.0% (n=2) | 50.0% (n=2) | 0.0% (n=2) |
 | q12 | 100.0% (n=2) | 100.0% (n=2) | 100.0% (n=2) | 100.0% (n=2) | n/a (n=0) | 60.0% (n=2) | 0.0% (n=2) | 0.0% (n=2) |
 
-## Honesty-rule verdicts
-
-- **anthropic/claude-haiku-4.5 / A_to_D**: At anthropic/claude-haiku-4.5, arm D improves grounded_accuracy over arm A by 12.5% (50.0% -> 62.5%).
-- **z-ai/glm-5.3-flash / A_to_B**: At z-ai/glm-5.3-flash, arm B does NOT improve grounded_accuracy over arm A (76.5% -> 58.8%, delta -17.6%). See adherence, fabrication, abstention, trajectory and efficiency deltas below instead.
-- **z-ai/glm-5.3-flash / B_to_C**: At z-ai/glm-5.3-flash, arm C improves grounded_accuracy over arm B by 7.8% (58.8% -> 66.7%).
-- **z-ai/glm-5.3-flash / C_to_D**: At z-ai/glm-5.3-flash, arm D does NOT improve grounded_accuracy over arm C (66.7% -> 64.7%, delta -2.0%). See adherence, fabrication, abstention, trajectory and efficiency deltas below instead.
-- **z-ai/glm-5.3-flash / A_to_D**: At z-ai/glm-5.3-flash, arm D does NOT improve grounded_accuracy over arm A (76.5% -> 64.7%, delta -11.8%). See adherence, fabrication, abstention, trajectory and efficiency deltas below instead.
-
 ## Adherence / fabrication / abstention / trajectory / efficiency deltas
+
+Differences between the secondary means above, so not paired by case.
 
 ### anthropic/claude-haiku-4.5 / A_to_D
 
@@ -252,14 +311,6 @@ Majority-baseline accuracy per question: q01=0.0%, q02=0.0%, q03=0.0%, q04=0.0%,
 | tool_calls | 0.0 | 4.8125 | 4.8125 |
 | wall_ms | 12858.34375 | 33117.71875 | 20259.375 |
 | usd | 0.0009901984375 | 0.002775360859375 | 0.001785162421875 |
-
-## Paired per-case flips
-
-- **anthropic/claude-haiku-4.5 / A_to_D**: gained ['contract_32__q04', 'contract_32__q06'], lost [], unchanged_correct=2, unchanged_wrong=3
-- **z-ai/glm-5.3-flash / A_to_B**: gained [], lost ['contract_103__q02', 'contract_77__q12', 'contract_7__q07'], unchanged_correct=8, unchanged_wrong=3
-- **z-ai/glm-5.3-flash / B_to_C**: gained ['contract_144__q09', 'contract_39__q09', 'contract_77__q12', 'contract_7__q07'], lost ['contract_32__q08'], unchanged_correct=9, unchanged_wrong=3
-- **z-ai/glm-5.3-flash / C_to_D**: gained [], lost ['contract_103__q08', 'contract_103__q10', 'contract_39__q09'], unchanged_correct=10, unchanged_wrong=2
-- **z-ai/glm-5.3-flash / A_to_D**: gained [], lost ['contract_103__q08', 'contract_103__q10'], unchanged_correct=9, unchanged_wrong=2
 
 ## Skill-adherence per-rule detail
 
@@ -326,7 +377,7 @@ Note (honesty, spec §3): arm A lacks several tools rules 2/3/4/6 need, so its a
 ## Cost: estimate vs realised
 
 Target: $1.5, absolute: $3.0, envelope: $4.0, M4 ledger total: $0.751879
-M4.1 ledger total: $1.420234 (target $1.0, absolute $1.5); total ledger: $3.713288.
+M4.1 ledger total: $1.420234 (target $1.0, absolute $1.5).
 Estimate before the v2 sweeps: `{"arms": ["A", "B", "C", "D"], "basis": "ledger:measured(arm,model)", "calls": 656, "cases": 164, "est_usd": 0.907372, "legs": [{"arms": ["A", "B", "C", "D"], "models": ["z-ai/glm-5.3-flash"], "n_cases": 32}, {"arms": ["A", "D"], "models": ["anthropic/claude-haiku-4.5"], "n_cases": 18}], "model": ["z-ai/glm-5.3-flash", "anthropic/claude-haiku-4.5"], "per_call_usd": 0.001383, "per_case_usd": 0.005533, "sweep": "four_arm"}`
 
 Caveat: this estimate's `ledger:measured(arm,model)` basis is biased LOW for Haiku arm D, because v1's arm-D cases aborted early (16/18 EXECUTION_FAILED) -- the mean per-case cost measured from those short, mostly-failed executions understates what a full 8-tool-call run costs. This is why the Haiku arm-D leg estimated $0.673436 and realised $0.824328 -- the only leg in the v2 sweeps to overrun its own estimate.

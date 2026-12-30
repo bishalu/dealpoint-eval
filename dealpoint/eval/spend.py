@@ -2,9 +2,7 @@
 
 Two audiences read this module: the eval runner (which must refuse to start
 an unattended sweep over budget) and the operator's `just budget <sweep>`
-command (which must print a clean JSON estimate for
-`adws/adw_modules/spend.py::estimate` to parse). Both share one estimator so
-the product's own idea of cost never drifts from the factory's guard.
+command, which prints the same estimate as JSON.
 """
 
 from __future__ import annotations
@@ -106,7 +104,7 @@ JUDGE_TRIO_MODELS: tuple[str, ...] = (
 # estimator to the largest whole-question tranche (N=18 = tranche_1: 1 case
 # per question + 6 redacted + 2 oos) that projects <= $1.00 for that leg.
 # The `legs` key is summed by `estimate()`; this makes the estimate the plan
-# the runner actually executes, not an upper bound the factory invented.
+# the runner actually executes, not an upper bound.
 SWEEP_DEFS: dict[str, dict] = {
     "four_arm": {
         "legs": [
@@ -219,10 +217,7 @@ def read_ledger(path: Path = LEDGER_PATH) -> list[dict]:
 
 
 def realized_usd(path: Path = LEDGER_PATH) -> float:
-    """Sum of `usd` over every ledger row, rounded to 6 places.
-
-    Must agree with `adws/adw_modules/spend.py::realized_usd` to the cent.
-    """
+    """Sum of `usd` over every ledger row, rounded to 6 places."""
     total = 0.0
     for row in read_ledger(path):
         try:
@@ -284,7 +279,7 @@ def _mean_tokens_per_call(rows: list[dict]) -> tuple[float, float]:
 
 
 def _batch_by_ts_wraparound(rows: list[dict]) -> list[float]:
-    """ts-ordered fallback grouping for rows with no stable run discriminator.
+    """One total per execution of a case, split where a case comes round again.
 
     Rows are processed oldest-first, accumulating `usd` per `case_id`. Within
     one execution of a case, every one of its (possibly many) LLM calls
@@ -323,34 +318,15 @@ def _per_execution_case_costs(rows: list[dict]) -> list[float]:
     one N-times-inflated sample (that was the bug: summing every row for a
     case_id, across every run, then dividing by the count of distinct ids).
 
-    Preferred grouping key is (`case_id`, `git_sha7`) -- `git_sha7` is a
-    stable per-run discriminator the eval runner writes into every ledger
-    row's `client.context` (dealpoint/eval/run.py). Rows carrying it are
-    grouped and summed by that pair directly, no ambiguity. Rows without it
-    (older ledger entries, written before this field existed) fall back to
-    `_batch_by_ts_wraparound`, which recovers per-execution totals from `ts`
-    ordering alone.
+    Rows are first split by run: `run_id`, which the runner writes into every
+    row, or the commit for rows written before `run_id` existed. Several runs can
+    share a commit, and the oldest rows carry neither, so within a group a case
+    that comes round again also starts a new sample.
     """
-    if not rows:
-        return []
-
-    with_sha = [r for r in rows if r.get("git_sha7")]
-    without_sha = [r for r in rows if not r.get("git_sha7")]
-
-    samples: list[float] = []
-
-    grouped: dict[tuple[str, str], float] = {}
-    for row in with_sha:
-        case_id = row.get("case_id")
-        if not case_id:
-            continue
-        key = (case_id, row["git_sha7"])
-        grouped[key] = grouped.get(key, 0.0) + float(row.get("usd", 0.0) or 0.0)
-    samples.extend(grouped.values())
-
-    samples.extend(_batch_by_ts_wraparound(without_sha))
-
-    return samples
+    runs: dict[str, list[dict]] = defaultdict(list)
+    for row in rows:
+        runs[row.get("run_id") or row.get("git_sha7") or ""].append(row)
+    return [cost for run in runs.values() for cost in _batch_by_ts_wraparound(run)]
 
 
 def per_case_usd(
@@ -495,7 +471,7 @@ def estimate(sweep_name: str, ledger_path: Path = LEDGER_PATH) -> dict:
     """Cost estimate for a named sweep (spec §3.4).
 
     Always returns a dict with (at least) `calls` (int) and `est_usd`
-    (plain float) -- both mandatory for `adws/adw_modules/spend.py`. A sweep
+    (plain float). A sweep
     may be a single flat shape (`arms`/`models`/`n_cases`, e.g. `judges`,
     `pareto`) or a `legs` list of such shapes summed together (e.g.
     `four_arm`'s GLM-headline + Haiku-replication design, M4 spec
@@ -554,7 +530,7 @@ def estimate(sweep_name: str, ledger_path: Path = LEDGER_PATH) -> dict:
 
 
 def cap_usd(dotenv_path: str = ".env") -> float | None:
-    """The operator's spend cap: env var first, then `.env` (mirrors adws/spend.py)."""
+    """The operator's spend cap: env var first, then `.env`."""
     raw = os.environ.get(CAP_ENV, "").strip()
     if not raw:
         raw = (dotenv_values(dotenv_path).get(CAP_ENV) or "").strip()
@@ -569,7 +545,11 @@ def cap_usd(dotenv_path: str = ".env") -> float | None:
 def assert_within_cap(
     est_usd: float, ledger_path: Path = LEDGER_PATH, dotenv_path: str = ".env"
 ) -> None:
-    """Raise `SpendCapError` if the cap is unset/unparseable, or if realized + est > cap."""
+    """Raise `SpendCapError` if the cap is unset/unparseable, or if realized + est > cap.
+
+    The cap covers every dollar the ledger has ever recorded, not one run. To allow
+    $10 of new spending, set it to the ledger's total plus 10.
+    """
     cap = cap_usd(dotenv_path)
     if cap is None:
         raise SpendCapError(
@@ -581,5 +561,6 @@ def assert_within_cap(
     if projected > cap:
         raise SpendCapError(
             f"projected spend ${projected:.4f} (realized ${realized:.4f} + estimate "
-            f"${est_usd:.4f}) exceeds cap ${cap:.4f} ({CAP_ENV})"
+            f"${est_usd:.4f}) exceeds cap ${cap:.4f} ({CAP_ENV}). The cap covers all spending "
+            "the ledger has ever recorded, not only this run."
         )

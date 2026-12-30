@@ -82,6 +82,9 @@ class Usage(BaseModel):
 class ExecutionRecord(BaseModel):
     status: Status
     failure_reason: FailureReason | None = None
+    # Why the harness replaced the model's answer with an abstention, if it did.
+    # Such a case is not credited as a correct abstention (docs/scoring.md).
+    forced_abstention: Literal["invalid_answer", "unrepaired_quote"] | None = None
     trajectory: list[TrajectoryStep] = Field(default_factory=list)
     usage: Usage = Field(default_factory=Usage)
     wall_ms: int = 0
