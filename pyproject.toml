@@ -56,8 +56,6 @@ markers = [
 
 [tool.ruff]
 line-length = 100
-# .claude/ holds third-party tooling, not part of this project (see NOTICE.md).
-extend-exclude = [".claude"]
 
 [tool.pyright]
 include = ["dealpoint", "tests"]
