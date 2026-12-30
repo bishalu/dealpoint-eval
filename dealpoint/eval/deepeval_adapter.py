@@ -215,7 +215,8 @@ def row_to_test_case(row: dict, case: dict, doc) -> dict:
     from dealpoint.eval.cases import resolve_question
 
     question = resolve_question(case)
-    question_text = f"{question.gloss}\nOptions: {', '.join(question.options) or '(free-form)'}"
+    options = (row.get("record") or {}).get("options_shown") or question.options
+    question_text = f"{question.gloss}\nOptions: {', '.join(options) or '(free-form)'}"
 
     finding = row.get("finding")
     if finding is None:

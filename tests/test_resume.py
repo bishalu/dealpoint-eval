@@ -7,11 +7,12 @@ from dataclasses import replace
 
 import pytest
 
+from dealpoint.agent.harness import HARNESS_1
 from dealpoint.corpus.document import Document
 from dealpoint.eval import results_file
 from dealpoint.eval import run as runner
 from dealpoint.eval.results_file import ResultsFileError, ResumeError, read_rows, recover_rows
-from dealpoint.llm.client import FakeClient, ScriptedTurn
+from dealpoint.llm.client import ApiError, FakeClient, ScriptedTurn
 
 TEXT = "Each share shall be converted into the right to receive cash. " * 10
 ANSWER = json.dumps(
@@ -42,6 +43,7 @@ class PaidClient(FakeClient):
     def __init__(self, spent: list[float], interrupt_at: int | None = None) -> None:
         super().__init__([ScriptedTurn(content=ANSWER) for _ in CASES])
         self.spent = spent
+        self.failing: dict[str, Exception] = {}
         self.interrupt_at = interrupt_at
         self.context: dict = {}
         self.ran: list[str] = []
@@ -51,6 +53,8 @@ class PaidClient(FakeClient):
             raise KeyboardInterrupt
         self.ran.append(self.context["case_id"])
         self.spent.append(COST)
+        if error := self.failing.get(self.context["case_id"]):
+            raise error
         return replace(super().chat(*args, **kwargs), cost_usd=COST)
 
 
@@ -60,7 +64,7 @@ def run(tmp_path, monkeypatch):
     spent: list[float] = []
     monkeypatch.setenv("MAX_OPENROUTER_SPEND_USD", "1")
     monkeypatch.setattr("dealpoint.eval.spend.realized_usd", lambda *_: sum(spent))
-    monkeypatch.setattr("dealpoint.eval.spend.per_case_usd", lambda *_: (COST, "test"))
+    monkeypatch.setattr("dealpoint.eval.spend.per_case_usd", lambda *_, **__: (COST, "test"))
     monkeypatch.setattr(runner, "_build_retriever", lambda *_: type("R", (), {"search": _none})())
     monkeypatch.setattr(
         "dealpoint.corpus.document.load_document",
@@ -68,11 +72,14 @@ def run(tmp_path, monkeypatch):
     )
     monkeypatch.setattr(results_file, "git_sha7", lambda: "aaaaaaa")
 
-    def start(interrupt_at=None, cases=CASES, model="m", **options):
+    monkeypatch.setattr("dealpoint.agent._common.API_RETRY_BASE_DELAY_S", 0)
+
+    def start(interrupt_at=None, cases=CASES, model="m", failing=None, arm="A", **options):
         client = PaidClient(spent, interrupt_at)
+        client.failing = failing or {}
         start.ran = client.ran
         return runner.run_eval_set(
-            "test", "A", model, case_rows=cases, client=client, out_dir=tmp_path, **options
+            "test", arm, model, case_rows=cases, client=client, out_dir=tmp_path, **options
         )
 
     start.spent = spent
@@ -109,6 +116,55 @@ def test_repeating_a_finished_run_pays_nothing(run):
     again = run()
     assert run.ran == []
     assert again["headline"] == first["headline"]
+
+
+class Rejected(Exception):
+    status_code = 400
+
+
+@pytest.mark.parametrize("arm", ["A", "C", "E"])
+def test_only_a_provider_failure_is_run_again_and_it_leaves_a_trace(run, tmp_path, arm):
+    outage = {"c1": ApiError("the service is down"), "c2": Rejected("bad request")}
+    first = run(failing=outage, arm=arm)
+    assert first["n_to_retry"] == 1
+    paid_for_c1 = run.ran.count("c1") * COST
+
+    second = run(arm=arm)
+    assert set(run.ran) == {"c1"}
+    assert run.saved() == ["c0", "c1", "c2", "c3", "c4"]
+    assert (second["n_retried"], second["n_to_retry"]) == (1, 0)
+    (path,) = tmp_path.glob("*.jsonl")
+    rows = {row["case_id"]: row for row in read_rows(path)}
+    (attempt,) = rows["c1"]["earlier_attempts"]
+    assert "the service is down" in attempt["failure_detail"]
+    assert rows["c1"]["usd"] == pytest.approx(attempt["usd"] + run.ran.count("c1") * COST)
+    assert rows["c1"]["record"]["status"] == "ANSWERED"
+    assert rows["c2"]["record"]["status"] == "EXECUTION_FAILED"
+    assert paid_for_c1 > 0
+
+
+def test_a_provider_failure_is_run_again_at_most_twice(run):
+    outage = {"c1": ApiError("the service is down")}
+    for _ in range(3):
+        summary = run(failing=outage)
+        assert "c1" in run.ran
+    assert summary["n_to_retry"] == 0
+    run(failing=outage)
+    assert run.ran == []
+
+
+def test_harness_1_never_runs_a_saved_case_again(run):
+    outage = {"c1": ApiError("the service is down")}
+    run(failing=outage, harness=HARNESS_1)
+    run(failing=outage, harness=HARNESS_1)
+    assert run.ran == []
+
+
+def test_a_run_cannot_be_continued_on_another_harness(run):
+    with pytest.raises(KeyboardInterrupt):
+        run(interrupt_at=3, harness=HARNESS_1)
+    with pytest.raises(ResumeError, match="harness: 1 then, 2 now"):
+        run()
 
 
 def test_a_case_listed_twice_is_paid_for_once(run):
@@ -164,7 +220,7 @@ def test_a_small_run_does_not_start_beyond_the_cap(run, monkeypatch):
             ),
             "search index: ",
         ),
-        (lambda m: m.setattr(results_file, "_digest", lambda _: "edited"), "prompt: "),
+        (lambda m: m.setattr(results_file, "digest", lambda _: "edited"), "prompt: "),
     ],
     ids=["commit", "index", "prompt"],
 )

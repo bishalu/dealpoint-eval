@@ -16,6 +16,10 @@ from dotenv import dotenv_values
 
 from dealpoint.config import (
     EST_CALLS_PER_CASE,
+    FIVE_ARM_ORDER,
+    N_DEV_CASES,
+    N_REDACTED,
+    N_TEST_CASES,
     PARETO_PROBE_N_CASES,
     RESULTS_DIR,
     SPEND_LEDGER_PATH,
@@ -196,6 +200,23 @@ SWEEP_DEFS["m7a"] = {
 }
 
 
+# The comparison of five versions, on one model (docs/next-run.md).
+SWEEP_DEFS["five_arm_dev"] = {
+    "arms": list(FIVE_ARM_ORDER),
+    "models": ["z-ai/glm-5.3-flash"],
+    "n_cases": N_DEV_CASES,
+}
+SWEEP_DEFS["five_arm_test"] = {
+    "arms": list(FIVE_ARM_ORDER),
+    "models": ["z-ai/glm-5.3-flash"],
+    "n_cases": N_TEST_CASES + N_REDACTED,
+}
+
+# A version that has never run is priced as a multiple of the one it is built on: version
+# E makes at most three more answer calls than C, and no more tool calls.
+UNMEASURED_VERSIONS: dict[str, tuple[str, float]] = {"E": ("C", 2.0)}
+
+
 class SpendCapError(RuntimeError):
     """Raised when a sweep may not proceed: the cap is unset, unparseable, or exceeded."""
 
@@ -334,6 +355,7 @@ def per_case_usd(
     model: str,
     ledger_path: Path = LEDGER_PATH,
     calls_per_case: int = EST_CALLS_PER_CASE,
+    harness_version: int | None = None,
 ) -> tuple[float, str]:
     """Best available per-case cost estimate for (arm, model), and its basis.
 
@@ -341,6 +363,8 @@ def per_case_usd(
     (spec §3.4), applied to a single (arm, model) pair. `calls_per_case` is
     only used by the branch-4 (tokens x price) fallback -- branches 1-3
     already measure real per-case totals directly.
+
+    With `harness_version`, spending on that harness counts alone as soon as there is any.
     """
     ledger = read_ledger(ledger_path)
 
@@ -350,10 +374,16 @@ def per_case_usd(
         for row in ledger
         if row.get("arm") == arm and row.get("model") == model and row.get("case_id")
     ]
-    samples_1 = _per_execution_case_costs(rows_1)
+    same_harness = [row for row in rows_1 if row.get("harness_version", 1) == harness_version]
+    samples_1 = _per_execution_case_costs(same_harness or rows_1)
     if samples_1:
         mean = sum(samples_1) / len(samples_1)
         return mean, "ledger:measured(arm,model)"
+
+    if arm in UNMEASURED_VERSIONS:
+        base, factor = UNMEASURED_VERSIONS[arm]
+        usd, basis = per_case_usd(base, model, ledger_path, calls_per_case, harness_version)
+        return factor * usd, f"{factor:g} x version {base}, {basis}"
 
     # 2. ledger:measured(model) -- rows with a case_id but no arm
     rows_2 = [

@@ -31,7 +31,12 @@ index:
 tournament *ARGS:
     uv run python -m dealpoint.eval.tournament "$@"
 
-# print what a set of runs should cost before you start it: just budget four_arm (or judges, pareto)
+# compare the search methods using the plain question as the query, on the development cases (needs the index)
+[group('1. Everyday (free)')]
+plain-search *ARGS:
+    uv run python -m dealpoint.eval.plain_search "$@"
+
+# print what a set of runs should cost before you start it: just budget five_arm_test (or five_arm_dev, four_arm, judges, pareto)
 [group('1. Everyday (free)')]
 budget SWEEP:
     uv run python -m dealpoint.eval.budget {{SWEEP}}
@@ -54,6 +59,16 @@ eval ARM MODEL SET *ARGS:
 [group('2. Run the agent (costs money)')]
 smoke *ARGS:
     uv run python -m dealpoint.eval.smoke "$@"
+
+# COSTS MONEY with --yes: have a model write search queries from the plain questions (without --yes, prints the estimate)
+[group('2. Run the agent (costs money)')]
+write-queries *ARGS:
+    uv run python -m dealpoint.eval.query_writer "$@"
+
+# COSTS MONEY: the next comparison, of five versions: just five-versions dev, then freeze (free), then test. Plan: docs/next-run.md
+[group('2. Run the agent (costs money)')]
+five-versions *ARGS:
+    uv run python -m dealpoint.eval.five_arm_sweep "$@"
 
 # ── 3. Rebuild saved files ─────────────────────────────────────────────────
 

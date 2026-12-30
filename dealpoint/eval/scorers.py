@@ -20,7 +20,7 @@ import re
 from dealpoint.agent.schema import ExecutionRecord, Finding
 from dealpoint.config import MIN_GOLD_OVERLAP_CHARS
 from dealpoint.corpus.document import Document
-from dealpoint.data.canonical import normalise_quote
+from dealpoint.data.canonical import locate_quote
 from dealpoint.eval.scoring_rule import abstention_correct, ending
 
 Range = tuple[int, int]
@@ -36,27 +36,6 @@ def overlap_chars(a: Range, b: Range) -> int:
 
 def gold_ranges(case: dict) -> list[Range]:
     return [(span["start"], span["end"]) for span in case.get("gold_spans") or []]
-
-
-def locate_quote(quote: str, canonical_text: str) -> list[Range]:
-    """Every occurrence of `normalise_quote(quote)` in `canonical_text`.
-
-    Empty list means the quote is not verbatim. A quote that normalises to
-    the empty string never "locates" (an unbounded `str.find` loop over ""
-    would otherwise match everywhere).
-    """
-    normalized = normalise_quote(quote)
-    if not normalized:
-        return []
-    spans: list[Range] = []
-    start = 0
-    while True:
-        idx = canonical_text.find(normalized, start)
-        if idx == -1:
-            break
-        spans.append((idx, idx + len(normalized)))
-        start = idx + 1
-    return spans
 
 
 def _any_gold_overlap(span: Range, golds: list[Range]) -> bool:

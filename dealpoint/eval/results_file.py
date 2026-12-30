@@ -20,6 +20,7 @@ from dealpoint.eval.cases import git_sha7
 # Row field -> what to call it when it stops a resume.
 SETTINGS = {
     "arm": "version",
+    "harness_version": "harness",
     "model": "model",
     "index_version": "search index",
     "chunk_version": "chunking",
@@ -63,6 +64,16 @@ def append_row(path: Path, row: dict) -> None:
         os.fsync(fh.fileno())
 
 
+def replace_row(path: Path, row: dict) -> None:
+    """Put `row` in place of the saved row for the same case, all at once."""
+    rows = [row if old["case_id"] == row["case_id"] else old for old in read_rows(path)]
+    unfinished = path.with_name(f"{path.name}.tmp")
+    unfinished.unlink(missing_ok=True)
+    for each in rows:
+        append_row(unfinished, each)
+    unfinished.replace(path)
+
+
 def recover_rows(path: Path) -> list[dict]:
     """The finished rows of an interrupted run. Cuts a half-written last line off the file."""
     if not path.exists():
@@ -81,15 +92,17 @@ def recover_rows(path: Path) -> list[dict]:
     return read_rows(path) if end else []
 
 
-def _digest(paths: list[Path]) -> str:
-    digest = hashlib.sha256()
+def digest(paths: list[Path]) -> str:
+    sha = hashlib.sha256()
     for path in sorted(paths):
-        digest.update(path.relative_to(REPO_ROOT).as_posix().encode() + b"\0")
-        digest.update(path.read_bytes() + b"\0")
-    return digest.hexdigest()[:12]
+        sha.update(path.relative_to(REPO_ROOT).as_posix().encode() + b"\0")
+        sha.update(path.read_bytes() + b"\0")
+    return sha.hexdigest()[:12]
 
 
-def current_settings(arm: str, model: str, index_version: str, chunk_version: str) -> dict:
+def current_settings(
+    arm: str, model: str, index_version: str, chunk_version: str, harness_version: int
+) -> dict:
     """Everything that decides a result, as saved in each row.
 
     `code_version` covers edits that are not committed yet, which the commit cannot show.
@@ -99,12 +112,13 @@ def current_settings(arm: str, model: str, index_version: str, chunk_version: st
     case_files = [DEV_JSONL_PATH, TEST_JSONL_PATH, COUNTERFACTUAL_JSONL_PATH]
     return {
         "arm": arm,
+        "harness_version": harness_version,
         "model": model,
         "index_version": index_version,
         "chunk_version": chunk_version,
-        "prompt_version": _digest([REPO_ROOT / "dealpoint/agent/prompts.py", *skill_files]),
+        "prompt_version": digest([REPO_ROOT / "dealpoint/agent/prompts.py", *skill_files]),
         "git_sha7": git_sha7(),
-        "code_version": _digest([*code_files, *skill_files, *case_files]),
+        "code_version": digest([*code_files, *skill_files, *case_files]),
     }
 
 

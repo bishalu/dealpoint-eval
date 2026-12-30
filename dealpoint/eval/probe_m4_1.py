@@ -14,6 +14,7 @@ import json
 from datetime import UTC, datetime
 from pathlib import Path
 
+from dealpoint.agent.harness import HARNESS_1
 from dealpoint.config import M4_1_MILESTONE_TAG, M4_1_PROBES_JSON_PATH, from_repo_path
 from dealpoint.eval.cases import git_sha7
 
@@ -188,6 +189,7 @@ def run_after_leg(model: str, arm: str, case_ids: list[str], milestone_tag: str 
     _assert_within_milestone_absolute(est_usd)
 
     summary = run_eval_set(
+        harness=HARNESS_1,
         case_set=f"m4_1_probe_{arm}",
         arm=arm,
         model=model,

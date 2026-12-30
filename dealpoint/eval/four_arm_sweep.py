@@ -14,6 +14,7 @@ import json
 import shutil
 from pathlib import Path
 
+from dealpoint.agent.harness import HARNESS_1
 from dealpoint.config import (
     ARM_ORDER,
     DEFAULT_MODEL,
@@ -33,7 +34,7 @@ from dealpoint.eval.run import run_eval_set
 MANIFEST_PATH = REPORTS_DIR / "four_arm_manifest.json"
 
 
-def _append_manifest(entry: dict, path: Path = MANIFEST_PATH) -> None:
+def append_manifest(entry: dict, path: Path = MANIFEST_PATH) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     existing: list[dict] = []
     if path.exists():
@@ -70,7 +71,14 @@ def run_dev_smoke(
     summaries = []
     for arm in arms:
         summaries.append(
-            run_eval_set(case_set="dev", arm=arm, model=model, limit=limit, milestone_tag="m4")
+            run_eval_set(
+                harness=HARNESS_1,
+                case_set="dev",
+                arm=arm,
+                model=model,
+                limit=limit,
+                milestone_tag="m4",
+            )
         )
     return summaries
 
@@ -85,6 +93,7 @@ def run_caching_probe(model: str = DEFAULT_MODEL) -> dict:
     before = len(read_ledger())
     for _ in range(2):
         run_eval_set(
+            harness=HARNESS_1,
             case_set="dev", arm="B", model=model, limit=1, milestone_tag="m4", start_over=True
         )
     rows = read_ledger()[before:]
@@ -116,6 +125,7 @@ def run_headline_glm(
     summaries = []
     for arm in ARM_ORDER:
         summary = run_eval_set(
+            harness=HARNESS_1,
             case_set=f"test_subset_v1_{arm}",
             arm=arm,
             model=model,
@@ -140,7 +150,7 @@ def run_headline_glm(
         if version != "v1":
             entry["version"] = version
             entry["milestone"] = milestone_tag
-        _append_manifest(entry)
+        append_manifest(entry)
     return summaries
 
 
@@ -161,6 +171,7 @@ def run_replication_haiku(
     summaries = []
     for arm in arms:
         summary = run_eval_set(
+            harness=HARNESS_1,
             case_set=f"test_subset_v1_tranche{tranche}_{arm}",
             arm=arm,
             model=model,
@@ -185,7 +196,7 @@ def run_replication_haiku(
         if version != "v1":
             entry["version"] = version
             entry["milestone"] = milestone_tag
-        _append_manifest(entry)
+        append_manifest(entry)
     return summaries
 
 

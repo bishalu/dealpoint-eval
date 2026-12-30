@@ -18,7 +18,7 @@ class QuestionSpec:
     text_type: str
     category: str
     gloss: str  # one-line plain English, shown to the model in ALL arms
-    options: tuple[str, ...]  # exact answer strings, majority first
+    options: tuple[str, ...]  # exact answer strings, majority first; the model sees them shuffled
     canonical_query: str  # for the M3 retrieval tournament
     reasoning_type: str
     required_evidence: str | None

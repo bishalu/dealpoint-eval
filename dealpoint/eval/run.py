@@ -1,15 +1,16 @@
 """The eval runner: an arm x model over a case set (spec §4).
 
-`python -m dealpoint.eval.run --set dev|test|counterfactual --arm A|B --model <id>
+`python -m dealpoint.eval.run --set dev|test|counterfactual --arm A|B|C|D|E --model <id>
                               [--limit N] [--cases id,id] [--fake] [--out-dir DIR]
-                              [--start-over]`
+                              [--harness 1|2] [--start-over]`
 
 Appends one result row per case (finding, execution record, every score) to
 `data/results/{set}_{arm}_{model_slug}_{index_version}_{git_sha7}.jsonl` as soon
 as the case finishes, and writes a summary JSON once all of them have. Running
 the same command again after an interruption runs only the cases without a row.
-A saved row is final, failures included: retrying failed cases would give some
-versions more chances than others.
+A saved row is final, with one exception: a case that the model service failed is run
+again, at most `MAX_PROVIDER_RETRIES` times, whichever version it was. Retrying any other
+failure would give some versions more chances than others.
 Works with no network except OpenRouter, and with Braintrust entirely absent.
 """
 
@@ -23,7 +24,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from dealpoint.config import RESULTS_DIR, to_repo_path
+from dealpoint.agent.harness import CURRENT, HARNESSES, Harness
+from dealpoint.agent.versions import build_version_retriever, run_version
+from dealpoint.config import ARMS, MAX_PROVIDER_RETRIES, RESULTS_DIR, to_repo_path
 from dealpoint.corpus.chunks import Chunk, chunk_document
 from dealpoint.corpus.chunks import chunk_version as _chunk_version
 from dealpoint.eval.cases import (
@@ -37,6 +40,7 @@ from dealpoint.eval.results_file import (
     append_row,
     current_settings,
     open_run,
+    replace_row,
     summary_path_for,
 )
 from dealpoint.eval.scorers import majority_baseline, score_case, summarise
@@ -151,50 +155,41 @@ _RETRIEVER_CACHE: dict[str, Retriever] = {}
 
 
 def _build_retriever(fake: bool, arm: str) -> Retriever:
-    """Build (or reuse) the retriever for one arm (spec §5, wiring notes).
+    """Build (or reuse) the search that a version uses.
 
-    Arms A/B use the plain dense/offline retriever (unchanged since M2).
-    Arms C/D use the frozen arm-C retriever (`dealpoint.config.ARM_C_RETRIEVER`).
-
-    M4.1 runner fix: the plain-dense path (`LazyRetriever`) and the hybrid
-    arm-C path each used to construct their OWN `DenseRetriever`, i.e. their
-    own `QdrantClient(path=INDEX_DIR)`. Qdrant local mode allows exactly one
-    open client per path, so a process that runs arm B (dense) and then arm
-    C/D (hybrid) -- or the reverse -- in the same run raised `RuntimeError:
-    ... already accessed by another instance` on the second construction,
-    surfacing as an `EXECUTION_FAILED` on the very first call of every case
-    in that leg. One shared `DenseRetriever` instance, cached under a
-    `_dense_impl` key, backs both paths now.
+    Every version shares one `DenseRetriever`, because Qdrant local mode allows one open
+    client per index: a second one raises `RuntimeError: already accessed by another
+    instance`, which would fail every case of the version that came second.
     """
     if fake:
         return OfflineChunkRetriever()
 
-    dense_impl_key = "_dense_impl"
-    dense_impl = _RETRIEVER_CACHE.get(dense_impl_key)
-    if dense_impl is None:
+    dense = _RETRIEVER_CACHE.get("open index")
+    if dense is None:
         from dealpoint.corpus.retrievers import DenseRetriever
 
-        dense_impl = DenseRetriever()
-        _RETRIEVER_CACHE[dense_impl_key] = dense_impl
+        dense = _RETRIEVER_CACHE["open index"] = DenseRetriever()
+    key = json.dumps(ARMS[arm]["retriever"], sort_keys=True)
+    if key not in _RETRIEVER_CACHE:
+        _RETRIEVER_CACHE[key] = build_version_retriever(arm, dense=dense)
+    return _RETRIEVER_CACHE[key]
 
-    if arm in ("C", "D"):
-        key = "arm_c"
-        if key in _RETRIEVER_CACHE:
-            return _RETRIEVER_CACHE[key]
-        from dealpoint.config import ARM_C_RETRIEVER
-        from dealpoint.corpus.retrievers import BM25Retriever, RetrieverConfig, build_retriever
 
-        retriever = build_retriever(
-            RetrieverConfig(**ARM_C_RETRIEVER), dense=dense_impl, sparse=BM25Retriever()
-        )
-        _RETRIEVER_CACHE[key] = retriever
-        return retriever
+def _to_retry(row: dict, harness: Harness) -> bool:
+    """Whether a saved case may be run again: only if the model service failed it."""
+    return (
+        harness.retries_provider_failures
+        and row["record"].get("provider_failure", False)
+        and len(row.get("earlier_attempts", [])) < MAX_PROVIDER_RETRIES
+    )
 
-    key = "dense"
-    if key in _RETRIEVER_CACHE:
-        return _RETRIEVER_CACHE[key]
-    _RETRIEVER_CACHE[key] = dense_impl
-    return dense_impl
+
+def _add_earlier_attempts(row: dict, failed: dict) -> None:
+    """Keep the failed attempt's reason and cost in the row that replaces it."""
+    attempt = {"failure_detail": failed["record"]["failure_detail"], "usd": failed["usd"]}
+    earlier = failed.get("earlier_attempts", [])
+    row["earlier_attempts"] = [*earlier, attempt]
+    row["usd"] += failed["usd"]
 
 
 def _select_cases(case_set: list[dict], cases_arg: str | None, limit: int | None) -> list[dict]:
@@ -226,6 +221,7 @@ def run_eval_set(
     extra_context: dict | None = None,
     client: object | None = None,
     start_over: bool = False,
+    harness: Harness = CURRENT,
 ) -> dict:
     """Run one arm x model over (a slice of) one case set. Returns the summary dict.
 
@@ -233,7 +229,8 @@ def run_eval_set(
     `data/results/`). Every case is wrapped in its own `try/except` so one
     crashing case does not throw away the whole sweep.
 
-    Cases that already have a saved row are not run again. `ResumeError` if the
+    Cases that already have a saved row are not run again, unless the model service
+    failed them (`_to_retry`). `ResumeError` if the
     saved rows were made with other settings; `start_over` sets them aside and
     runs every case. Spending is checked before the run and after every case, and
     `RunStoppedError` ends the run when the next case would pass the cap. The
@@ -259,8 +256,6 @@ def run_eval_set(
     scripted `FakeClient`. Default `None` preserves the existing
     `_build_client(fake, milestone_tag)` behaviour byte-for-byte.
     """
-    from dealpoint.agent.loop import run_agent
-    from dealpoint.agent.pipeline import run_pipeline
     from dealpoint.agent.schema import ExecutionRecord, Usage
     from dealpoint.corpus.document import load_document
     from dealpoint.corpus.retrievers import index_version as compute_index_version
@@ -276,7 +271,7 @@ def run_eval_set(
 
     index_version = "offline" if fake else compute_index_version()
     chunk_ver = _chunk_version()
-    settings = current_settings(arm, model, index_version, chunk_ver)
+    settings = current_settings(arm, model, index_version, chunk_ver, harness.version)
     sha7 = settings["git_sha7"]
 
     out_dir = out_dir if out_dir is not None else RESULTS_DIR
@@ -288,7 +283,10 @@ def run_eval_set(
     saved = {
         row["case_id"]: row for row in open_run(results_path, prefix, settings, start_over)
     }
-    to_run = [case for case in selected if case["case_id"] not in saved]
+    failed = {case_id: row for case_id, row in saved.items() if _to_retry(row, harness)}
+    to_run = [
+        case for case in selected if case["case_id"] not in saved or case["case_id"] in failed
+    ]
     n_resumed = len(selected) - len(to_run)
 
     per_case = 0.0
@@ -297,7 +295,7 @@ def run_eval_set(
     if not fake:
         from dealpoint.eval.spend import per_case_usd
 
-        per_case, est_basis = per_case_usd(arm, model)
+        per_case, est_basis = per_case_usd(arm, model, harness_version=harness.version)
         est_usd = round(per_case * len(selected), 6)
 
     if to_run:
@@ -330,6 +328,7 @@ def run_eval_set(
                 "case_set": case_set,
                 "git_sha7": sha7,
                 "run_id": run_id,
+                "harness_version": harness.version,
             }
             if extra_context:
                 case_context.update(extra_context)
@@ -339,29 +338,9 @@ def run_eval_set(
             document_id = resolve_document_id(case)
             doc = load_document(document_id)
             question = resolve_question(case)
-            if arm == "A":
-                finding, record = run_pipeline(
-                    case, doc, retriever, client, question, model, index_version
-                )
-            else:
-                from dealpoint.config import ARMS
-
-                skill_blk = None
-                if ARMS[arm]["skill"]:
-                    from dealpoint.agent.skill import skill_block as _skill_block
-
-                    skill_blk = _skill_block(question.id)
-                finding, record = run_agent(
-                    case,
-                    doc,
-                    retriever,
-                    client,
-                    question,
-                    model,
-                    index_version,
-                    arm=arm,
-                    skill_block=skill_blk,
-                )
+            finding, record = run_version(
+                arm, case, doc, retriever, client, question, model, index_version, harness
+            )
         except Exception as exc:  # noqa: BLE001 - one bad case must not kill the sweep
             from dealpoint.agent._common import describe_exception
 
@@ -399,7 +378,11 @@ def run_eval_set(
             "skill_rules": skill_adherence_detail(case, finding, record, doc),
             "usd": record.usage.cost_usd,
         }
-        append_row(results_path, row)
+        if case["case_id"] in failed:
+            _add_earlier_attempts(row, failed[case["case_id"]])
+            replace_row(results_path, row)
+        else:
+            append_row(results_path, row)
         saved[case["case_id"]] = row
 
     rows = [saved[case["case_id"]] for case in selected]
@@ -417,8 +400,11 @@ def run_eval_set(
         "index_version": index_version,
         "chunk_version": chunk_ver,
         "git_sha7": sha7,
+        "harness_version": harness.version,
         "n_cases": len(rows),
         "n_resumed": n_resumed,
+        "n_retried": sum("earlier_attempts" in row for row in rows),
+        "n_to_retry": sum(_to_retry(row, harness) for row in rows),
         "started_at": started_at,
         "ended_at": ended_at,
         "headline": tally(selected, rows),
@@ -442,7 +428,7 @@ def run_eval_set(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m dealpoint.eval.run")
     parser.add_argument("--set", choices=["dev", "test", "counterfactual"])
-    parser.add_argument("--arm", required=True, choices=["A", "B", "C", "D"])
+    parser.add_argument("--arm", required=True, choices=sorted(ARMS))
     parser.add_argument("--model", required=True)
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--cases", default=None, help="comma-separated case ids")
@@ -456,6 +442,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--fake", action="store_true")
     parser.add_argument("--out-dir", type=Path, default=None)
     parser.add_argument("--milestone-tag", default="m2")
+    parser.add_argument(
+        "--harness",
+        type=int,
+        default=CURRENT.version,
+        choices=sorted(HARNESSES),
+        help="1 repeats the settings of the runs saved up to September 2026",
+    )
     parser.add_argument(
         "--start-over",
         action="store_true",
@@ -486,6 +479,7 @@ def main(argv: list[str] | None = None) -> int:
             out_dir=args.out_dir,
             milestone_tag=args.milestone_tag,
             start_over=args.start_over,
+            harness=HARNESSES[args.harness],
         )
     except (ResumeError, RunStoppedError, SpendCapError, MilestoneSpendCapError) as exc:
         print(exc, file=sys.stderr)

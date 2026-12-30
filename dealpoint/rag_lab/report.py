@@ -281,19 +281,19 @@ def main(argv: list[str] | None = None) -> int:
     from dealpoint.eval.cases import load_case_set
     from dealpoint.eval.tournament import (
         DEFAULT_CONFIGS,
-        _load_variants_by_query,
-        _make_lazy_scorer,
+        load_variants_by_query,
+        make_lazy_scorer,
     )
 
     versions = assert_versions_match()
 
     all_cases = sorted(load_case_set("dev"), key=lambda c: c["case_id"])
-    variants_by_query = _load_variants_by_query()
+    variants_by_query = load_variants_by_query()
 
     print(f"Building shared dense + bm25 retrievers over {len(all_cases)} dev cases ...")
     dense = DenseRetriever()
     sparse = BM25Retriever()
-    scorer = _make_lazy_scorer(RERANK_MODEL)
+    scorer = make_lazy_scorer(RERANK_MODEL)
 
     t0 = time.time()
     per_config: dict[str, dict] = {}

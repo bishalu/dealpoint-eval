@@ -56,3 +56,33 @@ def out_of_scope_question_block(question_text: str) -> str:
         "Otherwise answer with a short string, 1-3 verbatim evidence quotes with section "
         "refs, and a rationale <=80 words."
     )
+
+
+def opening_message() -> str:
+    return (
+        "Begin. Use the available tools to locate the operative clause(s) in this "
+        "agreement, then give your final answer."
+    )
+
+
+def invalid_answer_message(error: str | None) -> str:
+    return (
+        f"Your previous answer was invalid: {error}. Respond again with ONLY a "
+        "JSON object matching the required schema."
+    )
+
+
+def refused_call_message(limit: int) -> str:
+    return f"Not run: the limit of {limit} tool calls is reached. Answer from what you have read."
+
+
+def quote_repair_message(quotes: list[str]) -> str:
+    """Asks for exact quotes. It must not suggest an answer, abstaining included."""
+    listed = "\n".join(f"- {quote}" for quote in quotes)
+    return (
+        "These quotes are not in the agreement word for word:\n"
+        f"{listed}\n"
+        "Copy each quote exactly from one continuous passage shown above, without leaving "
+        "words out or joining separate passages. Respond again with ONLY a JSON object "
+        "matching the required schema."
+    )

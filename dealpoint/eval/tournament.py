@@ -227,7 +227,7 @@ def _memoized_scorer(scorer: Scorer) -> Scorer:
     return wrapped
 
 
-def _make_lazy_scorer(model: str) -> Scorer:
+def make_lazy_scorer(model: str) -> Scorer:
     """A scorer that constructs one real `TextCrossEncoder` on first use."""
     state: dict[str, object] = {}
 
@@ -437,7 +437,7 @@ def render_markdown(report: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def _load_variants_by_query() -> dict[str, list[str]]:
+def load_variants_by_query() -> dict[str, list[str]]:
     with open(TOURNAMENT_QUERIES_PATH, encoding="utf-8") as fh:
         payload = json.load(fh)
     variants_by_query: dict[str, list[str]] = {}
@@ -480,7 +480,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.no_rerank:
         configs = [c for c in configs if c.rerank_model is None]
 
-    variants_by_query = _load_variants_by_query()
+    variants_by_query = load_variants_by_query()
 
     from dealpoint.corpus.retrievers import BM25Retriever, DenseRetriever, index_version
 
@@ -490,7 +490,7 @@ def main(argv: list[str] | None = None) -> int:
 
     scorer = None
     if not args.no_rerank:
-        scorer = _make_lazy_scorer(RERANK_MODEL)
+        scorer = make_lazy_scorer(RERANK_MODEL)
 
     t_total0 = time.time()
     core = run_tournament(

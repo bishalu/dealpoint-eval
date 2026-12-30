@@ -28,6 +28,7 @@ FailureReason = Literal[
     "tool_error",
     "cap_hit",
 ]
+ForcedAbstention = Literal["invalid_answer", "unrepaired_quote"]
 
 
 class Evidence(BaseModel):
@@ -84,7 +85,7 @@ class ExecutionRecord(BaseModel):
     failure_reason: FailureReason | None = None
     # Why the harness replaced the model's answer with an abstention, if it did.
     # Such a case is not credited as a correct abstention (docs/scoring.md).
-    forced_abstention: Literal["invalid_answer", "unrepaired_quote"] | None = None
+    forced_abstention: ForcedAbstention | None = None
     trajectory: list[TrajectoryStep] = Field(default_factory=list)
     usage: Usage = Field(default_factory=Usage)
     wall_ms: int = 0
@@ -98,6 +99,14 @@ class ExecutionRecord(BaseModel):
     failure_detail: str | None = None
     raw_final_text: str | None = None
     finish_reasons: list[str] = Field(default_factory=list)
+    # What the harness did beyond a plain run, by name, and how often. The names are in
+    # `dealpoint.agent.session.HARNESS_STEPS`. Rows saved on harness 1 have none.
+    harness_steps: dict[str, int] = Field(default_factory=dict)
+    # The allowed answers in the order the model saw them. Empty on harness 1, which used the
+    # order of `dealpoint.data.questions`.
+    options_shown: list[str] = Field(default_factory=list)
+    # Whether a failure was the model service's. Such a case may be run again on resume.
+    provider_failure: bool = False
 
 
 def extract_json_object(raw: str | None) -> str | None:

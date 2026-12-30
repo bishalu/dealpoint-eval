@@ -11,6 +11,7 @@ import math
 import random
 from collections import defaultdict
 
+from dealpoint.agent.harness import harness_version
 from dealpoint.config import SEED
 from dealpoint.eval.scoring_rule import ANSWERABLE, case_group, outcomes
 
@@ -53,11 +54,20 @@ def correct_by_case(cases: list[dict], rows: list[dict]) -> dict[str, int]:
     }
 
 
+def require_one_harness(legs: list[dict]) -> None:
+    """Runs made with different settings around the model are not comparable."""
+    versions = {leg["name"]: {harness_version(row) for row in leg["rows"]} for leg in legs}
+    if len(set().union(*versions.values())) > 1:
+        listed = ", ".join(f"{name}: {sorted(found)}" for name, found in versions.items())
+        raise ValueError(f"these runs were made with different harness versions ({listed})")
+
+
 def compare(a: dict, b: dict) -> dict:
     """Compare two versions on the answerable cases that both were assigned.
 
-    `a` and `b` are `{"name", "cases", "rows"}`.
+    `a` and `b` are `{"name", "cases", "rows"}`, and both ran on the same harness.
     """
+    require_one_harness([a, b])
     correct_a = correct_by_case(a["cases"], a["rows"])
     correct_b = correct_by_case(b["cases"], b["rows"])
     shared = [c for c in a["cases"] if c["case_id"] in correct_a and c["case_id"] in correct_b]

@@ -18,6 +18,7 @@ import json
 from datetime import UTC, datetime
 from pathlib import Path
 
+from dealpoint.agent.harness import HARNESS_1
 from dealpoint.config import PARETO_SLATE_PATH, from_repo_path
 from dealpoint.eval.spend import (
     PARETO_ANCHOR_MODELS,
@@ -178,6 +179,7 @@ def probe_candidate(
         _assert_within_milestone_absolute(est_usd)
 
     summary = run_eval_set(
+        harness=HARNESS_1,
         case_set=f"pareto_probe_{slugify_model(model)}",
         arm="D",
         model=model,

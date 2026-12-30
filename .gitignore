@@ -30,6 +30,8 @@ data/index/
 # dealpoint (M3 retrieval tournament)
 !data/reports/tournament.json
 !data/reports/tournament.md
+!data/reports/plain_search.json
+!data/reports/plain_search.md
 
 # dealpoint (M4 four-arm experiment)
 !data/reports/four_arm.json
@@ -67,6 +69,11 @@ data/index/
 !data/reports/braintrust_sync.json
 !data/reports/framework_versions.json
 !data/reports/m7a_disk_guard.json
+
+# the comparison of five versions
+!data/reports/five_arm_manifest.json
+!data/reports/five_arm_freeze.json
+
 __pycache__/
 .pytest_cache/
 .ruff_cache/

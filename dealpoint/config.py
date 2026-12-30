@@ -68,6 +68,8 @@ SECTION_ADVANCE_WINDOW = 3
 N_AGREEMENTS = 20
 N_DEV = 5
 N_TEST = 15
+N_DEV_CASES = 58
+N_TEST_CASES = 167
 N_REDACTED = 30
 N_OUT_OF_SCOPE = 10
 
@@ -156,6 +158,8 @@ API_MAX_RETRIES = 3  # API errors -> 3 retries w/ backoff
 SCHEMA_MAX_RETRIES = 1  # schema-invalid -> exactly one retry
 RATIONALE_MAX_WORDS = 80
 EVIDENCE_MAX_ITEMS = 3
+MAX_QUOTE_REPAIRS = 2  # version E: how often an answer with a bad quote goes back
+MAX_PROVIDER_RETRIES = 2  # how often a resumed run repeats a case the model service failed
 
 # M4.1: evidence-capture truncation limits (spec deliverable 1).
 FAILURE_DETAIL_MAX_CHARS = 300
@@ -202,6 +206,10 @@ TOURNAMENT_K = 10  # ranked-list depth the metrics are computed over
 TOURNAMENT_QUERIES_PATH = EVAL_DIR / "tournament_queries.json"
 TOURNAMENT_JSON_PATH = REPORTS_DIR / "tournament.json"
 TOURNAMENT_MD_PATH = REPORTS_DIR / "tournament.md"
+# Search from the plain question, with and without queries that a model wrote from it.
+MODEL_QUERIES_PATH = EVAL_DIR / "model_queries.json"
+PLAIN_SEARCH_JSON_PATH = REPORTS_DIR / "plain_search.json"
+PLAIN_SEARCH_MD_PATH = REPORTS_DIR / "plain_search.md"
 
 # The cheap workhorse for every dev-loop/smoke/exploratory metered call from M3 on
 # (engineer's instruction, 2026-09-04). Verified on OpenRouter 2026-09-04:
@@ -248,16 +256,27 @@ DENSE_RETRIEVER: dict = {
     "rrf_k": RRF_K,
 }
 
-# The four arms, brief §2.2. Exactly three keys per arm so "differs from its
-# predecessor by exactly one config key" is mechanically checkable: A->B
-# differs in `loop`, B->C in `retriever`, C->D in `skill`.
+# The versions of the agent. Exactly three keys each, so that a test can check that a
+# version differs from its base in one of them: A->B in `loop`, B->C in `retriever`,
+# C->D in `skill`, and C->E in `loop`.
+#
+# E is built on C and not on D. On the 24 answerable cases of the finished comparison C
+# got 12 right and D 11, C cost less, and C finished more of them. C also needs no written
+# procedure, so what E adds is the loop alone.
 ARMS: dict[str, dict] = {
     "A": {"loop": "pipeline", "retriever": DENSE_RETRIEVER, "skill": False},
     "B": {"loop": "agent", "retriever": DENSE_RETRIEVER, "skill": False},
     "C": {"loop": "agent", "retriever": ARM_C_RETRIEVER, "skill": False},
     "D": {"loop": "agent", "retriever": ARM_C_RETRIEVER, "skill": True},
+    "E": {"loop": "graph", "retriever": ARM_C_RETRIEVER, "skill": False},
 }
+# The finished comparison of four versions. E is not part of it.
 ARM_ORDER: tuple[str, ...] = ("A", "B", "C", "D")
+
+# The coming comparison of five versions (docs/next-run.md).
+FIVE_ARM_ORDER: tuple[str, ...] = (*ARM_ORDER, "E")
+FIVE_ARM_MANIFEST_PATH = REPORTS_DIR / "five_arm_manifest.json"
+FIVE_ARM_FREEZE_PATH = REPORTS_DIR / "five_arm_freeze.json"
 
 TEST_SUBSET_V1_PATH = EVAL_DIR / "test_subset_v1.json"
 FOUR_ARM_JSON_PATH = REPORTS_DIR / "four_arm.json"

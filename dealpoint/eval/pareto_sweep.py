@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from dealpoint.agent.harness import HARNESS_1
 from dealpoint.config import (
     M6_STOP_USD,
     PARETO_MANIFEST_PATH,
@@ -155,6 +156,7 @@ def run_model_sweep(model: str, *, milestone_tag: str = "m6") -> dict:
 
     case_rows = load_subset_cases("test_subset_v1")
     summary = run_eval_set(
+        harness=HARNESS_1,
         case_set=f"pareto_D_{slugify_model(model)}",
         arm="D",
         model=model,

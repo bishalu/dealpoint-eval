@@ -13,7 +13,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-agent = ["openai", "braintrust"]
+# langsmith comes with langgraph. It is named here because `agent/graph.py` imports it
+# to keep its tracing off.
+agent = ["openai", "braintrust", "langgraph", "langsmith"]
 retrieval = ["qdrant-client[fastembed]", "bm25s"]
 api = ["fastapi", "uvicorn"]
 # For `just li-rag-eval` and `just synth-queries`, which use LlamaIndex to check

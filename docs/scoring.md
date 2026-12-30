@@ -12,7 +12,7 @@ An answerable case is one where the dataset has an answer and the passage it cam
 2. Every quote is found in the agreement word for word, after both texts are normalised for spacing, quote marks and dashes.
 3. At least one quote overlaps the lawyers' passage by 50 characters or more. A quote shorter than that can never pass; every test case has a long enough passage.
 
-The score is the number of correct cases divided by **all answerable cases the version was assigned**. A case that hit the tool limit, failed, or has no saved row is a miss. So is an abstention, because these cases have an answer. Failed cases are not retried, so no version gets a second chance.
+The score is the number of correct cases divided by **all answerable cases the version was assigned**. A case that hit the tool limit, failed, or has no saved row is a miss. So is an abstention, because these cases have an answer. Failed cases are not retried, so no version gets a second chance. From harness 2 on there is one exception, the same for every version: a case that the model service failed, by an outage for example, is run again at most twice, and its row says so.
 
 Reported beside it, over the same cases:
 
@@ -34,7 +34,7 @@ The **ten out-of-scope cases** ask something no merger agreement answers. ABSTAI
 
 ## Comparing two versions
 
-Versions are compared case by case, on the answerable cases both were assigned.
+Versions are compared case by case, on the answerable cases both were assigned. Both must have run on the same **harness**, the token limits and other settings around the model that all versions share (`dealpoint/agent/harness.py`). All results published so far are from harness 1. The code refuses to compare runs from different ones.
 
 - An exact two-sided **McNemar test** looks at the cases where only one of the two is correct, and asks how often a fair coin would split them at least that unevenly.
 - A **95% bootstrap interval** for the difference resamples whole agreements 10,000 times with a fixed seed, because questions about one agreement are not independent.

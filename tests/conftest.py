@@ -11,6 +11,7 @@ Tests cannot reach the network (`_block_network`) unless they are marked
 
 from __future__ import annotations
 
+import os
 import socket
 
 import pytest
@@ -29,6 +30,15 @@ def _fast_retry_backoff(monkeypatch):
     back up itself.
     """
     monkeypatch.setattr("dealpoint.agent._common.API_RETRY_BASE_DELAY_S", 0.001)
+
+
+@pytest.fixture(autouse=True)
+def _no_langsmith(monkeypatch):
+    """Keep LangSmith tracing off, whatever this shell has set."""
+    for name in list(os.environ):
+        if name.startswith(("LANGSMITH_", "LANGCHAIN_")):
+            monkeypatch.delenv(name)
+    monkeypatch.setenv("LANGSMITH_TRACING", "false")
 
 
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
