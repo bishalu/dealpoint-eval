@@ -1,6 +1,6 @@
 """Seeded selection of 20 agreements for the dev/test eval sets.
 
-Eligibility (specs/milestones/m0_1.md §A.6):
+Eligibility:
   - `structural_coverage >= MIN_STRUCTURAL_COVERAGE`
   - not `giant_single_section`
   - >= 10 of the 12 questions have a non-null gold answer *and* a usable
@@ -121,7 +121,7 @@ def compute_question_alignments(
 def agreement_gold_span_rate(
     agreement: AgreementData, labels: dict[tuple[str, str, str], Label]
 ) -> float | None:
-    """This agreement's `gold_span_section_rate` (specs/milestones/m0_1.md §A.3).
+    """This agreement's `gold_span_section_rate`.
 
     Uses every *aligned* gold fragment range across all 12 questions (not
     filtered by the MIN_FRAGMENT_COVER usability threshold), matching the
@@ -160,7 +160,7 @@ def select_agreements(
     map and alignment results without recomputation.
 
     Refuses to run if `data/derived/sections/` holds files built by a
-    different `parser_version` (specs/milestones/m0_1.md §A.5) -- callers
+    different `parser_version` -- callers
     that have just rebuilt that directory (e.g. `cli.py data`) pass
     `agreement_data` in to skip both the recompute and this check being able
     to see anything but freshly written files.

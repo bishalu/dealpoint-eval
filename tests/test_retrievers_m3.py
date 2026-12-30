@@ -310,6 +310,34 @@ def test_tournament_queries_json():
         assert len(variants) == len(set(variants))
 
 
+def test_the_hash_of_an_index_changes_with_its_contents_and_not_with_its_use(tmp_path, monkeypatch):
+    from qdrant_client import QdrantClient, models
+
+    from dealpoint.config import QDRANT_COLLECTION
+    from dealpoint.corpus import retrievers
+
+    monkeypatch.setattr(retrievers, "INDEX_DIR", tmp_path)
+    with pytest.raises(FileNotFoundError, match="just index"):
+        retrievers.index_contents()
+
+    def store(text: str) -> None:
+        point = models.PointStruct(id=0, vector=[1.0, 0.0], payload={"text": text})
+        client.upsert(QDRANT_COLLECTION, [point])
+
+    client = QdrantClient(path=str(tmp_path))
+    size = models.VectorParams(size=2, distance=models.Distance.COSINE)
+    client.create_collection(QDRANT_COLLECTION, vectors_config=size)
+    store("cash")
+    before = retrievers.index_contents()  # also while the index is open
+    client.query_points(QDRANT_COLLECTION, query=[1.0, 0.0])
+    client.close()
+    client = QdrantClient(path=str(tmp_path))
+    assert retrievers.index_contents() == before
+    store("stock")
+    client.close()
+    assert retrievers.index_contents() != before
+
+
 # --- the one real-model test: needs_network, never needs_model, never in
 # the offline gate --------------------------------------------------------
 

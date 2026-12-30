@@ -2,9 +2,7 @@
 
 Two audiences read this module: the eval runner (which must refuse to start
 an unattended sweep over budget) and the operator's `just budget <sweep>`
-command (which must print a clean JSON estimate for
-`adws/adw_modules/spend.py::estimate` to parse). Both share one estimator so
-the product's own idea of cost never drifts from the factory's guard.
+command, which prints the same estimate as JSON.
 """
 
 from __future__ import annotations
@@ -17,16 +15,20 @@ from pathlib import Path
 from dotenv import dotenv_values
 
 from dealpoint.config import (
+    CLAUDE_FIRST_GUESS_USD,
     EST_CALLS_PER_CASE,
     PARETO_PROBE_N_CASES,
     RESULTS_DIR,
     SPEND_LEDGER_PATH,
+    USAGE_LEDGER_PATH,
 )
 
 CAP_ENV = "MAX_OPENROUTER_SPEND_USD"
+USAGE_CAP_ENV = "MAX_CLAUDE_USAGE_USD"
 LEDGER_PATH = SPEND_LEDGER_PATH
 
-PINNED_PRICES_DATE = "2026-09-04"
+# Every price below matched https://openrouter.ai/api/v1/models on this date.
+PINNED_PRICES_DATE = "2026-12-29"
 # USD per token. Verified 2026-09-04: input_tokens*1e-6 + output_tokens*5e-6
 # reproduces `usd` exactly on every M1 ledger row for this model.
 PINNED_PRICES: dict[str, dict[str, float]] = {
@@ -37,6 +39,12 @@ PINNED_PRICES: dict[str, dict[str, float]] = {
     # prompt $0.000000075/token, completion $0.00000025/token; supports tools,
     # tool_choice, response_format, structured_outputs.
     "z-ai/glm-5.3-flash": {"prompt": 7.5e-08, "completion": 2.5e-07},
+    # The three judges and the spare (`dealpoint.eval.judge_slate`). seed-2.0-mini
+    # costs twice this above 128,000 prompt tokens; no judge call comes near that.
+    "mistralai/mistral-small-3.2-24b-instruct": {"prompt": 7.5e-08, "completion": 2e-07},
+    "nvidia/nemotron-3-super-120b-a12b": {"prompt": 7.5e-08, "completion": 4e-07},
+    "bytedance-seed/seed-2.0-mini": {"prompt": 1e-07, "completion": 4e-07},
+    "amazon/nova-lite-v1": {"prompt": 6e-08, "completion": 2.4e-07},
 }
 
 # M6 (spec deliverable 1, "Cheap workhorse model"/"Slate and judges"
@@ -48,9 +56,9 @@ PINNED_PRICES: dict[str, dict[str, float]] = {
 # pareto_slate.PARETO_NEW_MODELS` imports this tuple directly rather than
 # keeping its own copy, so the estimate and the actual sweep can never drift
 # apart (spec DoD: "one list, never two that can drift").
-# Rows 3-7 of specs/milestones/openrouter_sweep_2026-09-04.md's ranked slate
+# Rows 3-7 of the candidates, ranked by price on 2026-09-04
 # (rows 1-2, Haiku and GLM, are REUSED from M4/M4.1, never re-run/re-priced
-# here). Kept in the sweep file's ranked order -- the cheap tier as a whole
+# here). Kept in that order -- the cheap tier as a whole
 # runs before the two ceiling anchors (rows 11-12); see PARETO_ANCHOR_MODELS.
 PARETO_NEW_MODELS: tuple[str, ...] = (
     "deepseek/deepseek-v4-flash",
@@ -99,7 +107,7 @@ JUDGE_TRIO_MODELS: tuple[str, ...] = (
 # estimator to the largest whole-question tranche (N=18 = tranche_1: 1 case
 # per question + 6 redacted + 2 oos) that projects <= $1.00 for that leg.
 # The `legs` key is summed by `estimate()`; this makes the estimate the plan
-# the runner actually executes, not an upper bound the factory invented.
+# the runner actually executes, not an upper bound.
 SWEEP_DEFS: dict[str, dict] = {
     "four_arm": {
         "legs": [
@@ -191,6 +199,11 @@ SWEEP_DEFS["m7a"] = {
 }
 
 
+# A version that has never run is priced as a multiple of the one it is built on: version
+# E makes at most three more answer calls than C, and no more tool calls.
+UNMEASURED_VERSIONS: dict[str, tuple[str, float]] = {"E": ("C", 2.0)}
+
+
 class SpendCapError(RuntimeError):
     """Raised when a sweep may not proceed: the cap is unset, unparseable, or exceeded."""
 
@@ -212,10 +225,7 @@ def read_ledger(path: Path = LEDGER_PATH) -> list[dict]:
 
 
 def realized_usd(path: Path = LEDGER_PATH) -> float:
-    """Sum of `usd` over every ledger row, rounded to 6 places.
-
-    Must agree with `adws/adw_modules/spend.py::realized_usd` to the cent.
-    """
+    """Sum of `usd` over every ledger row, rounded to 6 places."""
     total = 0.0
     for row in read_ledger(path):
         try:
@@ -245,9 +255,7 @@ def fetch_prices(timeout: float = 20) -> tuple[dict, str]:
     try:
         import requests
 
-        response = requests.get(
-            "https://openrouter.ai/api/v1/models", timeout=timeout
-        )
+        response = requests.get("https://openrouter.ai/api/v1/models", timeout=timeout)
         response.raise_for_status()
         payload = response.json()
         prices: dict[str, dict[str, float]] = {}
@@ -277,7 +285,7 @@ def _mean_tokens_per_call(rows: list[dict]) -> tuple[float, float]:
 
 
 def _batch_by_ts_wraparound(rows: list[dict]) -> list[float]:
-    """ts-ordered fallback grouping for rows with no stable run discriminator.
+    """One total per execution of a case, split where a case comes round again.
 
     Rows are processed oldest-first, accumulating `usd` per `case_id`. Within
     one execution of a case, every one of its (possibly many) LLM calls
@@ -316,34 +324,15 @@ def _per_execution_case_costs(rows: list[dict]) -> list[float]:
     one N-times-inflated sample (that was the bug: summing every row for a
     case_id, across every run, then dividing by the count of distinct ids).
 
-    Preferred grouping key is (`case_id`, `git_sha7`) -- `git_sha7` is a
-    stable per-run discriminator the eval runner writes into every ledger
-    row's `client.context` (dealpoint/eval/run.py). Rows carrying it are
-    grouped and summed by that pair directly, no ambiguity. Rows without it
-    (older ledger entries, written before this field existed) fall back to
-    `_batch_by_ts_wraparound`, which recovers per-execution totals from `ts`
-    ordering alone.
+    Rows are first split by run: `run_id`, which the runner writes into every
+    row, or the commit for rows written before `run_id` existed. Several runs can
+    share a commit, and the oldest rows carry neither, so within a group a case
+    that comes round again also starts a new sample.
     """
-    if not rows:
-        return []
-
-    with_sha = [r for r in rows if r.get("git_sha7")]
-    without_sha = [r for r in rows if not r.get("git_sha7")]
-
-    samples: list[float] = []
-
-    grouped: dict[tuple[str, str], float] = {}
-    for row in with_sha:
-        case_id = row.get("case_id")
-        if not case_id:
-            continue
-        key = (case_id, row["git_sha7"])
-        grouped[key] = grouped.get(key, 0.0) + float(row.get("usd", 0.0) or 0.0)
-    samples.extend(grouped.values())
-
-    samples.extend(_batch_by_ts_wraparound(without_sha))
-
-    return samples
+    runs: dict[str, list[dict]] = defaultdict(list)
+    for row in rows:
+        runs[row.get("run_id") or row.get("git_sha7") or ""].append(row)
+    return [cost for run in runs.values() for cost in _batch_by_ts_wraparound(run)]
 
 
 def per_case_usd(
@@ -351,6 +340,7 @@ def per_case_usd(
     model: str,
     ledger_path: Path = LEDGER_PATH,
     calls_per_case: int = EST_CALLS_PER_CASE,
+    harness_version: int | None = None,
 ) -> tuple[float, str]:
     """Best available per-case cost estimate for (arm, model), and its basis.
 
@@ -358,6 +348,8 @@ def per_case_usd(
     (spec §3.4), applied to a single (arm, model) pair. `calls_per_case` is
     only used by the branch-4 (tokens x price) fallback -- branches 1-3
     already measure real per-case totals directly.
+
+    With `harness_version`, spending on that harness counts alone as soon as there is any.
     """
     ledger = read_ledger(ledger_path)
 
@@ -367,10 +359,16 @@ def per_case_usd(
         for row in ledger
         if row.get("arm") == arm and row.get("model") == model and row.get("case_id")
     ]
-    samples_1 = _per_execution_case_costs(rows_1)
+    same_harness = [row for row in rows_1 if row.get("harness_version", 1) == harness_version]
+    samples_1 = _per_execution_case_costs(same_harness or rows_1)
     if samples_1:
         mean = sum(samples_1) / len(samples_1)
         return mean, "ledger:measured(arm,model)"
+
+    if arm in UNMEASURED_VERSIONS:
+        base, factor = UNMEASURED_VERSIONS[arm]
+        usd, basis = per_case_usd(base, model, ledger_path, calls_per_case, harness_version)
+        return factor * usd, f"{factor:g} x version {base}, {basis}"
 
     # 2. ledger:measured(model) -- rows with a case_id but no arm
     rows_2 = [
@@ -488,7 +486,7 @@ def estimate(sweep_name: str, ledger_path: Path = LEDGER_PATH) -> dict:
     """Cost estimate for a named sweep (spec §3.4).
 
     Always returns a dict with (at least) `calls` (int) and `est_usd`
-    (plain float) -- both mandatory for `adws/adw_modules/spend.py`. A sweep
+    (plain float). A sweep
     may be a single flat shape (`arms`/`models`/`n_cases`, e.g. `judges`,
     `pareto`) or a `legs` list of such shapes summed together (e.g.
     `four_arm`'s GLM-headline + Haiku-replication design, M4 spec
@@ -546,11 +544,11 @@ def estimate(sweep_name: str, ledger_path: Path = LEDGER_PATH) -> dict:
     }
 
 
-def cap_usd(dotenv_path: str = ".env") -> float | None:
-    """The operator's spend cap: env var first, then `.env` (mirrors adws/spend.py)."""
-    raw = os.environ.get(CAP_ENV, "").strip()
+def cap_usd(dotenv_path: str = ".env", name: str = CAP_ENV) -> float | None:
+    """The operator's spend cap: env var first, then `.env`."""
+    raw = os.environ.get(name, "").strip()
     if not raw:
-        raw = (dotenv_values(dotenv_path).get(CAP_ENV) or "").strip()
+        raw = (dotenv_values(dotenv_path).get(name) or "").strip()
     if not raw:
         return None
     try:
@@ -562,7 +560,11 @@ def cap_usd(dotenv_path: str = ".env") -> float | None:
 def assert_within_cap(
     est_usd: float, ledger_path: Path = LEDGER_PATH, dotenv_path: str = ".env"
 ) -> None:
-    """Raise `SpendCapError` if the cap is unset/unparseable, or if realized + est > cap."""
+    """Raise `SpendCapError` if the cap is unset/unparseable, or if realized + est > cap.
+
+    The cap covers every dollar the ledger has ever recorded, not one run. To allow
+    $10 of new spending, set it to the ledger's total plus 10.
+    """
     cap = cap_usd(dotenv_path)
     if cap is None:
         raise SpendCapError(
@@ -574,5 +576,44 @@ def assert_within_cap(
     if projected > cap:
         raise SpendCapError(
             f"projected spend ${projected:.4f} (realized ${realized:.4f} + estimate "
-            f"${est_usd:.4f}) exceeds cap ${cap:.4f} ({CAP_ENV})"
+            f"${est_usd:.4f}) exceeds cap ${cap:.4f} ({CAP_ENV}). The cap covers all spending "
+            "the ledger has ever recorded, not only this run."
+        )
+
+
+def usage_per_case(
+    arm: str, model: str, ledger_path: Path = USAGE_LEDGER_PATH
+) -> tuple[float, str]:
+    """What a case has used on average through the `claude` tool, at list price.
+
+    Cases run side by side, so their lines are mixed, and only `run_id` tells two attempts
+    at one case apart.
+    """
+    cases: dict[tuple, float] = defaultdict(float)
+    for row in read_ledger(ledger_path):
+        if row.get("arm") == arm and row.get("model") == model and row.get("case_id"):
+            cases[row.get("run_id"), row["case_id"]] += row["usd"]
+    if not cases:
+        guess = CLAUDE_FIRST_GUESS_USD.get(arm, CLAUDE_FIRST_GUESS_USD["other"])
+        return guess, "a guess, because this version has not run yet"
+    return sum(cases.values()) / len(cases), "usage ledger"
+
+
+def assert_within_usage_cap(
+    est_usd: float, ledger_path: Path = USAGE_LEDGER_PATH, dotenv_path: str = ".env"
+) -> None:
+    """Raise `SpendCapError` if the usage of the `claude` tool would pass its own cap.
+
+    The usage is counted at list price. It is never added to the money spent through
+    OpenRouter, which has another ledger and another cap.
+    """
+    cap = cap_usd(dotenv_path, USAGE_CAP_ENV)
+    if cap is None:
+        raise SpendCapError(f"{USAGE_CAP_ENV} is not set (or is not a number). Set it in .env.")
+    used = realized_usd(ledger_path)
+    if used + est_usd > cap:
+        raise SpendCapError(
+            f"usage at list price would reach ${used + est_usd:.4f} (${used:.4f} so far + "
+            f"estimate ${est_usd:.4f}), above the cap of ${cap:.4f} ({USAGE_CAP_ENV}). The cap "
+            "covers everything in the usage ledger, not only this run."
         )

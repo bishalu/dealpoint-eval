@@ -17,6 +17,7 @@ from pathlib import Path
 from dealpoint.config import (
     M5_MAX_USD,
     M5_TARGET_USD,
+    from_repo_path,
 )
 from dealpoint.eval.agreement import (
     correlate_with_grounded_accuracy,
@@ -24,6 +25,7 @@ from dealpoint.eval.agreement import (
     quadratic_weighted_kappa,
     spearman,
 )
+from dealpoint.eval.results_file import read_rows
 from dealpoint.eval.rubric import rubric_version
 
 DIMENSIONS: tuple[str, ...] = ("reasoning", "evidence", "trajectory", "professional")
@@ -176,18 +178,6 @@ CAVEATS: tuple[str, ...] = (
 )
 
 
-def _load_jsonl(path: Path) -> list[dict]:
-    rows: list[dict] = []
-    if not path.exists():
-        return rows
-    with open(path, encoding="utf-8") as fh:
-        for line in fh:
-            line = line.strip()
-            if line:
-                rows.append(json.loads(line))
-    return rows
-
-
 def load_trace_scores(judged_subset: dict) -> dict[tuple[str, str], bool | None]:
     """(case_id, variant_id) -> grounded_accuracy, read from each variant's result file.
 
@@ -198,7 +188,7 @@ def load_trace_scores(judged_subset: dict) -> dict[tuple[str, str], bool | None]
     case_ids = set(judged_subset.get("case_ids", []))
     for variant in judged_subset.get("variants", []):
         variant_id = variant["variant_id"]
-        for row in _load_jsonl(Path(variant["results_path"])):
+        for row in read_rows(from_repo_path(variant["results_path"])):
             case_id = row.get("case_id")
             if not case_id or case_id not in case_ids:
                 continue

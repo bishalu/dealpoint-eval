@@ -1,0 +1,4440 @@
+{
+  "agreements_used_earlier": 12,
+  "clause_deleted": {
+    "all": {
+      "most_common_answer": 0,
+      "n": 30,
+      "n_agreements": 12,
+      "n_questions": 12,
+      "versions": {
+        "A": {
+          "answered": 16,
+          "correct": 14,
+          "finished": 30,
+          "forced_to_abstain": 0
+        },
+        "A1": {
+          "answered": 17,
+          "correct": 13,
+          "finished": 30,
+          "forced_to_abstain": 0
+        },
+        "B": {
+          "answered": 10,
+          "correct": 2,
+          "finished": 12,
+          "forced_to_abstain": 0
+        },
+        "C": {
+          "answered": 14,
+          "correct": 4,
+          "finished": 18,
+          "forced_to_abstain": 0
+        },
+        "D": {
+          "answered": 9,
+          "correct": 8,
+          "finished": 17,
+          "forced_to_abstain": 0
+        },
+        "E": {
+          "answered": 23,
+          "correct": 7,
+          "finished": 30,
+          "forced_to_abstain": 0
+        },
+        "E1": {
+          "answered": 18,
+          "correct": 12,
+          "finished": 30,
+          "forced_to_abstain": 0
+        },
+        "W": {
+          "answered": 15,
+          "correct": 15,
+          "finished": 30,
+          "forced_to_abstain": 0
+        }
+      }
+    },
+    "new": {
+      "most_common_answer": 0,
+      "n": 24,
+      "n_agreements": 11,
+      "n_questions": 12,
+      "versions": {
+        "A": {
+          "answered": 12,
+          "correct": 12,
+          "finished": 24,
+          "forced_to_abstain": 0
+        },
+        "A1": {
+          "answered": 14,
+          "correct": 10,
+          "finished": 24,
+          "forced_to_abstain": 0
+        },
+        "B": {
+          "answered": 10,
+          "correct": 0,
+          "finished": 10,
+          "forced_to_abstain": 0
+        },
+        "C": {
+          "answered": 13,
+          "correct": 3,
+          "finished": 16,
+          "forced_to_abstain": 0
+        },
+        "D": {
+          "answered": 8,
+          "correct": 4,
+          "finished": 12,
+          "forced_to_abstain": 0
+        },
+        "E": {
+          "answered": 19,
+          "correct": 5,
+          "finished": 24,
+          "forced_to_abstain": 0
+        },
+        "E1": {
+          "answered": 15,
+          "correct": 9,
+          "finished": 24,
+          "forced_to_abstain": 0
+        },
+        "W": {
+          "answered": 13,
+          "correct": 11,
+          "finished": 24,
+          "forced_to_abstain": 0
+        }
+      }
+    },
+    "used_earlier": {
+      "most_common_answer": 0,
+      "n": 6,
+      "n_agreements": 6,
+      "n_questions": 6,
+      "versions": {
+        "A": {
+          "answered": 4,
+          "correct": 2,
+          "finished": 6,
+          "forced_to_abstain": 0
+        },
+        "A1": {
+          "answered": 3,
+          "correct": 3,
+          "finished": 6,
+          "forced_to_abstain": 0
+        },
+        "B": {
+          "answered": 0,
+          "correct": 2,
+          "finished": 2,
+          "forced_to_abstain": 0
+        },
+        "C": {
+          "answered": 1,
+          "correct": 1,
+          "finished": 2,
+          "forced_to_abstain": 0
+        },
+        "D": {
+          "answered": 1,
+          "correct": 4,
+          "finished": 5,
+          "forced_to_abstain": 0
+        },
+        "E": {
+          "answered": 4,
+          "correct": 2,
+          "finished": 6,
+          "forced_to_abstain": 0
+        },
+        "E1": {
+          "answered": 3,
+          "correct": 3,
+          "finished": 6,
+          "forced_to_abstain": 0
+        },
+        "W": {
+          "answered": 2,
+          "correct": 4,
+          "finished": 6,
+          "forced_to_abstain": 0
+        }
+      }
+    }
+  },
+  "comparisons": {
+    "description_only": [
+      {
+        "a": "A1",
+        "b": "A",
+        "correct_a": 105,
+        "correct_b": 84,
+        "difference": -0.14685314685314685,
+        "interval": [
+          -0.21428571428571427,
+          -0.07096774193548387
+        ],
+        "p_value": 0.0007528970600105822
+      },
+      {
+        "a": "A1",
+        "b": "B",
+        "correct_a": 105,
+        "correct_b": 109,
+        "difference": 0.027972027972027972,
+        "interval": [
+          -0.033783783783783786,
+          0.08666666666666667
+        ],
+        "p_value": 0.584664711728692
+      },
+      {
+        "a": "A1",
+        "b": "C",
+        "correct_a": 105,
+        "correct_b": 109,
+        "difference": 0.027972027972027972,
+        "interval": [
+          -0.029197080291970802,
+          0.09859154929577464
+        ],
+        "p_value": 0.5715881884098053
+      },
+      {
+        "a": "A1",
+        "b": "D",
+        "correct_a": 105,
+        "correct_b": 117,
+        "difference": 0.08391608391608392,
+        "interval": [
+          0.04316546762589928,
+          0.1297709923664122
+        ],
+        "p_value": 0.028959274291992188
+      },
+      {
+        "a": "A1",
+        "b": "E1",
+        "correct_a": 105,
+        "correct_b": 117,
+        "difference": 0.08391608391608392,
+        "interval": [
+          0.02158273381294964,
+          0.15384615384615385
+        ],
+        "p_value": 0.022655844688415527
+      },
+      {
+        "a": "A1",
+        "b": "W",
+        "correct_a": 105,
+        "correct_b": 119,
+        "difference": 0.0979020979020979,
+        "interval": [
+          0.028169014084507043,
+          0.16666666666666666
+        ],
+        "p_value": 0.020061607006937265
+      },
+      {
+        "a": "A",
+        "b": "B",
+        "correct_a": 84,
+        "correct_b": 109,
+        "difference": 0.17482517482517482,
+        "interval": [
+          0.11764705882352941,
+          0.22857142857142856
+        ],
+        "p_value": 1.0928604751825333e-05
+      },
+      {
+        "a": "A",
+        "b": "C",
+        "correct_a": 84,
+        "correct_b": 109,
+        "difference": 0.17482517482517482,
+        "interval": [
+          0.1347517730496454,
+          0.2158273381294964
+        ],
+        "p_value": 4.12575900554657e-05
+      },
+      {
+        "a": "A",
+        "b": "D",
+        "correct_a": 84,
+        "correct_b": 117,
+        "difference": 0.23076923076923078,
+        "interval": [
+          0.16666666666666666,
+          0.2967741935483871
+        ],
+        "p_value": 1.9646537765538596e-06
+      },
+      {
+        "a": "A",
+        "b": "E1",
+        "correct_a": 84,
+        "correct_b": 117,
+        "difference": 0.23076923076923078,
+        "interval": [
+          0.19727891156462585,
+          0.26666666666666666
+        ],
+        "p_value": 3.608874976634979e-08
+      },
+      {
+        "a": "A",
+        "b": "E",
+        "correct_a": 84,
+        "correct_b": 123,
+        "difference": 0.2727272727272727,
+        "interval": [
+          0.2012987012987013,
+          0.34558823529411764
+        ],
+        "p_value": 1.8323628836469652e-08
+      },
+      {
+        "a": "A",
+        "b": "W",
+        "correct_a": 84,
+        "correct_b": 119,
+        "difference": 0.24475524475524477,
+        "interval": [
+          0.174496644295302,
+          0.32413793103448274
+        ],
+        "p_value": 3.6245783263666453e-07
+      },
+      {
+        "a": "B",
+        "b": "C",
+        "correct_a": 109,
+        "correct_b": 109,
+        "difference": 0.0,
+        "interval": [
+          -0.043795620437956206,
+          0.04316546762589928
+        ],
+        "p_value": 1.0
+      },
+      {
+        "a": "B",
+        "b": "D",
+        "correct_a": 109,
+        "correct_b": 117,
+        "difference": 0.055944055944055944,
+        "interval": [
+          -0.0136986301369863,
+          0.1276595744680851
+        ],
+        "p_value": 0.1849333420395851
+      },
+      {
+        "a": "B",
+        "b": "E1",
+        "correct_a": 109,
+        "correct_b": 117,
+        "difference": 0.055944055944055944,
+        "interval": [
+          0.0070921985815602835,
+          0.1048951048951049
+        ],
+        "p_value": 0.057373046875
+      },
+      {
+        "a": "B",
+        "b": "E",
+        "correct_a": 109,
+        "correct_b": 123,
+        "difference": 0.0979020979020979,
+        "interval": [
+          0.04,
+          0.16058394160583941
+        ],
+        "p_value": 0.016124801710247993
+      },
+      {
+        "a": "B",
+        "b": "W",
+        "correct_a": 109,
+        "correct_b": 119,
+        "difference": 0.06993006993006994,
+        "interval": [
+          0.014705882352941176,
+          0.125
+        ],
+        "p_value": 0.04138946533203125
+      },
+      {
+        "a": "C",
+        "b": "D",
+        "correct_a": 109,
+        "correct_b": 117,
+        "difference": 0.055944055944055944,
+        "interval": [
+          0.0,
+          0.11428571428571428
+        ],
+        "p_value": 0.11531829833984375
+      },
+      {
+        "a": "C",
+        "b": "E1",
+        "correct_a": 109,
+        "correct_b": 117,
+        "difference": 0.055944055944055944,
+        "interval": [
+          0.013422818791946308,
+          0.10218978102189781
+        ],
+        "p_value": 0.021484375
+      },
+      {
+        "a": "C",
+        "b": "E",
+        "correct_a": 109,
+        "correct_b": 123,
+        "difference": 0.0979020979020979,
+        "interval": [
+          0.03424657534246575,
+          0.16778523489932887
+        ],
+        "p_value": 0.009355306625366211
+      },
+      {
+        "a": "C",
+        "b": "W",
+        "correct_a": 109,
+        "correct_b": 119,
+        "difference": 0.06993006993006994,
+        "interval": [
+          0.007352941176470588,
+          0.13385826771653545
+        ],
+        "p_value": 0.04138946533203125
+      },
+      {
+        "a": "D",
+        "b": "E1",
+        "correct_a": 117,
+        "correct_b": 117,
+        "difference": 0.0,
+        "interval": [
+          -0.060810810810810814,
+          0.061224489795918366
+        ],
+        "p_value": 1.0
+      },
+      {
+        "a": "D",
+        "b": "E",
+        "correct_a": 117,
+        "correct_b": 123,
+        "difference": 0.04195804195804196,
+        "interval": [
+          -0.034722222222222224,
+          0.11851851851851852
+        ],
+        "p_value": 0.32693958282470703
+      },
+      {
+        "a": "D",
+        "b": "W",
+        "correct_a": 117,
+        "correct_b": 119,
+        "difference": 0.013986013986013986,
+        "interval": [
+          -0.061224489795918366,
+          0.09022556390977443
+        ],
+        "p_value": 0.8145294189453125
+      },
+      {
+        "a": "E1",
+        "b": "W",
+        "correct_a": 117,
+        "correct_b": 119,
+        "difference": 0.013986013986013986,
+        "interval": [
+          -0.046052631578947366,
+          0.0763888888888889
+        ],
+        "p_value": 0.79052734375
+      }
+    ],
+    "fixed": {
+      "deciding": {
+        "a": "A1",
+        "b": "E",
+        "correct_a": 105,
+        "correct_b": 123,
+        "difference": 0.1258741258741259,
+        "distinguishable": true,
+        "interval": [
+          0.046052631578947366,
+          0.2119205298013245
+        ],
+        "interval_excludes_zero": true,
+        "n_agreements": 15,
+        "n_shared": 143,
+        "only_a_correct": [
+          "contract_103__q07",
+          "contract_144__q08",
+          "contract_32__q05",
+          "contract_75__q04",
+          "contract_77__q04",
+          "contract_77__q10",
+          "contract_8__q09"
+        ],
+        "only_b_correct": [
+          "contract_103__q01",
+          "contract_103__q03",
+          "contract_128__q02",
+          "contract_128__q03",
+          "contract_128__q04",
+          "contract_128__q06",
+          "contract_128__q11",
+          "contract_144__q11",
+          "contract_14__q11",
+          "contract_32__q09",
+          "contract_32__q11",
+          "contract_39__q02",
+          "contract_39__q05",
+          "contract_4__q02",
+          "contract_4__q05",
+          "contract_4__q11",
+          "contract_6__q02",
+          "contract_6__q12",
+          "contract_75__q06",
+          "contract_75__q08",
+          "contract_7__q05",
+          "contract_8__q05",
+          "contract_8__q07",
+          "contract_8__q12",
+          "contract_99__q12"
+        ],
+        "p_value": 0.0021024015732109547,
+        "result": "better",
+        "statement": "On the 143 test cases that had never been run before, the agent that weighs every answer did better than one search followed by one answer. It gave 123 correct and fully cited answers, and one search gave 105. The difference is +12.6 percentage points, with a 95% interval from +4.6 to +21.2 (p = 0.0021). By the rule fixed before the test, this is more than chance would explain. This is a result for the whole design, not for any single step of it."
+      },
+      "weighing": {
+        "a": "E1",
+        "b": "E",
+        "correct_a": 117,
+        "correct_b": 123,
+        "difference": 0.04195804195804196,
+        "distinguishable": false,
+        "interval": [
+          -0.007194244604316547,
+          0.09375
+        ],
+        "interval_excludes_zero": false,
+        "n_agreements": 15,
+        "n_shared": 143,
+        "only_a_correct": [
+          "contract_103__q07",
+          "contract_144__q08",
+          "contract_14__q09",
+          "contract_75__q04",
+          "contract_77__q04",
+          "contract_77__q10",
+          "contract_8__q09"
+        ],
+        "only_b_correct": [
+          "contract_128__q02",
+          "contract_144__q07",
+          "contract_39__q02",
+          "contract_4__q02",
+          "contract_4__q05",
+          "contract_67__q08",
+          "contract_6__q12",
+          "contract_75__q07",
+          "contract_77__q06",
+          "contract_7__q05",
+          "contract_8__q05",
+          "contract_8__q06",
+          "contract_8__q07"
+        ],
+        "p_value": 0.26317596435546875,
+        "result": "not distinguishable",
+        "statement": "On the 143 test cases that had never been run before, the agent with the weighing step could not be told apart from the agent without it. It gave 123 correct and fully cited answers, and the agent without the weighing step gave 117. The difference is +4.2 percentage points, with a 95% interval from −0.7 to +9.4 (p = 0.26). By the rule fixed before the test, that is not distinguishable from chance. It does not show that the two are equally good, because a test of this size can miss a real difference. This test found no evidence that weighing helps."
+      },
+      "whole_agreement": {
+        "a": "W",
+        "b": "E",
+        "closeness": "By the rule for closeness, also fixed before the test, the agent is close: the interval leaves out that it is behind by 10 points or more.",
+        "correct_a": 119,
+        "correct_b": 123,
+        "difference": 0.027972027972027972,
+        "distinguishable": false,
+        "interval": [
+          -0.03289473684210526,
+          0.10071942446043165
+        ],
+        "interval_excludes_zero": false,
+        "n_agreements": 15,
+        "n_shared": 143,
+        "only_a_correct": [
+          "contract_103__q07",
+          "contract_144__q08",
+          "contract_31__q02",
+          "contract_4__q09",
+          "contract_67__q05",
+          "contract_6__q01",
+          "contract_75__q04",
+          "contract_77__q04",
+          "contract_77__q10"
+        ],
+        "only_b_correct": [
+          "contract_103__q09",
+          "contract_128__q02",
+          "contract_128__q07",
+          "contract_144__q07",
+          "contract_4__q02",
+          "contract_4__q05",
+          "contract_75__q07",
+          "contract_77__q06",
+          "contract_8__q03",
+          "contract_8__q05",
+          "contract_8__q06",
+          "contract_8__q07",
+          "contract_99__q12"
+        ],
+        "p_value": 0.5234670639038086,
+        "result": "not distinguishable",
+        "statement": "On the 143 test cases that had never been run before, the agent that weighs every answer could not be told apart from the same model given the whole agreement and no search. It gave 123 correct and fully cited answers, and the model with the whole agreement gave 119. The difference is +2.8 percentage points, with a 95% interval from −3.3 to +10.1 (p = 0.52). By the rule fixed before the test, that is not distinguishable from chance. It does not show that the two are equally good, because a test of this size can miss a real difference. This test found no evidence that the agent is needed to be accurate on documents of this size."
+      }
+    }
+  },
+  "correct_interval": {
+    "A": [
+      0.5073529411764706,
+      0.6597222222222222
+    ],
+    "A1": [
+      0.6641221374045801,
+      0.7986577181208053
+    ],
+    "B": [
+      0.7022900763358778,
+      0.82
+    ],
+    "C": [
+      0.6946564885496184,
+      0.825503355704698
+    ],
+    "D": [
+      0.75,
+      0.8759124087591241
+    ],
+    "E": [
+      0.8089171974522293,
+      0.9090909090909091
+    ],
+    "E1": [
+      0.7551020408163265,
+      0.8794326241134752
+    ],
+    "W": [
+      0.7692307692307693,
+      0.8819444444444444
+    ]
+  },
+  "effort_and_cost": {
+    "A": {
+      "calls_per_case": 1.0304568527918783,
+      "cases_run_again": 0,
+      "earlier_attempts": 0,
+      "extra_attempts_inside_the_tool": 0,
+      "failed_calls_repeated": 0,
+      "n_cases_run": 197,
+      "steps_fired": {
+        "invalid_answer_returned": 6
+      },
+      "tokens_cached_per_case": 3922.1218274111675,
+      "tokens_in_per_case": 4688.4517766497465,
+      "tokens_out_per_case": 1064.284263959391,
+      "tokens_reused_per_case": 764.269035532995,
+      "usd_of_earlier_attempts": 0,
+      "usd_per_case_as_run": 0.0013244152791878174,
+      "usd_per_case_nothing_cached": 0.00100098730964467
+    },
+    "A1": {
+      "calls_per_case": 1.0253807106598984,
+      "cases_run_again": 0,
+      "earlier_attempts": 0,
+      "extra_attempts_inside_the_tool": 0,
+      "failed_calls_repeated": 0,
+      "n_cases_run": 197,
+      "steps_fired": {
+        "invalid_answer_returned": 5
+      },
+      "tokens_cached_per_case": 4274.730964467005,
+      "tokens_in_per_case": 4792.477157360406,
+      "tokens_out_per_case": 1093.9238578680204,
+      "tokens_reused_per_case": 515.6954314720812,
+      "usd_of_earlier_attempts": 0,
+      "usd_per_case_as_run": 0.0014072701522842637,
+      "usd_per_case_nothing_cached": 0.0010262096446700508
+    },
+    "B": {
+      "calls_per_case": 4.604060913705584,
+      "cases_run_again": 0,
+      "earlier_attempts": 0,
+      "extra_attempts_inside_the_tool": 0,
+      "failed_calls_repeated": 0,
+      "n_cases_run": 197,
+      "steps_fired": {
+        "invalid_answer_returned": 4,
+        "invalid_step_repeated": 4
+      },
+      "tokens_cached_per_case": 28873.040609137057,
+      "tokens_in_per_case": 35802.78172588832,
+      "tokens_out_per_case": 2130.233502538071,
+      "tokens_reused_per_case": 6920.532994923858,
+      "usd_of_earlier_attempts": 0,
+      "usd_per_case_as_run": 0.006909851015228427,
+      "usd_per_case_nothing_cached": 0.004645394923857868
+    },
+    "C": {
+      "calls_per_case": 4.350253807106599,
+      "cases_run_again": 0,
+      "earlier_attempts": 0,
+      "extra_attempts_inside_the_tool": 0,
+      "failed_calls_repeated": 0,
+      "n_cases_run": 197,
+      "steps_fired": {
+        "invalid_answer_returned": 4,
+        "invalid_step_dropped": 2,
+        "invalid_step_repeated": 12
+      },
+      "tokens_cached_per_case": 23418.81725888325,
+      "tokens_in_per_case": 30829.8730964467,
+      "tokens_out_per_case": 2047.1421319796955,
+      "tokens_reused_per_case": 7402.355329949239,
+      "usd_of_earlier_attempts": 0,
+      "usd_per_case_as_run": 0.005782228121827411,
+      "usd_per_case_nothing_cached": 0.004106558375634518
+    },
+    "D": {
+      "calls_per_case": 4.761421319796955,
+      "cases_run_again": 0,
+      "earlier_attempts": 0,
+      "extra_attempts_inside_the_tool": 0,
+      "failed_calls_repeated": 0,
+      "n_cases_run": 197,
+      "steps_fired": {
+        "invalid_answer_returned": 7,
+        "invalid_step_repeated": 8
+      },
+      "tokens_cached_per_case": 25375.4923857868,
+      "tokens_in_per_case": 36208.9847715736,
+      "tokens_out_per_case": 2286.522842639594,
+      "tokens_reused_per_case": 10823.969543147208,
+      "usd_of_earlier_attempts": 0,
+      "usd_per_case_as_run": 0.006327551878172589,
+      "usd_per_case_nothing_cached": 0.004764159898477158
+    },
+    "E": {
+      "calls_per_case": 6.842639593908629,
+      "cases_run_again": 0,
+      "earlier_attempts": 0,
+      "extra_attempts_inside_the_tool": 0,
+      "failed_calls_repeated": 0,
+      "n_cases_run": 197,
+      "steps_fired": {
+        "answered_at_tool_limit": 25,
+        "invalid_answer_returned": 10,
+        "invalid_step_dropped": 2,
+        "invalid_step_repeated": 20,
+        "quotes_returned": 1,
+        "weighing_returned": 1
+      },
+      "tokens_cached_per_case": 42943.0152284264,
+      "tokens_in_per_case": 56313.14720812183,
+      "tokens_out_per_case": 6068.903553299492,
+      "tokens_reused_per_case": 13356.446700507615,
+      "usd_of_earlier_attempts": 0,
+      "usd_per_case_as_run": 0.011757987817258883,
+      "usd_per_case_nothing_cached": 0.00866576649746193
+    },
+    "E1": {
+      "calls_per_case": 4.6091370558375635,
+      "cases_run_again": 0,
+      "earlier_attempts": 0,
+      "extra_attempts_inside_the_tool": 0,
+      "failed_calls_repeated": 0,
+      "n_cases_run": 197,
+      "steps_fired": {
+        "answered_at_tool_limit": 24,
+        "invalid_answer_returned": 7,
+        "invalid_step_dropped": 3,
+        "invalid_step_repeated": 15
+      },
+      "tokens_cached_per_case": 27158.781725888326,
+      "tokens_in_per_case": 34627.451776649745,
+      "tokens_out_per_case": 2211.4467005076144,
+      "tokens_reused_per_case": 7459.4517766497465,
+      "usd_of_earlier_attempts": 0,
+      "usd_per_case_as_run": 0.006612996040609137,
+      "usd_per_case_nothing_cached": 0.0045684685279187825
+    },
+    "W": {
+      "calls_per_case": 1.015228426395939,
+      "cases_run_again": 0,
+      "earlier_attempts": 0,
+      "extra_attempts_inside_the_tool": 0,
+      "failed_calls_repeated": 0,
+      "n_cases_run": 197,
+      "steps_fired": {
+        "invalid_answer_returned": 3
+      },
+      "tokens_cached_per_case": 98088.60913705584,
+      "tokens_in_per_case": 110483.57868020305,
+      "tokens_out_per_case": 1203.1370558375634,
+      "tokens_reused_per_case": 12392.939086294416,
+      "usd_of_earlier_attempts": 0,
+      "usd_per_case_as_run": 0.07516629426395939,
+      "usd_per_case_nothing_cached": 0.042857142639593906
+    }
+  },
+  "go_ahead": null,
+  "made_with": {
+    "chunk_version": "8e5e8ba56765",
+    "code_version": "b7368cc9819a",
+    "code_versions": [
+      "b7368cc9819a"
+    ],
+    "effort": "medium",
+    "frozen_at_commit": "a97d812",
+    "harness_version": 2,
+    "index_version": "e2b4a2b97561",
+    "model": "claude-haiku-5-5",
+    "prompt_version": "608c85488200",
+    "run_at_commits": [
+      "66a713b"
+    ],
+    "tool_version": "2.1.358"
+  },
+  "main_set": "new",
+  "pauses": [],
+  "per_question": {
+    "q01": {
+      "most_common_answer": 9,
+      "n": 13,
+      "n_agreements": 13,
+      "n_questions": 1,
+      "versions": {
+        "A": {
+          "chose_to_abstain": 0,
+          "correct": 10,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 11,
+          "right_answer_any_citation": 12,
+          "wrong_answer": 1
+        },
+        "A1": {
+          "chose_to_abstain": 0,
+          "correct": 10,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 12,
+          "right_answer_any_citation": 13,
+          "wrong_answer": 0
+        },
+        "B": {
+          "chose_to_abstain": 0,
+          "correct": 12,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 12,
+          "right_answer_any_citation": 13,
+          "wrong_answer": 0
+        },
+        "C": {
+          "chose_to_abstain": 0,
+          "correct": 10,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 11,
+          "right_answer_any_citation": 13,
+          "wrong_answer": 0
+        },
+        "D": {
+          "chose_to_abstain": 0,
+          "correct": 11,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 12,
+          "right_answer_any_citation": 13,
+          "wrong_answer": 0
+        },
+        "E": {
+          "chose_to_abstain": 0,
+          "correct": 11,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 12,
+          "right_answer_any_citation": 13,
+          "wrong_answer": 0
+        },
+        "E1": {
+          "chose_to_abstain": 0,
+          "correct": 11,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 12,
+          "right_answer_any_citation": 13,
+          "wrong_answer": 0
+        },
+        "W": {
+          "chose_to_abstain": 0,
+          "correct": 12,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 13,
+          "right_answer_any_citation": 13,
+          "wrong_answer": 0
+        }
+      }
+    },
+    "q02": {
+      "most_common_answer": 6,
+      "n": 11,
+      "n_agreements": 11,
+      "n_questions": 1,
+      "versions": {
+        "A": {
+          "chose_to_abstain": 4,
+          "correct": 6,
+          "finished": 11,
+          "forced_to_abstain": 0,
+          "passage_shown": 7,
+          "right_answer_any_citation": 7,
+          "wrong_answer": 0
+        },
+        "A1": {
+          "chose_to_abstain": 3,
+          "correct": 6,
+          "finished": 11,
+          "forced_to_abstain": 0,
+          "passage_shown": 7,
+          "right_answer_any_citation": 8,
+          "wrong_answer": 0
+        },
+        "B": {
+          "chose_to_abstain": 0,
+          "correct": 6,
+          "finished": 8,
+          "forced_to_abstain": 0,
+          "passage_shown": 11,
+          "right_answer_any_citation": 8,
+          "wrong_answer": 0
+        },
+        "C": {
+          "chose_to_abstain": 0,
+          "correct": 7,
+          "finished": 9,
+          "forced_to_abstain": 0,
+          "passage_shown": 10,
+          "right_answer_any_citation": 8,
+          "wrong_answer": 1
+        },
+        "D": {
+          "chose_to_abstain": 0,
+          "correct": 7,
+          "finished": 9,
+          "forced_to_abstain": 0,
+          "passage_shown": 10,
+          "right_answer_any_citation": 9,
+          "wrong_answer": 0
+        },
+        "E": {
+          "chose_to_abstain": 0,
+          "correct": 10,
+          "finished": 11,
+          "forced_to_abstain": 0,
+          "passage_shown": 10,
+          "right_answer_any_citation": 11,
+          "wrong_answer": 0
+        },
+        "E1": {
+          "chose_to_abstain": 2,
+          "correct": 7,
+          "finished": 11,
+          "forced_to_abstain": 0,
+          "passage_shown": 10,
+          "right_answer_any_citation": 9,
+          "wrong_answer": 0
+        },
+        "W": {
+          "chose_to_abstain": 1,
+          "correct": 9,
+          "finished": 11,
+          "forced_to_abstain": 0,
+          "passage_shown": 11,
+          "right_answer_any_citation": 10,
+          "wrong_answer": 0
+        }
+      }
+    },
+    "q03": {
+      "most_common_answer": 3,
+      "n": 11,
+      "n_agreements": 11,
+      "n_questions": 1,
+      "versions": {
+        "A": {
+          "chose_to_abstain": 1,
+          "correct": 10,
+          "finished": 11,
+          "forced_to_abstain": 0,
+          "passage_shown": 11,
+          "right_answer_any_citation": 10,
+          "wrong_answer": 0
+        },
+        "A1": {
+          "chose_to_abstain": 0,
+          "correct": 9,
+          "finished": 11,
+          "forced_to_abstain": 0,
+          "passage_shown": 11,
+          "right_answer_any_citation": 11,
+          "wrong_answer": 0
+        },
+        "B": {
+          "chose_to_abstain": 0,
+          "correct": 11,
+          "finished": 11,
+          "forced_to_abstain": 0,
+          "passage_shown": 11,
+          "right_answer_any_citation": 11,
+          "wrong_answer": 0
+        },
+        "C": {
+          "chose_to_abstain": 0,
+          "correct": 10,
+          "finished": 11,
+          "forced_to_abstain": 0,
+          "passage_shown": 11,
+          "right_answer_any_citation": 11,
+          "wrong_answer": 0
+        },
+        "D": {
+          "chose_to_abstain": 0,
+          "correct": 10,
+          "finished": 11,
+          "forced_to_abstain": 0,
+          "passage_shown": 11,
+          "right_answer_any_citation": 11,
+          "wrong_answer": 0
+        },
+        "E": {
+          "chose_to_abstain": 0,
+          "correct": 11,
+          "finished": 11,
+          "forced_to_abstain": 0,
+          "passage_shown": 11,
+          "right_answer_any_citation": 11,
+          "wrong_answer": 0
+        },
+        "E1": {
+          "chose_to_abstain": 0,
+          "correct": 11,
+          "finished": 11,
+          "forced_to_abstain": 0,
+          "passage_shown": 11,
+          "right_answer_any_citation": 11,
+          "wrong_answer": 0
+        },
+        "W": {
+          "chose_to_abstain": 0,
+          "correct": 10,
+          "finished": 11,
+          "forced_to_abstain": 0,
+          "passage_shown": 11,
+          "right_answer_any_citation": 11,
+          "wrong_answer": 0
+        }
+      }
+    },
+    "q04": {
+      "most_common_answer": 8,
+      "n": 13,
+      "n_agreements": 13,
+      "n_questions": 1,
+      "versions": {
+        "A": {
+          "chose_to_abstain": 3,
+          "correct": 6,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 7,
+          "right_answer_any_citation": 9,
+          "wrong_answer": 1
+        },
+        "A1": {
+          "chose_to_abstain": 1,
+          "correct": 12,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 12,
+          "right_answer_any_citation": 12,
+          "wrong_answer": 0
+        },
+        "B": {
+          "chose_to_abstain": 0,
+          "correct": 12,
+          "finished": 12,
+          "forced_to_abstain": 0,
+          "passage_shown": 13,
+          "right_answer_any_citation": 12,
+          "wrong_answer": 0
+        },
+        "C": {
+          "chose_to_abstain": 0,
+          "correct": 13,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 12,
+          "right_answer_any_citation": 13,
+          "wrong_answer": 0
+        },
+        "D": {
+          "chose_to_abstain": 0,
+          "correct": 13,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 13,
+          "right_answer_any_citation": 13,
+          "wrong_answer": 0
+        },
+        "E": {
+          "chose_to_abstain": 0,
+          "correct": 11,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 12,
+          "right_answer_any_citation": 12,
+          "wrong_answer": 1
+        },
+        "E1": {
+          "chose_to_abstain": 0,
+          "correct": 13,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 13,
+          "right_answer_any_citation": 13,
+          "wrong_answer": 0
+        },
+        "W": {
+          "chose_to_abstain": 0,
+          "correct": 13,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 13,
+          "right_answer_any_citation": 13,
+          "wrong_answer": 0
+        }
+      }
+    },
+    "q05": {
+      "most_common_answer": 9,
+      "n": 13,
+      "n_agreements": 13,
+      "n_questions": 1,
+      "versions": {
+        "A": {
+          "chose_to_abstain": 2,
+          "correct": 3,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 10,
+          "right_answer_any_citation": 4,
+          "wrong_answer": 7
+        },
+        "A1": {
+          "chose_to_abstain": 1,
+          "correct": 6,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 12,
+          "right_answer_any_citation": 6,
+          "wrong_answer": 6
+        },
+        "B": {
+          "chose_to_abstain": 1,
+          "correct": 4,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 11,
+          "right_answer_any_citation": 5,
+          "wrong_answer": 7
+        },
+        "C": {
+          "chose_to_abstain": 0,
+          "correct": 6,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 13,
+          "right_answer_any_citation": 6,
+          "wrong_answer": 7
+        },
+        "D": {
+          "chose_to_abstain": 0,
+          "correct": 12,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 13,
+          "right_answer_any_citation": 12,
+          "wrong_answer": 1
+        },
+        "E": {
+          "chose_to_abstain": 0,
+          "correct": 9,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 13,
+          "right_answer_any_citation": 9,
+          "wrong_answer": 4
+        },
+        "E1": {
+          "chose_to_abstain": 0,
+          "correct": 6,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 13,
+          "right_answer_any_citation": 6,
+          "wrong_answer": 7
+        },
+        "W": {
+          "chose_to_abstain": 0,
+          "correct": 8,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 13,
+          "right_answer_any_citation": 8,
+          "wrong_answer": 5
+        }
+      }
+    },
+    "q06": {
+      "most_common_answer": 7,
+      "n": 13,
+      "n_agreements": 13,
+      "n_questions": 1,
+      "versions": {
+        "A": {
+          "chose_to_abstain": 0,
+          "correct": 5,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 11,
+          "right_answer_any_citation": 9,
+          "wrong_answer": 4
+        },
+        "A1": {
+          "chose_to_abstain": 1,
+          "correct": 11,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 13,
+          "right_answer_any_citation": 11,
+          "wrong_answer": 1
+        },
+        "B": {
+          "chose_to_abstain": 0,
+          "correct": 8,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 11,
+          "right_answer_any_citation": 9,
+          "wrong_answer": 4
+        },
+        "C": {
+          "chose_to_abstain": 0,
+          "correct": 8,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 12,
+          "right_answer_any_citation": 9,
+          "wrong_answer": 4
+        },
+        "D": {
+          "chose_to_abstain": 0,
+          "correct": 11,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 13,
+          "right_answer_any_citation": 11,
+          "wrong_answer": 2
+        },
+        "E": {
+          "chose_to_abstain": 0,
+          "correct": 13,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 13,
+          "right_answer_any_citation": 13,
+          "wrong_answer": 0
+        },
+        "E1": {
+          "chose_to_abstain": 0,
+          "correct": 11,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 12,
+          "right_answer_any_citation": 11,
+          "wrong_answer": 2
+        },
+        "W": {
+          "chose_to_abstain": 0,
+          "correct": 11,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 13,
+          "right_answer_any_citation": 11,
+          "wrong_answer": 2
+        }
+      }
+    },
+    "q07": {
+      "most_common_answer": 7,
+      "n": 13,
+      "n_agreements": 13,
+      "n_questions": 1,
+      "versions": {
+        "A": {
+          "chose_to_abstain": 1,
+          "correct": 10,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 13,
+          "right_answer_any_citation": 10,
+          "wrong_answer": 2
+        },
+        "A1": {
+          "chose_to_abstain": 1,
+          "correct": 12,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 12,
+          "right_answer_any_citation": 12,
+          "wrong_answer": 0
+        },
+        "B": {
+          "chose_to_abstain": 0,
+          "correct": 11,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 13,
+          "right_answer_any_citation": 11,
+          "wrong_answer": 2
+        },
+        "C": {
+          "chose_to_abstain": 0,
+          "correct": 10,
+          "finished": 12,
+          "forced_to_abstain": 0,
+          "passage_shown": 13,
+          "right_answer_any_citation": 10,
+          "wrong_answer": 2
+        },
+        "D": {
+          "chose_to_abstain": 0,
+          "correct": 9,
+          "finished": 11,
+          "forced_to_abstain": 0,
+          "passage_shown": 13,
+          "right_answer_any_citation": 9,
+          "wrong_answer": 2
+        },
+        "E": {
+          "chose_to_abstain": 0,
+          "correct": 12,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 13,
+          "right_answer_any_citation": 12,
+          "wrong_answer": 1
+        },
+        "E1": {
+          "chose_to_abstain": 0,
+          "correct": 10,
+          "finished": 13,
+          "forced_to_abstain": 1,
+          "passage_shown": 13,
+          "right_answer_any_citation": 10,
+          "wrong_answer": 2
+        },
+        "W": {
+          "chose_to_abstain": 0,
+          "correct": 9,
+          "finished": 12,
+          "forced_to_abstain": 0,
+          "passage_shown": 13,
+          "right_answer_any_citation": 10,
+          "wrong_answer": 2
+        }
+      }
+    },
+    "q08": {
+      "most_common_answer": 5,
+      "n": 8,
+      "n_agreements": 8,
+      "n_questions": 1,
+      "versions": {
+        "A": {
+          "chose_to_abstain": 3,
+          "correct": 3,
+          "finished": 8,
+          "forced_to_abstain": 0,
+          "passage_shown": 7,
+          "right_answer_any_citation": 4,
+          "wrong_answer": 1
+        },
+        "A1": {
+          "chose_to_abstain": 1,
+          "correct": 7,
+          "finished": 8,
+          "forced_to_abstain": 0,
+          "passage_shown": 8,
+          "right_answer_any_citation": 7,
+          "wrong_answer": 0
+        },
+        "B": {
+          "chose_to_abstain": 0,
+          "correct": 7,
+          "finished": 8,
+          "forced_to_abstain": 0,
+          "passage_shown": 8,
+          "right_answer_any_citation": 7,
+          "wrong_answer": 1
+        },
+        "C": {
+          "chose_to_abstain": 0,
+          "correct": 7,
+          "finished": 8,
+          "forced_to_abstain": 0,
+          "passage_shown": 8,
+          "right_answer_any_citation": 7,
+          "wrong_answer": 1
+        },
+        "D": {
+          "chose_to_abstain": 0,
+          "correct": 8,
+          "finished": 8,
+          "forced_to_abstain": 0,
+          "passage_shown": 8,
+          "right_answer_any_citation": 8,
+          "wrong_answer": 0
+        },
+        "E": {
+          "chose_to_abstain": 0,
+          "correct": 7,
+          "finished": 8,
+          "forced_to_abstain": 0,
+          "passage_shown": 8,
+          "right_answer_any_citation": 7,
+          "wrong_answer": 1
+        },
+        "E1": {
+          "chose_to_abstain": 0,
+          "correct": 7,
+          "finished": 8,
+          "forced_to_abstain": 0,
+          "passage_shown": 8,
+          "right_answer_any_citation": 7,
+          "wrong_answer": 1
+        },
+        "W": {
+          "chose_to_abstain": 0,
+          "correct": 8,
+          "finished": 8,
+          "forced_to_abstain": 0,
+          "passage_shown": 8,
+          "right_answer_any_citation": 8,
+          "wrong_answer": 0
+        }
+      }
+    },
+    "q09": {
+      "most_common_answer": 9,
+      "n": 13,
+      "n_agreements": 13,
+      "n_questions": 1,
+      "versions": {
+        "A": {
+          "chose_to_abstain": 0,
+          "correct": 9,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 13,
+          "right_answer_any_citation": 9,
+          "wrong_answer": 4
+        },
+        "A1": {
+          "chose_to_abstain": 0,
+          "correct": 7,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 13,
+          "right_answer_any_citation": 10,
+          "wrong_answer": 3
+        },
+        "B": {
+          "chose_to_abstain": 0,
+          "correct": 8,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 13,
+          "right_answer_any_citation": 9,
+          "wrong_answer": 4
+        },
+        "C": {
+          "chose_to_abstain": 0,
+          "correct": 7,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 13,
+          "right_answer_any_citation": 8,
+          "wrong_answer": 5
+        },
+        "D": {
+          "chose_to_abstain": 0,
+          "correct": 6,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 13,
+          "right_answer_any_citation": 10,
+          "wrong_answer": 3
+        },
+        "E": {
+          "chose_to_abstain": 0,
+          "correct": 7,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 13,
+          "right_answer_any_citation": 9,
+          "wrong_answer": 4
+        },
+        "E1": {
+          "chose_to_abstain": 0,
+          "correct": 9,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 13,
+          "right_answer_any_citation": 9,
+          "wrong_answer": 4
+        },
+        "W": {
+          "chose_to_abstain": 0,
+          "correct": 7,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 13,
+          "right_answer_any_citation": 9,
+          "wrong_answer": 4
+        }
+      }
+    },
+    "q10": {
+      "most_common_answer": 3,
+      "n": 9,
+      "n_agreements": 9,
+      "n_questions": 1,
+      "versions": {
+        "A": {
+          "chose_to_abstain": 0,
+          "correct": 9,
+          "finished": 9,
+          "forced_to_abstain": 0,
+          "passage_shown": 9,
+          "right_answer_any_citation": 9,
+          "wrong_answer": 0
+        },
+        "A1": {
+          "chose_to_abstain": 0,
+          "correct": 9,
+          "finished": 9,
+          "forced_to_abstain": 0,
+          "passage_shown": 9,
+          "right_answer_any_citation": 9,
+          "wrong_answer": 0
+        },
+        "B": {
+          "chose_to_abstain": 0,
+          "correct": 9,
+          "finished": 9,
+          "forced_to_abstain": 0,
+          "passage_shown": 9,
+          "right_answer_any_citation": 9,
+          "wrong_answer": 0
+        },
+        "C": {
+          "chose_to_abstain": 0,
+          "correct": 9,
+          "finished": 9,
+          "forced_to_abstain": 0,
+          "passage_shown": 9,
+          "right_answer_any_citation": 9,
+          "wrong_answer": 0
+        },
+        "D": {
+          "chose_to_abstain": 0,
+          "correct": 8,
+          "finished": 9,
+          "forced_to_abstain": 0,
+          "passage_shown": 9,
+          "right_answer_any_citation": 9,
+          "wrong_answer": 0
+        },
+        "E": {
+          "chose_to_abstain": 0,
+          "correct": 8,
+          "finished": 9,
+          "forced_to_abstain": 0,
+          "passage_shown": 8,
+          "right_answer_any_citation": 8,
+          "wrong_answer": 1
+        },
+        "E1": {
+          "chose_to_abstain": 0,
+          "correct": 9,
+          "finished": 9,
+          "forced_to_abstain": 0,
+          "passage_shown": 9,
+          "right_answer_any_citation": 9,
+          "wrong_answer": 0
+        },
+        "W": {
+          "chose_to_abstain": 0,
+          "correct": 9,
+          "finished": 9,
+          "forced_to_abstain": 0,
+          "passage_shown": 9,
+          "right_answer_any_citation": 9,
+          "wrong_answer": 0
+        }
+      }
+    },
+    "q11": {
+      "most_common_answer": 7,
+      "n": 13,
+      "n_agreements": 13,
+      "n_questions": 1,
+      "versions": {
+        "A": {
+          "chose_to_abstain": 4,
+          "correct": 5,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 9,
+          "right_answer_any_citation": 5,
+          "wrong_answer": 4
+        },
+        "A1": {
+          "chose_to_abstain": 2,
+          "correct": 8,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 11,
+          "right_answer_any_citation": 8,
+          "wrong_answer": 3
+        },
+        "B": {
+          "chose_to_abstain": 0,
+          "correct": 12,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 13,
+          "right_answer_any_citation": 12,
+          "wrong_answer": 1
+        },
+        "C": {
+          "chose_to_abstain": 0,
+          "correct": 13,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 13,
+          "right_answer_any_citation": 13,
+          "wrong_answer": 0
+        },
+        "D": {
+          "chose_to_abstain": 0,
+          "correct": 13,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 13,
+          "right_answer_any_citation": 13,
+          "wrong_answer": 0
+        },
+        "E": {
+          "chose_to_abstain": 0,
+          "correct": 13,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 13,
+          "right_answer_any_citation": 13,
+          "wrong_answer": 0
+        },
+        "E1": {
+          "chose_to_abstain": 0,
+          "correct": 13,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 13,
+          "right_answer_any_citation": 13,
+          "wrong_answer": 0
+        },
+        "W": {
+          "chose_to_abstain": 0,
+          "correct": 13,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 13,
+          "right_answer_any_citation": 13,
+          "wrong_answer": 0
+        }
+      }
+    },
+    "q12": {
+      "most_common_answer": 4,
+      "n": 13,
+      "n_agreements": 13,
+      "n_questions": 1,
+      "versions": {
+        "A": {
+          "chose_to_abstain": 0,
+          "correct": 8,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 9,
+          "right_answer_any_citation": 11,
+          "wrong_answer": 2
+        },
+        "A1": {
+          "chose_to_abstain": 0,
+          "correct": 8,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 9,
+          "right_answer_any_citation": 11,
+          "wrong_answer": 2
+        },
+        "B": {
+          "chose_to_abstain": 0,
+          "correct": 9,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 11,
+          "right_answer_any_citation": 11,
+          "wrong_answer": 2
+        },
+        "C": {
+          "chose_to_abstain": 0,
+          "correct": 9,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 11,
+          "right_answer_any_citation": 11,
+          "wrong_answer": 2
+        },
+        "D": {
+          "chose_to_abstain": 0,
+          "correct": 9,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 11,
+          "right_answer_any_citation": 11,
+          "wrong_answer": 2
+        },
+        "E": {
+          "chose_to_abstain": 0,
+          "correct": 11,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 12,
+          "right_answer_any_citation": 12,
+          "wrong_answer": 1
+        },
+        "E1": {
+          "chose_to_abstain": 0,
+          "correct": 10,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 11,
+          "right_answer_any_citation": 12,
+          "wrong_answer": 1
+        },
+        "W": {
+          "chose_to_abstain": 0,
+          "correct": 10,
+          "finished": 13,
+          "forced_to_abstain": 0,
+          "passage_shown": 13,
+          "right_answer_any_citation": 11,
+          "wrong_answer": 2
+        }
+      }
+    }
+  },
+  "preview": false,
+  "price_by_length": {
+    "over_limit": {
+      "n_cases": 121,
+      "usd_per_case_nothing_cached": {
+        "E": 0.008327601652892562,
+        "W": 0.06351055371900827
+      }
+    },
+    "up_to_limit": {
+      "n_cases": 76,
+      "usd_per_case_nothing_cached": {
+        "E": 0.00920416052631579,
+        "W": 0.009974738157894738
+      }
+    }
+  },
+  "sets": {
+    "all": {
+      "most_common_answer": 77,
+      "n": 167,
+      "n_agreements": 15,
+      "n_questions": 12,
+      "versions": {
+        "A": {
+          "chose_to_abstain": 21,
+          "correct": 102,
+          "finished": 166,
+          "forced_to_abstain": 0,
+          "passage_shown": 138,
+          "right_answer_any_citation": 117,
+          "wrong_answer": 28
+        },
+        "A1": {
+          "chose_to_abstain": 14,
+          "correct": 122,
+          "finished": 166,
+          "forced_to_abstain": 0,
+          "passage_shown": 151,
+          "right_answer_any_citation": 135,
+          "wrong_answer": 17
+        },
+        "B": {
+          "chose_to_abstain": 1,
+          "correct": 128,
+          "finished": 161,
+          "forced_to_abstain": 0,
+          "passage_shown": 160,
+          "right_answer_any_citation": 136,
+          "wrong_answer": 24
+        },
+        "C": {
+          "chose_to_abstain": 0,
+          "correct": 130,
+          "finished": 164,
+          "forced_to_abstain": 0,
+          "passage_shown": 158,
+          "right_answer_any_citation": 140,
+          "wrong_answer": 24
+        },
+        "D": {
+          "chose_to_abstain": 0,
+          "correct": 138,
+          "finished": 162,
+          "forced_to_abstain": 0,
+          "passage_shown": 162,
+          "right_answer_any_citation": 151,
+          "wrong_answer": 11
+        },
+        "E": {
+          "chose_to_abstain": 0,
+          "correct": 140,
+          "finished": 167,
+          "forced_to_abstain": 0,
+          "passage_shown": 162,
+          "right_answer_any_citation": 148,
+          "wrong_answer": 19
+        },
+        "E1": {
+          "chose_to_abstain": 2,
+          "correct": 138,
+          "finished": 167,
+          "forced_to_abstain": 2,
+          "passage_shown": 162,
+          "right_answer_any_citation": 144,
+          "wrong_answer": 19
+        },
+        "W": {
+          "chose_to_abstain": 1,
+          "correct": 140,
+          "finished": 165,
+          "forced_to_abstain": 0,
+          "passage_shown": 167,
+          "right_answer_any_citation": 147,
+          "wrong_answer": 17
+        }
+      }
+    },
+    "new": {
+      "most_common_answer": 77,
+      "n": 143,
+      "n_agreements": 15,
+      "n_questions": 12,
+      "versions": {
+        "A": {
+          "chose_to_abstain": 18,
+          "correct": 84,
+          "finished": 143,
+          "forced_to_abstain": 0,
+          "passage_shown": 117,
+          "right_answer_any_citation": 99,
+          "wrong_answer": 26
+        },
+        "A1": {
+          "chose_to_abstain": 10,
+          "correct": 105,
+          "finished": 143,
+          "forced_to_abstain": 0,
+          "passage_shown": 129,
+          "right_answer_any_citation": 118,
+          "wrong_answer": 15
+        },
+        "B": {
+          "chose_to_abstain": 1,
+          "correct": 109,
+          "finished": 139,
+          "forced_to_abstain": 0,
+          "passage_shown": 136,
+          "right_answer_any_citation": 117,
+          "wrong_answer": 21
+        },
+        "C": {
+          "chose_to_abstain": 0,
+          "correct": 109,
+          "finished": 140,
+          "forced_to_abstain": 0,
+          "passage_shown": 136,
+          "right_answer_any_citation": 118,
+          "wrong_answer": 22
+        },
+        "D": {
+          "chose_to_abstain": 0,
+          "correct": 117,
+          "finished": 139,
+          "forced_to_abstain": 0,
+          "passage_shown": 139,
+          "right_answer_any_citation": 129,
+          "wrong_answer": 10
+        },
+        "E": {
+          "chose_to_abstain": 0,
+          "correct": 123,
+          "finished": 143,
+          "forced_to_abstain": 0,
+          "passage_shown": 138,
+          "right_answer_any_citation": 130,
+          "wrong_answer": 13
+        },
+        "E1": {
+          "chose_to_abstain": 2,
+          "correct": 117,
+          "finished": 143,
+          "forced_to_abstain": 1,
+          "passage_shown": 138,
+          "right_answer_any_citation": 123,
+          "wrong_answer": 17
+        },
+        "W": {
+          "chose_to_abstain": 1,
+          "correct": 119,
+          "finished": 142,
+          "forced_to_abstain": 0,
+          "passage_shown": 143,
+          "right_answer_any_citation": 126,
+          "wrong_answer": 15
+        }
+      }
+    },
+    "used_earlier": {
+      "most_common_answer": 0,
+      "n": 24,
+      "n_agreements": 11,
+      "n_questions": 12,
+      "versions": {
+        "A": {
+          "chose_to_abstain": 3,
+          "correct": 18,
+          "finished": 23,
+          "forced_to_abstain": 0,
+          "passage_shown": 21,
+          "right_answer_any_citation": 18,
+          "wrong_answer": 2
+        },
+        "A1": {
+          "chose_to_abstain": 4,
+          "correct": 17,
+          "finished": 23,
+          "forced_to_abstain": 0,
+          "passage_shown": 22,
+          "right_answer_any_citation": 17,
+          "wrong_answer": 2
+        },
+        "B": {
+          "chose_to_abstain": 0,
+          "correct": 19,
+          "finished": 22,
+          "forced_to_abstain": 0,
+          "passage_shown": 24,
+          "right_answer_any_citation": 19,
+          "wrong_answer": 3
+        },
+        "C": {
+          "chose_to_abstain": 0,
+          "correct": 21,
+          "finished": 24,
+          "forced_to_abstain": 0,
+          "passage_shown": 22,
+          "right_answer_any_citation": 22,
+          "wrong_answer": 2
+        },
+        "D": {
+          "chose_to_abstain": 0,
+          "correct": 21,
+          "finished": 23,
+          "forced_to_abstain": 0,
+          "passage_shown": 23,
+          "right_answer_any_citation": 22,
+          "wrong_answer": 1
+        },
+        "E": {
+          "chose_to_abstain": 0,
+          "correct": 17,
+          "finished": 24,
+          "forced_to_abstain": 0,
+          "passage_shown": 24,
+          "right_answer_any_citation": 18,
+          "wrong_answer": 6
+        },
+        "E1": {
+          "chose_to_abstain": 0,
+          "correct": 21,
+          "finished": 24,
+          "forced_to_abstain": 1,
+          "passage_shown": 24,
+          "right_answer_any_citation": 21,
+          "wrong_answer": 2
+        },
+        "W": {
+          "chose_to_abstain": 0,
+          "correct": 21,
+          "finished": 23,
+          "forced_to_abstain": 0,
+          "passage_shown": 24,
+          "right_answer_any_citation": 21,
+          "wrong_answer": 2
+        }
+      }
+    }
+  },
+  "stage": "test",
+  "steps_of_the_weighing_agent": {
+    "all": {
+      "ahead_of_one_search": {
+        "draft": [
+          "contract_103__q01",
+          "contract_128__q03",
+          "contract_128__q04",
+          "contract_128__q06",
+          "contract_128__q11",
+          "contract_144__q11",
+          "contract_14__q11",
+          "contract_32__q04",
+          "contract_32__q09",
+          "contract_32__q11",
+          "contract_39__q02",
+          "contract_39__q05",
+          "contract_39__q11",
+          "contract_4__q11",
+          "contract_6__q12",
+          "contract_75__q06",
+          "contract_75__q08",
+          "contract_7__q05",
+          "contract_7__q07",
+          "contract_8__q12",
+          "contract_99__q12"
+        ],
+        "repair": [
+          "contract_103__q03",
+          "contract_8__q07"
+        ],
+        "weighing": [
+          "contract_128__q02",
+          "contract_4__q02",
+          "contract_4__q05",
+          "contract_6__q02",
+          "contract_8__q05"
+        ]
+      },
+      "behind_one_search": {
+        "draft": [
+          "contract_32__q05",
+          "contract_75__q04",
+          "contract_77__q10"
+        ],
+        "repair": [],
+        "weighing": [
+          "contract_103__q07",
+          "contract_103__q10",
+          "contract_144__q08",
+          "contract_14__q10",
+          "contract_39__q09",
+          "contract_77__q04",
+          "contract_8__q09"
+        ]
+      },
+      "cases": {
+        "contract_103__q01": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_103__q02": {
+          "correct_after_weighing": false,
+          "decided_by": "draft",
+          "draft_correct": false,
+          "final_outcome": "wrong_answer"
+        },
+        "contract_103__q03": {
+          "correct_after_weighing": false,
+          "decided_by": "repair",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_103__q04": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_103__q05": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_103__q06": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_103__q07": {
+          "correct_after_weighing": false,
+          "decided_by": "weighing",
+          "draft_correct": true,
+          "final_outcome": "wrong_answer"
+        },
+        "contract_103__q08": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_103__q09": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_103__q10": {
+          "correct_after_weighing": false,
+          "decided_by": "weighing",
+          "draft_correct": true,
+          "final_outcome": "right_answer_bad_citation"
+        },
+        "contract_103__q11": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_103__q12": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_128__q01": {
+          "correct_after_weighing": true,
+          "decided_by": "weighing",
+          "draft_correct": false,
+          "final_outcome": "correct"
+        },
+        "contract_128__q02": {
+          "correct_after_weighing": true,
+          "decided_by": "weighing",
+          "draft_correct": false,
+          "final_outcome": "correct"
+        },
+        "contract_128__q03": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_128__q04": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_128__q05": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_128__q06": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_128__q07": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_128__q08": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_128__q09": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_128__q10": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_128__q11": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_128__q12": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_144__q01": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_144__q02": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_144__q03": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_144__q04": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_144__q05": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_144__q06": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_144__q07": {
+          "correct_after_weighing": false,
+          "decided_by": "repair",
+          "draft_correct": false,
+          "final_outcome": "correct"
+        },
+        "contract_144__q08": {
+          "correct_after_weighing": false,
+          "decided_by": "weighing",
+          "draft_correct": true,
+          "final_outcome": "wrong_answer"
+        },
+        "contract_144__q09": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_144__q10": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_144__q11": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_144__q12": {
+          "correct_after_weighing": true,
+          "decided_by": "weighing",
+          "draft_correct": false,
+          "final_outcome": "correct"
+        },
+        "contract_14__q01": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_14__q02": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_14__q03": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_14__q04": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_14__q05": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_14__q06": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_14__q07": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_14__q09": {
+          "correct_after_weighing": false,
+          "decided_by": "weighing",
+          "draft_correct": true,
+          "final_outcome": "right_answer_bad_citation"
+        },
+        "contract_14__q10": {
+          "correct_after_weighing": false,
+          "decided_by": "weighing",
+          "draft_correct": true,
+          "final_outcome": "wrong_answer"
+        },
+        "contract_14__q11": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_14__q12": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_31__q01": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_31__q02": {
+          "correct_after_weighing": false,
+          "decided_by": "draft",
+          "draft_correct": false,
+          "final_outcome": "right_answer_bad_citation"
+        },
+        "contract_31__q03": {
+          "correct_after_weighing": false,
+          "decided_by": "repair",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_31__q04": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_31__q05": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_31__q06": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_31__q07": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_31__q08": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_31__q09": {
+          "correct_after_weighing": false,
+          "decided_by": "draft",
+          "draft_correct": false,
+          "final_outcome": "wrong_answer"
+        },
+        "contract_31__q10": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_31__q11": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_31__q12": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_32__q01": {
+          "correct_after_weighing": false,
+          "decided_by": "draft",
+          "draft_correct": false,
+          "final_outcome": "right_answer_bad_citation"
+        },
+        "contract_32__q03": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_32__q04": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_32__q05": {
+          "correct_after_weighing": false,
+          "decided_by": "draft",
+          "draft_correct": false,
+          "final_outcome": "wrong_answer"
+        },
+        "contract_32__q06": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_32__q07": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_32__q08": {
+          "correct_after_weighing": false,
+          "decided_by": "weighing",
+          "draft_correct": true,
+          "final_outcome": "wrong_answer"
+        },
+        "contract_32__q09": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_32__q11": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_32__q12": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_39__q01": {
+          "correct_after_weighing": false,
+          "decided_by": "draft",
+          "draft_correct": false,
+          "final_outcome": "wrong_answer"
+        },
+        "contract_39__q02": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_39__q04": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_39__q05": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_39__q06": {
+          "correct_after_weighing": false,
+          "decided_by": "repair",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_39__q07": {
+          "correct_after_weighing": true,
+          "decided_by": "weighing",
+          "draft_correct": false,
+          "final_outcome": "correct"
+        },
+        "contract_39__q09": {
+          "correct_after_weighing": false,
+          "decided_by": "weighing",
+          "draft_correct": true,
+          "final_outcome": "wrong_answer"
+        },
+        "contract_39__q10": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_39__q11": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_39__q12": {
+          "correct_after_weighing": false,
+          "decided_by": "draft",
+          "draft_correct": false,
+          "final_outcome": "wrong_answer"
+        },
+        "contract_4__q01": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_4__q02": {
+          "correct_after_weighing": true,
+          "decided_by": "weighing",
+          "draft_correct": false,
+          "final_outcome": "correct"
+        },
+        "contract_4__q03": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_4__q04": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_4__q05": {
+          "correct_after_weighing": true,
+          "decided_by": "weighing",
+          "draft_correct": false,
+          "final_outcome": "correct"
+        },
+        "contract_4__q06": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_4__q07": {
+          "correct_after_weighing": false,
+          "decided_by": "repair",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_4__q08": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_4__q09": {
+          "correct_after_weighing": false,
+          "decided_by": "weighing",
+          "draft_correct": true,
+          "final_outcome": "wrong_answer"
+        },
+        "contract_4__q11": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_4__q12": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_67__q01": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_67__q02": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_67__q03": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_67__q04": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_67__q05": {
+          "correct_after_weighing": false,
+          "decided_by": "draft",
+          "draft_correct": false,
+          "final_outcome": "wrong_answer"
+        },
+        "contract_67__q06": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_67__q07": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_67__q08": {
+          "correct_after_weighing": true,
+          "decided_by": "weighing",
+          "draft_correct": false,
+          "final_outcome": "correct"
+        },
+        "contract_67__q09": {
+          "correct_after_weighing": false,
+          "decided_by": "draft",
+          "draft_correct": false,
+          "final_outcome": "wrong_answer"
+        },
+        "contract_67__q10": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_67__q11": {
+          "correct_after_weighing": false,
+          "decided_by": "repair",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_67__q12": {
+          "correct_after_weighing": false,
+          "decided_by": "draft",
+          "draft_correct": false,
+          "final_outcome": "right_answer_bad_citation"
+        },
+        "contract_6__q01": {
+          "correct_after_weighing": false,
+          "decided_by": "weighing",
+          "draft_correct": true,
+          "final_outcome": "right_answer_bad_citation"
+        },
+        "contract_6__q02": {
+          "correct_after_weighing": true,
+          "decided_by": "weighing",
+          "draft_correct": false,
+          "final_outcome": "correct"
+        },
+        "contract_6__q04": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_6__q05": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_6__q06": {
+          "correct_after_weighing": false,
+          "decided_by": "draft",
+          "draft_correct": false,
+          "final_outcome": "wrong_answer"
+        },
+        "contract_6__q07": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_6__q09": {
+          "correct_after_weighing": false,
+          "decided_by": "draft",
+          "draft_correct": false,
+          "final_outcome": "wrong_answer"
+        },
+        "contract_6__q10": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_6__q11": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_6__q12": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_75__q01": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_75__q02": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_75__q03": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_75__q04": {
+          "correct_after_weighing": false,
+          "decided_by": "draft",
+          "draft_correct": false,
+          "final_outcome": "right_answer_bad_citation"
+        },
+        "contract_75__q05": {
+          "correct_after_weighing": false,
+          "decided_by": "draft",
+          "draft_correct": false,
+          "final_outcome": "wrong_answer"
+        },
+        "contract_75__q06": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_75__q07": {
+          "correct_after_weighing": true,
+          "decided_by": "weighing",
+          "draft_correct": false,
+          "final_outcome": "correct"
+        },
+        "contract_75__q08": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_75__q09": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_75__q10": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_75__q11": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_75__q12": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_77__q01": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_77__q02": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_77__q03": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_77__q04": {
+          "correct_after_weighing": false,
+          "decided_by": "weighing",
+          "draft_correct": true,
+          "final_outcome": "wrong_answer"
+        },
+        "contract_77__q05": {
+          "correct_after_weighing": false,
+          "decided_by": "draft",
+          "draft_correct": false,
+          "final_outcome": "wrong_answer"
+        },
+        "contract_77__q06": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_77__q07": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_77__q09": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_77__q10": {
+          "correct_after_weighing": false,
+          "decided_by": "draft",
+          "draft_correct": false,
+          "final_outcome": "wrong_answer"
+        },
+        "contract_77__q11": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_77__q12": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_7__q01": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_7__q03": {
+          "correct_after_weighing": true,
+          "decided_by": "weighing",
+          "draft_correct": false,
+          "final_outcome": "correct"
+        },
+        "contract_7__q04": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_7__q05": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_7__q06": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_7__q07": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_7__q08": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_7__q09": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_7__q11": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_7__q12": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_8__q01": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_8__q02": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_8__q03": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_8__q04": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_8__q05": {
+          "correct_after_weighing": true,
+          "decided_by": "weighing",
+          "draft_correct": false,
+          "final_outcome": "correct"
+        },
+        "contract_8__q06": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_8__q07": {
+          "correct_after_weighing": false,
+          "decided_by": "repair",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_8__q09": {
+          "correct_after_weighing": false,
+          "decided_by": "weighing",
+          "draft_correct": true,
+          "final_outcome": "right_answer_bad_citation"
+        },
+        "contract_8__q11": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_8__q12": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_99__q01": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_99__q02": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_99__q03": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_99__q04": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_99__q05": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_99__q06": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_99__q07": {
+          "correct_after_weighing": false,
+          "decided_by": "repair",
+          "draft_correct": false,
+          "final_outcome": "correct"
+        },
+        "contract_99__q08": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_99__q09": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_99__q10": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_99__q11": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_99__q12": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        }
+      },
+      "correct_after": {
+        "draft": 138,
+        "repair": 140,
+        "weighing": 132
+      },
+      "different_answer_after_weighing": {
+        "became_right": 7,
+        "became_wrong": 6,
+        "still_wrong": 0
+      },
+      "gained": {
+        "repair": [
+          "contract_103__q03",
+          "contract_144__q07",
+          "contract_31__q03",
+          "contract_39__q06",
+          "contract_4__q07",
+          "contract_67__q11",
+          "contract_8__q07",
+          "contract_99__q07"
+        ],
+        "weighing": [
+          "contract_128__q01",
+          "contract_128__q02",
+          "contract_144__q12",
+          "contract_39__q07",
+          "contract_4__q02",
+          "contract_4__q05",
+          "contract_67__q08",
+          "contract_6__q02",
+          "contract_75__q07",
+          "contract_7__q03",
+          "contract_8__q05"
+        ]
+      },
+      "lost": {
+        "repair": [],
+        "weighing": [
+          "contract_103__q03",
+          "contract_103__q07",
+          "contract_103__q10",
+          "contract_144__q08",
+          "contract_14__q09",
+          "contract_14__q10",
+          "contract_31__q03",
+          "contract_32__q08",
+          "contract_39__q06",
+          "contract_39__q09",
+          "contract_4__q07",
+          "contract_4__q09",
+          "contract_67__q11",
+          "contract_6__q01",
+          "contract_77__q04",
+          "contract_8__q07",
+          "contract_8__q09"
+        ]
+      },
+      "n": 167,
+      "of_these_by_an_unusable_answer": {
+        "gained_by_repair": [
+          "contract_144__q07",
+          "contract_31__q03",
+          "contract_39__q06",
+          "contract_4__q07",
+          "contract_67__q11",
+          "contract_8__q07",
+          "contract_99__q07"
+        ],
+        "gained_by_weighing": [
+          "contract_39__q07",
+          "contract_6__q02"
+        ],
+        "lost_by_weighing": [
+          "contract_144__q08",
+          "contract_31__q03",
+          "contract_39__q06",
+          "contract_4__q07",
+          "contract_67__q11",
+          "contract_8__q07"
+        ]
+      },
+      "stopped_before_an_answer_after_weighing": 0
+    },
+    "new": {
+      "ahead_of_one_search": {
+        "draft": [
+          "contract_103__q01",
+          "contract_128__q03",
+          "contract_128__q04",
+          "contract_128__q06",
+          "contract_128__q11",
+          "contract_144__q11",
+          "contract_14__q11",
+          "contract_32__q09",
+          "contract_32__q11",
+          "contract_39__q02",
+          "contract_39__q05",
+          "contract_4__q11",
+          "contract_6__q12",
+          "contract_75__q06",
+          "contract_75__q08",
+          "contract_7__q05",
+          "contract_8__q12",
+          "contract_99__q12"
+        ],
+        "repair": [
+          "contract_103__q03",
+          "contract_8__q07"
+        ],
+        "weighing": [
+          "contract_128__q02",
+          "contract_4__q02",
+          "contract_4__q05",
+          "contract_6__q02",
+          "contract_8__q05"
+        ]
+      },
+      "behind_one_search": {
+        "draft": [
+          "contract_32__q05",
+          "contract_75__q04",
+          "contract_77__q10"
+        ],
+        "repair": [],
+        "weighing": [
+          "contract_103__q07",
+          "contract_144__q08",
+          "contract_77__q04",
+          "contract_8__q09"
+        ]
+      },
+      "cases": {
+        "contract_103__q01": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_103__q03": {
+          "correct_after_weighing": false,
+          "decided_by": "repair",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_103__q04": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_103__q05": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_103__q06": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_103__q07": {
+          "correct_after_weighing": false,
+          "decided_by": "weighing",
+          "draft_correct": true,
+          "final_outcome": "wrong_answer"
+        },
+        "contract_103__q09": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_103__q11": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_103__q12": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_128__q01": {
+          "correct_after_weighing": true,
+          "decided_by": "weighing",
+          "draft_correct": false,
+          "final_outcome": "correct"
+        },
+        "contract_128__q02": {
+          "correct_after_weighing": true,
+          "decided_by": "weighing",
+          "draft_correct": false,
+          "final_outcome": "correct"
+        },
+        "contract_128__q03": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_128__q04": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_128__q06": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_128__q07": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_128__q08": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_128__q09": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_128__q10": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_128__q11": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_128__q12": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_144__q01": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_144__q02": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_144__q03": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_144__q04": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_144__q06": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_144__q07": {
+          "correct_after_weighing": false,
+          "decided_by": "repair",
+          "draft_correct": false,
+          "final_outcome": "correct"
+        },
+        "contract_144__q08": {
+          "correct_after_weighing": false,
+          "decided_by": "weighing",
+          "draft_correct": true,
+          "final_outcome": "wrong_answer"
+        },
+        "contract_144__q10": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_144__q11": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_144__q12": {
+          "correct_after_weighing": true,
+          "decided_by": "weighing",
+          "draft_correct": false,
+          "final_outcome": "correct"
+        },
+        "contract_14__q01": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_14__q03": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_14__q04": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_14__q05": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_14__q06": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_14__q07": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_14__q09": {
+          "correct_after_weighing": false,
+          "decided_by": "weighing",
+          "draft_correct": true,
+          "final_outcome": "right_answer_bad_citation"
+        },
+        "contract_14__q11": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_14__q12": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_31__q01": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_31__q02": {
+          "correct_after_weighing": false,
+          "decided_by": "draft",
+          "draft_correct": false,
+          "final_outcome": "right_answer_bad_citation"
+        },
+        "contract_31__q03": {
+          "correct_after_weighing": false,
+          "decided_by": "repair",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_31__q04": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_31__q05": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_31__q06": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_31__q07": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_31__q08": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_31__q09": {
+          "correct_after_weighing": false,
+          "decided_by": "draft",
+          "draft_correct": false,
+          "final_outcome": "wrong_answer"
+        },
+        "contract_31__q10": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_31__q11": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_31__q12": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_32__q01": {
+          "correct_after_weighing": false,
+          "decided_by": "draft",
+          "draft_correct": false,
+          "final_outcome": "right_answer_bad_citation"
+        },
+        "contract_32__q05": {
+          "correct_after_weighing": false,
+          "decided_by": "draft",
+          "draft_correct": false,
+          "final_outcome": "wrong_answer"
+        },
+        "contract_32__q07": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_32__q09": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_32__q11": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_32__q12": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_39__q02": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_39__q04": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_39__q05": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_39__q06": {
+          "correct_after_weighing": false,
+          "decided_by": "repair",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_39__q10": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_39__q12": {
+          "correct_after_weighing": false,
+          "decided_by": "draft",
+          "draft_correct": false,
+          "final_outcome": "wrong_answer"
+        },
+        "contract_4__q01": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_4__q02": {
+          "correct_after_weighing": true,
+          "decided_by": "weighing",
+          "draft_correct": false,
+          "final_outcome": "correct"
+        },
+        "contract_4__q03": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_4__q05": {
+          "correct_after_weighing": true,
+          "decided_by": "weighing",
+          "draft_correct": false,
+          "final_outcome": "correct"
+        },
+        "contract_4__q06": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_4__q07": {
+          "correct_after_weighing": false,
+          "decided_by": "repair",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_4__q08": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_4__q09": {
+          "correct_after_weighing": false,
+          "decided_by": "weighing",
+          "draft_correct": true,
+          "final_outcome": "wrong_answer"
+        },
+        "contract_4__q11": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_67__q01": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_67__q02": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_67__q03": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_67__q04": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_67__q05": {
+          "correct_after_weighing": false,
+          "decided_by": "draft",
+          "draft_correct": false,
+          "final_outcome": "wrong_answer"
+        },
+        "contract_67__q06": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_67__q07": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_67__q08": {
+          "correct_after_weighing": true,
+          "decided_by": "weighing",
+          "draft_correct": false,
+          "final_outcome": "correct"
+        },
+        "contract_67__q09": {
+          "correct_after_weighing": false,
+          "decided_by": "draft",
+          "draft_correct": false,
+          "final_outcome": "wrong_answer"
+        },
+        "contract_67__q10": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_67__q11": {
+          "correct_after_weighing": false,
+          "decided_by": "repair",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_67__q12": {
+          "correct_after_weighing": false,
+          "decided_by": "draft",
+          "draft_correct": false,
+          "final_outcome": "right_answer_bad_citation"
+        },
+        "contract_6__q01": {
+          "correct_after_weighing": false,
+          "decided_by": "weighing",
+          "draft_correct": true,
+          "final_outcome": "right_answer_bad_citation"
+        },
+        "contract_6__q02": {
+          "correct_after_weighing": true,
+          "decided_by": "weighing",
+          "draft_correct": false,
+          "final_outcome": "correct"
+        },
+        "contract_6__q04": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_6__q05": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_6__q07": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_6__q09": {
+          "correct_after_weighing": false,
+          "decided_by": "draft",
+          "draft_correct": false,
+          "final_outcome": "wrong_answer"
+        },
+        "contract_6__q10": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_6__q11": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_6__q12": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_75__q01": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_75__q02": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_75__q03": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_75__q04": {
+          "correct_after_weighing": false,
+          "decided_by": "draft",
+          "draft_correct": false,
+          "final_outcome": "right_answer_bad_citation"
+        },
+        "contract_75__q05": {
+          "correct_after_weighing": false,
+          "decided_by": "draft",
+          "draft_correct": false,
+          "final_outcome": "wrong_answer"
+        },
+        "contract_75__q06": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_75__q07": {
+          "correct_after_weighing": true,
+          "decided_by": "weighing",
+          "draft_correct": false,
+          "final_outcome": "correct"
+        },
+        "contract_75__q08": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_75__q09": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_75__q10": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_75__q11": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_75__q12": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_77__q02": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_77__q03": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_77__q04": {
+          "correct_after_weighing": false,
+          "decided_by": "weighing",
+          "draft_correct": true,
+          "final_outcome": "wrong_answer"
+        },
+        "contract_77__q05": {
+          "correct_after_weighing": false,
+          "decided_by": "draft",
+          "draft_correct": false,
+          "final_outcome": "wrong_answer"
+        },
+        "contract_77__q06": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_77__q07": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_77__q09": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_77__q10": {
+          "correct_after_weighing": false,
+          "decided_by": "draft",
+          "draft_correct": false,
+          "final_outcome": "wrong_answer"
+        },
+        "contract_77__q11": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_7__q01": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_7__q03": {
+          "correct_after_weighing": true,
+          "decided_by": "weighing",
+          "draft_correct": false,
+          "final_outcome": "correct"
+        },
+        "contract_7__q04": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_7__q05": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_7__q06": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_7__q08": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_7__q09": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_7__q11": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_7__q12": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_8__q01": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_8__q02": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_8__q03": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_8__q04": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_8__q05": {
+          "correct_after_weighing": true,
+          "decided_by": "weighing",
+          "draft_correct": false,
+          "final_outcome": "correct"
+        },
+        "contract_8__q06": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_8__q07": {
+          "correct_after_weighing": false,
+          "decided_by": "repair",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_8__q09": {
+          "correct_after_weighing": false,
+          "decided_by": "weighing",
+          "draft_correct": true,
+          "final_outcome": "right_answer_bad_citation"
+        },
+        "contract_8__q11": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_8__q12": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_99__q01": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_99__q02": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_99__q04": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_99__q05": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_99__q06": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_99__q07": {
+          "correct_after_weighing": false,
+          "decided_by": "repair",
+          "draft_correct": false,
+          "final_outcome": "correct"
+        },
+        "contract_99__q08": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_99__q09": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_99__q10": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_99__q12": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        }
+      },
+      "correct_after": {
+        "draft": 118,
+        "repair": 123,
+        "weighing": 115
+      },
+      "different_answer_after_weighing": {
+        "became_right": 7,
+        "became_wrong": 3,
+        "still_wrong": 0
+      },
+      "gained": {
+        "repair": [
+          "contract_103__q03",
+          "contract_144__q07",
+          "contract_31__q03",
+          "contract_39__q06",
+          "contract_4__q07",
+          "contract_67__q11",
+          "contract_8__q07",
+          "contract_99__q07"
+        ],
+        "weighing": [
+          "contract_128__q01",
+          "contract_128__q02",
+          "contract_144__q12",
+          "contract_4__q02",
+          "contract_4__q05",
+          "contract_67__q08",
+          "contract_6__q02",
+          "contract_75__q07",
+          "contract_7__q03",
+          "contract_8__q05"
+        ]
+      },
+      "lost": {
+        "repair": [],
+        "weighing": [
+          "contract_103__q03",
+          "contract_103__q07",
+          "contract_144__q08",
+          "contract_14__q09",
+          "contract_31__q03",
+          "contract_39__q06",
+          "contract_4__q07",
+          "contract_4__q09",
+          "contract_67__q11",
+          "contract_6__q01",
+          "contract_77__q04",
+          "contract_8__q07",
+          "contract_8__q09"
+        ]
+      },
+      "n": 143,
+      "of_these_by_an_unusable_answer": {
+        "gained_by_repair": [
+          "contract_144__q07",
+          "contract_31__q03",
+          "contract_39__q06",
+          "contract_4__q07",
+          "contract_67__q11",
+          "contract_8__q07",
+          "contract_99__q07"
+        ],
+        "gained_by_weighing": [
+          "contract_6__q02"
+        ],
+        "lost_by_weighing": [
+          "contract_144__q08",
+          "contract_31__q03",
+          "contract_39__q06",
+          "contract_4__q07",
+          "contract_67__q11",
+          "contract_8__q07"
+        ]
+      },
+      "stopped_before_an_answer_after_weighing": 0
+    },
+    "used_earlier": {
+      "ahead_of_one_search": {
+        "draft": [
+          "contract_32__q04",
+          "contract_39__q11",
+          "contract_7__q07"
+        ],
+        "repair": [],
+        "weighing": []
+      },
+      "behind_one_search": {
+        "draft": [],
+        "repair": [],
+        "weighing": [
+          "contract_103__q10",
+          "contract_14__q10",
+          "contract_39__q09"
+        ]
+      },
+      "cases": {
+        "contract_103__q02": {
+          "correct_after_weighing": false,
+          "decided_by": "draft",
+          "draft_correct": false,
+          "final_outcome": "wrong_answer"
+        },
+        "contract_103__q08": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_103__q10": {
+          "correct_after_weighing": false,
+          "decided_by": "weighing",
+          "draft_correct": true,
+          "final_outcome": "right_answer_bad_citation"
+        },
+        "contract_128__q05": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_144__q05": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_144__q09": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_14__q02": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_14__q10": {
+          "correct_after_weighing": false,
+          "decided_by": "weighing",
+          "draft_correct": true,
+          "final_outcome": "wrong_answer"
+        },
+        "contract_32__q03": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_32__q04": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_32__q06": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_32__q08": {
+          "correct_after_weighing": false,
+          "decided_by": "weighing",
+          "draft_correct": true,
+          "final_outcome": "wrong_answer"
+        },
+        "contract_39__q01": {
+          "correct_after_weighing": false,
+          "decided_by": "draft",
+          "draft_correct": false,
+          "final_outcome": "wrong_answer"
+        },
+        "contract_39__q07": {
+          "correct_after_weighing": true,
+          "decided_by": "weighing",
+          "draft_correct": false,
+          "final_outcome": "correct"
+        },
+        "contract_39__q09": {
+          "correct_after_weighing": false,
+          "decided_by": "weighing",
+          "draft_correct": true,
+          "final_outcome": "wrong_answer"
+        },
+        "contract_39__q11": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_4__q04": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_4__q12": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_6__q06": {
+          "correct_after_weighing": false,
+          "decided_by": "draft",
+          "draft_correct": false,
+          "final_outcome": "wrong_answer"
+        },
+        "contract_77__q01": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_77__q12": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_7__q07": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_99__q03": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        },
+        "contract_99__q11": {
+          "correct_after_weighing": true,
+          "decided_by": "draft",
+          "draft_correct": true,
+          "final_outcome": "correct"
+        }
+      },
+      "correct_after": {
+        "draft": 20,
+        "repair": 17,
+        "weighing": 17
+      },
+      "different_answer_after_weighing": {
+        "became_right": 0,
+        "became_wrong": 3,
+        "still_wrong": 0
+      },
+      "gained": {
+        "repair": [],
+        "weighing": [
+          "contract_39__q07"
+        ]
+      },
+      "lost": {
+        "repair": [],
+        "weighing": [
+          "contract_103__q10",
+          "contract_14__q10",
+          "contract_32__q08",
+          "contract_39__q09"
+        ]
+      },
+      "n": 24,
+      "of_these_by_an_unusable_answer": {
+        "gained_by_repair": [],
+        "gained_by_weighing": [
+          "contract_39__q07"
+        ],
+        "lost_by_weighing": []
+      },
+      "stopped_before_an_answer_after_weighing": 0
+    }
+  },
+  "tuning": [
+    {
+      "changed": "",
+      "correct": {
+        "A": 33,
+        "A1": 38,
+        "B": 43,
+        "C": 45,
+        "D": 51,
+        "E": 47,
+        "E1": 45,
+        "W": 51
+      },
+      "round": 0,
+      "why": ""
+    },
+    {
+      "changed": "Every version is asked to quote the whole clause that decides the answer, not only its key words.",
+      "correct": {
+        "A": 36,
+        "A1": 39,
+        "B": 47,
+        "C": 50,
+        "D": 49,
+        "E": 51,
+        "E1": 50,
+        "W": 49
+      },
+      "round": 1,
+      "why": "A1, E and W gave right answers whose quotes were too short or left out the deciding words."
+    },
+    {
+      "changed": "A1, E1, E and W get the same short notes on each question, and A1's search texts are written again with the notes in view.",
+      "correct": {
+        "A": 34,
+        "A1": 43,
+        "B": 48,
+        "C": 49,
+        "D": 51,
+        "E": 54,
+        "E1": 50,
+        "W": 51
+      },
+      "round": 2,
+      "why": "Version D had such notes and scored higher than E in the first run with fewer calls. The remaining mistakes were about reading a clause, not about finding it."
+    }
+  ],
+  "unfinished_cases": {},
+  "versions": {
+    "A": "One search, prepared text",
+    "A1": "One search",
+    "B": "Agent",
+    "C": "Agent, better search",
+    "D": "Agent, better search and a written procedure",
+    "E": "Agent that weighs every answer",
+    "E1": "Agent that always finishes",
+    "W": "Whole agreement, no search"
+  }
+}

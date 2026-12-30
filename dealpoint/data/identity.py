@@ -9,15 +9,12 @@ the agreement title and the "by and among"/"by and between" party list.
 This is deliberately best-effort: the build must never fail because a name
 could not be parsed. Any of the 20 *selected* agreements the regex misses (or
 mis-parses) get a hand-checked entry in the committed override file
-``data/agreement_names.json`` (see ``load_agreement_name``).
+``data/agreement_names.json`` (see ``dealpoint/cli.py``).
 """
 
 from __future__ import annotations
 
-import json
 import re
-
-from dealpoint.config import AGREEMENT_NAMES_PATH
 
 _TITLE_RE = re.compile(
     r"(AMENDED AND RESTATED AGREEMENT AND PLAN OF MERGER|"
@@ -59,26 +56,3 @@ def parse_agreement_title_and_parties(canonical: str) -> tuple[str, str] | None:
     if len(party_text) < 5:
         return None
     return title, party_text
-
-
-def _load_overrides() -> dict[str, dict[str, str]]:
-    if not AGREEMENT_NAMES_PATH.exists():
-        return {}
-    with open(AGREEMENT_NAMES_PATH, encoding="utf-8") as fh:
-        return json.load(fh)
-
-
-def load_agreement_name(agreement_id: str, canonical: str) -> dict[str, str]:
-    """Return the agreement's title/parties dict, preferring the committed override.
-
-    Falls back to the regex parse, and finally to a placeholder that never
-    raises -- a missing/unparseable name must not fail the build (spec C2).
-    """
-    overrides = _load_overrides()
-    if agreement_id in overrides:
-        return overrides[agreement_id]
-    parsed = parse_agreement_title_and_parties(canonical)
-    if parsed is not None:
-        title, parties = parsed
-        return {"title": title, "parties": parties}
-    return {"title": "", "parties": ""}

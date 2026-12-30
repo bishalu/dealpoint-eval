@@ -35,6 +35,7 @@ def _real_usd(path) -> float:
     return round(total, 6)
 
 
+@pytest.mark.usefixtures("price_list_offline")
 def test_per_case_usd_falls_back_to_corpus_tokens_when_model_has_no_rows(tmp_path, monkeypatch):
     """A model never seen in the ledger (e.g. a brand-new workhorse model)
     must not silently estimate $0.00 -- it falls back to the corpus-wide
@@ -80,6 +81,7 @@ def test_four_arm_estimate_sums_both_legs_and_is_nonzero():
     assert len(data["legs"]) == 2
 
 
+@pytest.mark.usefixtures("price_list_offline")
 def test_judges_sweep_estimate_unaffected_by_legs_support():
     """The single-leg sweep shape (`judges`, `pareto`) must keep working --
     `legs` is an additive, optional extension (spec §9.1)."""
@@ -95,6 +97,13 @@ def test_milestone_guard_noop_when_env_vars_absent(monkeypatch):
     monkeypatch.delenv("DEALPOINT_MILESTONE_ABSOLUTE_USD", raising=False)
     monkeypatch.delenv("DEALPOINT_MILESTONE_SPEND_START_USD", raising=False)
     _assert_within_milestone_absolute(100.0)  # must not raise
+
+
+def test_milestone_guard_refuses_a_cap_it_cannot_read(monkeypatch):
+    monkeypatch.setenv("DEALPOINT_MILESTONE_ABSOLUTE_USD", "$2.00")
+    monkeypatch.setenv("DEALPOINT_MILESTONE_SPEND_START_USD", "0")
+    with pytest.raises(MilestoneSpendCapError, match="plain numbers"):
+        _assert_within_milestone_absolute(0.01)
 
 
 def test_milestone_guard_raises_when_projected_exceeds_absolute(monkeypatch, tmp_path):

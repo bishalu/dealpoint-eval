@@ -1,5 +1,6 @@
 """Report generator: `data/reports/four_arm.json` + `four_arm.md`, and the
-README Results block (spec deliverable 6, `just report`).
+table of versions in docs/results-earlier.md (`just report`). The headline is the rule in
+docs/scoring.md, computed by `dealpoint.eval.scoreboard`. The other metrics here are secondary.
 
 Input is the manifest `dealpoint.eval.four_arm_sweep` writes (one entry per
 metered leg: model, arm, tranche, n_cases, est/realized cost, the result
@@ -14,12 +15,12 @@ from __future__ import annotations
 
 import itertools
 import json
-import re
 from pathlib import Path
 
 from dealpoint.config import (
     ARM_ORDER,
     ARMS,
+    EARLIER_RESULTS_PATH,
     FOUR_ARM_JSON_PATH,
     FOUR_ARM_MANIFEST_V1_PATH,
     FOUR_ARM_MD_PATH,
@@ -31,12 +32,21 @@ from dealpoint.config import (
     M4_ENVELOPE_USD,
     M4_MAX_USD,
     M4_TARGET_USD,
-    README_PATH,
     VERSIONS_JSON_PATH,
+    from_repo_path,
+    to_repo_path,
 )
 from dealpoint.eval.braintrust_adapter import BRAINTRUST_RUNS_PATH
 from dealpoint.eval.braintrust_adapter import experiment_name as _bt_experiment_name
-from dealpoint.eval.cases import git_sha7
+from dealpoint.eval.results_file import ResultsFileError, read_rows
+from dealpoint.eval.scoreboard import (
+    assigned_cases,
+    compare_all,
+    earlier_versions,
+    render,
+    score_leg,
+    write_block,
+)
 from dealpoint.eval.scorers import SCORE_FIELD_NAMES, majority_baseline, summarise
 
 # M4.1 (spec deliverable 4): the (model, arm) legs the residual-failure
@@ -84,16 +94,7 @@ HARNESS_REPAIR_FIXES: tuple[str, ...] = (
     ),
 )
 
-README_BEGIN = "<!-- BEGIN RESULTS -->"
-README_END = "<!-- END RESULTS -->"
-
 ADJACENT_PAIRS: tuple[tuple[str, str], ...] = tuple(itertools.pairwise(ARM_ORDER))
-
-# Below either threshold, a headline pairwise comparison is not supportable
-# evidence (corrective task #3: the Haiku A->D 55.6% claim was computed from
-# 9 vs 2 scored cases sharing exactly 1 case in common).
-MIN_SCORED_N = 5
-MIN_COMMON_N = 5
 
 # The per-question columns rendered in four_arm.md's "Per-question metrics"
 # section (corrective task #4).
@@ -112,27 +113,11 @@ PER_QUESTION_METRICS: tuple[str, ...] = (
 # --- reading persisted inputs ------------------------------------------------
 
 
-def _read_jsonl(path) -> list[dict]:
-    rows: list[dict] = []
-    p = Path(path)
-    if not p.exists():
-        return rows
-    with open(p, encoding="utf-8") as fh:
-        for line in fh:
-            line = line.strip()
-            if line:
-                rows.append(json.loads(line))
-    return rows
-
-
 def _versions() -> dict:
-    out: dict = {"git_sha7": git_sha7()}
-    if VERSIONS_JSON_PATH.exists():
-        try:
-            out.update(json.loads(VERSIONS_JSON_PATH.read_text(encoding="utf-8")))
-        except (json.JSONDecodeError, OSError):
-            pass
-    return out
+    """The dataset, index and prompt versions recorded in versions.json."""
+    if not VERSIONS_JSON_PATH.exists():
+        return {}
+    return json.loads(VERSIONS_JSON_PATH.read_text(encoding="utf-8"))
 
 
 # --- pure metric computation --------------------------------------------------
@@ -231,126 +216,8 @@ def skill_adherence_detail_agg(rows: list[dict]) -> dict:
     return agg
 
 
-def paired_flips(rows_a: list[dict], rows_b: list[dict], metric: str = "grounded_accuracy") -> dict:
-    """Per-case flips on `metric` between two legs of the SAME model (spec §6:
-    \"which cases flipped between arms\")."""
-    by_a = {r["case_id"]: r for r in rows_a}
-    by_b = {r["case_id"]: r for r in rows_b}
-    common = sorted(set(by_a) & set(by_b))
-    gained: list[str] = []
-    lost: list[str] = []
-    unchanged_correct = 0
-    unchanged_wrong = 0
-    for cid in common:
-        va = (by_a[cid].get("scores") or {}).get(metric)
-        vb = (by_b[cid].get("scores") or {}).get(metric)
-        if va is None or vb is None:
-            continue
-        if bool(va) == bool(vb):
-            if vb:
-                unchanged_correct += 1
-            else:
-                unchanged_wrong += 1
-        elif vb and not va:
-            gained.append(cid)
-        else:
-            lost.append(cid)
-    return {
-        "gained": gained,
-        "lost": lost,
-        "unchanged_correct": unchanged_correct,
-        "unchanged_wrong": unchanged_wrong,
-    }
-
-
 def _pct(x: float | None) -> str:
     return "n/a" if x is None else f"{x * 100:.1f}%"
-
-
-def _scored_case_ids(rows: list[dict] | None, metric: str) -> set[str]:
-    if not rows:
-        return set()
-    return {
-        r["case_id"]
-        for r in rows
-        if (r.get("scores") or {}).get(metric) is not None and r.get("case_id")
-    }
-
-
-def verdict(
-    report: dict,
-    model: str,
-    from_arm: str,
-    to_arm: str,
-    metric: str = "grounded_accuracy",
-    *,
-    rows_a: list[dict] | None = None,
-    rows_b: list[dict] | None = None,
-) -> dict:
-    """The honesty rule, mechanised (spec §7.1): compute the delta and pick one
-    of three pre-written sentence templates -- never a hand-written verdict.
-
-    A third template (corrective task #3) fires when either arm's scored `n`
-    is below `MIN_SCORED_N`, or the two arms share fewer than `MIN_COMMON_N`
-    commonly-scored case ids -- a delta computed from mismatched, mostly-
-    disjoint denominators (e.g. n=9 vs n=2 sharing 1 case) is not evidence of
-    an improvement or a regression, and must not be reported as either.
-    """
-    arms_for_model = report.get("arms", {}).get(model, {})
-    a = arms_for_model.get(from_arm, {}).get("overall", {}).get(metric, {})
-    b = arms_for_model.get(to_arm, {}).get("overall", {}).get(metric, {})
-    a_mean, b_mean = a.get("mean"), b.get("mean")
-    n_from, n_to = a.get("n") or 0, b.get("n") or 0
-    if a_mean is None or b_mean is None:
-        return {
-            "improves": None,
-            "delta": None,
-            "metric": metric,
-            "sentence": (
-                f"Arm {to_arm} vs arm {from_arm} at {model}: insufficient data to compare "
-                f"{metric} (missing legs)."
-            ),
-        }
-
-    n_common = len(_scored_case_ids(rows_a, metric) & _scored_case_ids(rows_b, metric))
-    if n_from < MIN_SCORED_N or n_to < MIN_SCORED_N or n_common < MIN_COMMON_N:
-        sentence = (
-            f"At {model}, arm {to_arm} vs arm {from_arm} on {metric} is not comparable: "
-            f"{n_from} vs {n_to} cases scored, {n_common} in common (the rest "
-            f"EXECUTION_FAILED/CAP_HIT)."
-        )
-        return {
-            "improves": None,
-            "delta": b_mean - a_mean,
-            "metric": metric,
-            "sentence": sentence,
-            "n_from": n_from,
-            "n_to": n_to,
-            "n_common": n_common,
-        }
-
-    delta = b_mean - a_mean
-    improves = delta > 0
-    if improves:
-        sentence = (
-            f"At {model}, arm {to_arm} improves {metric} over arm {from_arm} by "
-            f"{_pct(delta)} ({_pct(a_mean)} -> {_pct(b_mean)})."
-        )
-    else:
-        sentence = (
-            f"At {model}, arm {to_arm} does NOT improve {metric} over arm {from_arm} "
-            f"({_pct(a_mean)} -> {_pct(b_mean)}, delta {_pct(delta)}). See adherence, "
-            f"fabrication, abstention, trajectory and efficiency deltas below instead."
-        )
-    return {
-        "improves": improves,
-        "delta": delta,
-        "metric": metric,
-        "sentence": sentence,
-        "n_from": n_from,
-        "n_to": n_to,
-        "n_common": n_common,
-    }
 
 
 DELTA_METRICS: tuple[str, ...] = (
@@ -655,12 +522,12 @@ def build_report(
     v1_rows_by_arm_model: dict[tuple[str, str], list[dict]] | None = None,
     full_test_baseline_cases: list[dict] | None = None,
     m4_1_ledger_total: float | None = None,
-    total_ledger_usd: float | None = None,
     estimate_before_v2: dict | None = None,
     calls_at_300_output_tokens: int | None = None,
     probes: dict | None = None,
     v1_artifacts: dict | None = None,
     version: str | None = None,
+    scoreboard: dict | None = None,
 ) -> dict:
     """Pure assembly of the full `four_arm.json` payload from already-scored
     result rows, keyed `(model, arm)`. No I/O beyond what the caller passed in
@@ -695,6 +562,7 @@ def build_report(
             skill_detail[model][arm] = skill_adherence_detail_agg(rows)
 
     report: dict = {
+        "scoreboard": scoreboard,
         "sweeps": sweeps,
         "arms": arms,
         "skill_adherence_detail": skill_detail,
@@ -713,7 +581,6 @@ def build_report(
             "m4_1_ledger_total": m4_1_ledger_total,
             "m4_1_target_usd": M4_1_TARGET_USD,
             "m4_1_absolute_usd": M4_1_MAX_USD,
-            "total_ledger_usd": total_ledger_usd,
             "estimate_before_v2": estimate_before_v2,
             "estimate_before_v2_caveat": estimate_before_v2_caveat(sweeps, v1_rows_by_arm_model)
             if estimate_before_v2 is not None
@@ -757,34 +624,15 @@ def build_report(
             "sentence": majority_baseline_note(subset_overall, full_overall),
         }
 
-    # paired flips + honesty verdicts, per model where both arms of the pair exist
-    paired: dict[str, dict] = {}
-    verdicts: dict[str, dict] = {}
     deltas: dict[str, dict] = {}
     for model in models:
-        paired[model] = {}
-        verdicts[model] = {}
         deltas[model] = {}
         for from_arm, to_arm in (*ADJACENT_PAIRS, ("A", "D")):
-            rows_a = rows_by_arm_model.get((model, from_arm))
-            rows_b = rows_by_arm_model.get((model, to_arm))
-            key = f"{from_arm}_to_{to_arm}"
-            if rows_a is None or rows_b is None:
-                continue
-            paired[model][key] = paired_flips(rows_a, rows_b)
-            verdicts[model][key] = verdict(
-                report, model, from_arm, to_arm, rows_a=rows_a, rows_b=rows_b
-            )
-            deltas[model][key] = delta_table(report, model, from_arm, to_arm)
-
-    report["paired"] = paired
-    report["verdicts"] = verdicts
+            if (model, from_arm) in rows_by_arm_model and (model, to_arm) in rows_by_arm_model:
+                deltas[model][f"{from_arm}_to_{to_arm}"] = delta_table(
+                    report, model, from_arm, to_arm
+                )
     report["deltas"] = deltas
-    # spec-named top-level convenience field: C -> D specifically (the
-    # headline honesty-rule comparison), per model.
-    report["arm_d_improves_over_c"] = {
-        model: verdicts.get(model, {}).get("C_to_D") for model in models
-    }
 
     if v1_rows_by_arm_model is not None:
         report["failure_rate_table"] = failure_rate_table(v1_rows_by_arm_model, rows_by_arm_model)
@@ -798,9 +646,9 @@ def build_report(
             "probes": probes or {},
         }
         report["v1_artifacts"] = v1_artifacts or {
-            "four_arm_json": str(FOUR_ARM_V1_JSON_PATH),
-            "four_arm_md": str(FOUR_ARM_V1_MD_PATH),
-            "four_arm_manifest": str(FOUR_ARM_MANIFEST_V1_PATH),
+            "four_arm_json": to_repo_path(FOUR_ARM_V1_JSON_PATH),
+            "four_arm_md": to_repo_path(FOUR_ARM_V1_MD_PATH),
+            "four_arm_manifest": to_repo_path(FOUR_ARM_MANIFEST_V1_PATH),
         }
         stats = tool_turn_truncation_stats(rows_by_arm_model)
         report["tool_turn_truncation"] = {
@@ -834,6 +682,12 @@ def render_markdown(report: dict) -> str:
         "labels; there is no model judging in M4."
     )
     lines.append("")
+
+    scoreboard = report.get("scoreboard")
+    if scoreboard:
+        lines.append("## Results")
+        lines.append("")
+        lines.extend(render(**scoreboard))
 
     lines.append("## Config diff between adjacent arms")
     lines.append("")
@@ -903,7 +757,12 @@ def render_markdown(report: dict) -> str:
         lines.append("")
 
     for model, model_arms in report.get("arms", {}).items():
-        lines.append(f"## Model: `{model}`")
+        lines.append(f"## Secondary metrics: `{model}`")
+        lines.append("")
+        lines.append(
+            "Each mean covers only the cases where the metric applies, so the versions are "
+            "averaged over different cases. Use the results above to compare them."
+        )
         lines.append("")
         lines.append(
             "| arm | n_cases | n_scored | grounded_accuracy | answer_correct | fabrication | "
@@ -969,14 +828,9 @@ def render_markdown(report: dict) -> str:
                 lines.append(f"| {qid} | " + " | ".join(cells) + " |")
             lines.append("")
 
-    lines.append("## Honesty-rule verdicts")
-    lines.append("")
-    for model, model_verdicts in report.get("verdicts", {}).items():
-        for pair_key, v in model_verdicts.items():
-            lines.append(f"- **{model} / {pair_key}**: {v['sentence']}")
-    lines.append("")
-
     lines.append("## Adherence / fabrication / abstention / trajectory / efficiency deltas")
+    lines.append("")
+    lines.append("Differences between the secondary means above, so not paired by case.")
     lines.append("")
     for model, model_deltas in report.get("deltas", {}).items():
         for pair_key, dt in model_deltas.items():
@@ -987,16 +841,6 @@ def render_markdown(report: dict) -> str:
             for name, vals in dt.items():
                 lines.append(f"| {name} | {vals['from']} | {vals['to']} | {vals['delta']} |")
             lines.append("")
-
-    lines.append("## Paired per-case flips")
-    lines.append("")
-    for model, model_paired in report.get("paired", {}).items():
-        for pair_key, p in model_paired.items():
-            lines.append(
-                f"- **{model} / {pair_key}**: gained {p['gained']}, lost {p['lost']}, "
-                f"unchanged_correct={p['unchanged_correct']}, unchanged_wrong={p['unchanged_wrong']}"
-            )
-    lines.append("")
 
     lines.append("## Skill-adherence per-rule detail")
     lines.append("")
@@ -1030,8 +874,7 @@ def render_markdown(report: dict) -> str:
     if cost.get("m4_1_ledger_total") is not None:
         lines.append(
             f"M4.1 ledger total: ${cost.get('m4_1_ledger_total')} "
-            f"(target ${cost.get('m4_1_target_usd')}, absolute ${cost.get('m4_1_absolute_usd')}); "
-            f"total ledger: ${cost.get('total_ledger_usd')}."
+            f"(target ${cost.get('m4_1_target_usd')}, absolute ${cost.get('m4_1_absolute_usd')})."
         )
     if cost.get("estimate_before_v2") is not None:
         lines.append(
@@ -1105,96 +948,43 @@ def render_markdown(report: dict) -> str:
     return "\n".join(lines)
 
 
-def _readme_results_block(report: dict) -> str:
-    majority = report.get("majority_baseline") or {}
-    version = report.get("version")
-    first_sentence = (
-        "Results below are from a **budget-scaled** 32-case frozen discriminative subset "
-        "of MAUD's test set (18 cases at `anthropic/claude-haiku-4.5`), not the brief's "
-        "full 167-case design; the task here is document -> (answer, citation) while "
-        "MAUD's published task is span -> answer, so scores are **not comparable** to "
-        "MAUD leaderboard numbers, and every metric below is **objective** (deterministic "
-        "Python over expert labels) -- M4 has no model judging."
-    )
-    if version:
-        first_sentence = f"**{version}.** " + first_sentence
-    lines = [first_sentence, "", f"Majority-baseline overall accuracy: {_pct(majority.get('overall'))}.", ""]
-
-    majority_note = report.get("majority_baseline_note")
-    if majority_note:
-        lines.append(majority_note["sentence"])
-        lines.append("")
-
-    # README results block (engineer's instruction, 2026-09-05): per model, a
-    # table of arms with grounded_accuracy shown as "x% (k of n scored)", plus
-    # the majority-baseline note above -- and NOTHING else. No
-    # execution-failure/cap-hit line, no v1-vs-v2 table, no residual-failure
-    # bullets, no per-arm verdict sentences: those diagnostics stay, complete
-    # and honest, in data/reports/four_arm.md and four_arm.json, which the
-    # prose immediately below links explicitly. The README is an
-    # introduction for readers who do not know the project; the reports are
-    # the record.
-    for model, model_arms in report.get("arms", {}).items():
-        lines.append(f"**Model `{model}`:**")
-        lines.append("")
-        lines.append("| arm | grounded_accuracy |")
-        lines.append("|---|---|")
-        for arm in ARM_ORDER:
-            data = model_arms.get(arm)
-            if not data:
-                continue
-            o = data["overall"]
-            n_cases = data["n_cases"]
-            n_scored = o["grounded_accuracy"]["n"]
-            lines.append(
-                f"| {arm} | {_pct(o['grounded_accuracy']['mean'])} "
-                f"({n_scored} of {n_cases} scored) |"
-            )
-        lines.append("")
-
-    lines.append(
-        "Full diagnostics -- execution-failure/cap-hit rates, the v1-vs-v2 comparison, "
-        "residual-failure attribution, per-arm verdicts -- are in "
-        "[`data/reports/four_arm.md`](data/reports/four_arm.md) and "
-        "[`data/reports/four_arm.json`](data/reports/four_arm.json)."
-    )
-    return "\n".join(lines)
-
-
-def regenerate_readme(report: dict, readme_path: Path = README_PATH) -> None:
-    block = _readme_results_block(report)
-    if readme_path.exists():
-        text = readme_path.read_text(encoding="utf-8")
-    else:
-        text = (
-            "# dealpoint-eval\n\n"
-            "M&A deal-point review agent evaluation harness (MAUD v1, CC BY 4.0, "
-            "Zenodo 7500064).\n\n"
-            "## Results\n\n"
-            f"{README_BEGIN}\n{README_END}\n"
-        )
-    pattern = re.compile(re.escape(README_BEGIN) + r".*?" + re.escape(README_END), re.DOTALL)
-    replacement = f"{README_BEGIN}\n{block}\n{README_END}"
-    if pattern.search(text):
-        text = pattern.sub(replacement, text)
-    else:
-        text = text.rstrip("\n") + f"\n\n## Results\n\n{replacement}\n"
-    readme_path.write_text(text, encoding="utf-8")
-
-
 # --- disk-driven pipeline: manifest -> report -------------------------------
 
 
-def load_rows_from_manifest(manifest_path: Path) -> dict[tuple[str, str], list[dict]]:
+def load_legs(manifest_path: Path) -> list[dict]:
+    """The manifest's entries, each with its `rows`. Every named results file must exist."""
     from dealpoint.eval.four_arm_sweep import load_manifest
 
+    entries = load_manifest(manifest_path)
+    if not entries:
+        raise ResultsFileError(f"manifest is missing or lists no runs: {manifest_path}")
+    return [{**e, "rows": read_rows(from_repo_path(e["results_path"]))} for e in entries]
+
+
+def load_rows_from_manifest(manifest_path: Path) -> dict[tuple[str, str], list[dict]]:
     out: dict[tuple[str, str], list[dict]] = {}
-    for entry in load_manifest(manifest_path):
-        key = (entry["model"], entry["arm"])
-        rows = _read_jsonl(Path(entry["results_path"]))
-        out.setdefault(key, [])
-        out[key].extend(rows)
+    for leg in load_legs(manifest_path):
+        out.setdefault((leg["model"], leg["arm"]), []).extend(leg["rows"])
     return out
+
+
+def build_scoreboard(entries: list[dict]) -> dict:
+    """Every version's score, and each pair of versions that ran on the same model."""
+    by_model: dict[str, list[dict]] = {}
+    for entry in entries:
+        by_model.setdefault(entry["model"], []).append(
+            {
+                "name": f"{entry['arm']} on {entry['model'].rsplit('/', 1)[-1]}",
+                "version": entry["arm"],
+                "model": entry["model"],
+                "cases": assigned_cases(entry),
+                "rows": entry["rows"],
+            }
+        )
+    return {
+        "scores": [score_leg(leg) for legs in by_model.values() for leg in legs],
+        "comparisons": [pair for legs in by_model.values() for pair in compare_all(legs)],
+    }
 
 
 def generate_report(
@@ -1203,15 +993,18 @@ def generate_report(
     out_md: Path = FOUR_ARM_MD_PATH,
     caching: dict | None = None,
     dev_loop_spend: dict | None = None,
+    page_path: Path = EARLIER_RESULTS_PATH,
 ) -> dict:
+    """Rebuild the report from committed files alone: no clock, commit or machine paths."""
     from dealpoint.config import M4_1_PROBES_JSON_PATH, REPORTS_DIR
     from dealpoint.eval.cases import find_case, load_case_set
     from dealpoint.eval.four_arm_sweep import MANIFEST_PATH, load_manifest
-    from dealpoint.eval.spend import read_ledger, realized_by_tag, realized_usd
+    from dealpoint.eval.spend import read_ledger, realized_by_tag
     from dealpoint.eval.subset import load_subset_case_ids
 
     manifest_path = manifest_path or MANIFEST_PATH
     rows_by_arm_model = load_rows_from_manifest(manifest_path)
+    scoreboard = build_scoreboard(load_legs(manifest_path))
     sweeps = load_manifest(manifest_path)
     braintrust_runs = _load_braintrust_runs()
     for entry in sweeps:
@@ -1254,9 +1047,9 @@ def generate_report(
         v1_rows_by_arm_model = load_rows_from_manifest(FOUR_ARM_MANIFEST_V1_PATH)
         version = "v2 after harness repair"
         v1_artifacts = {
-            "four_arm_json": str(FOUR_ARM_V1_JSON_PATH),
-            "four_arm_md": str(FOUR_ARM_V1_MD_PATH),
-            "four_arm_manifest": str(FOUR_ARM_MANIFEST_V1_PATH),
+            "four_arm_json": to_repo_path(FOUR_ARM_V1_JSON_PATH),
+            "four_arm_md": to_repo_path(FOUR_ARM_V1_MD_PATH),
+            "four_arm_manifest": to_repo_path(FOUR_ARM_MANIFEST_V1_PATH),
         }
         try:
             full_test_baseline_cases = load_case_set("test")
@@ -1269,7 +1062,6 @@ def generate_report(
                 probes = {}
 
     m4_1_ledger_total = realized_by_tag().get(M4_1_MILESTONE_TAG) if version else None
-    total_ledger_usd = realized_usd() if version else None
 
     estimate_before_v2 = None
     if version:
@@ -1304,12 +1096,12 @@ def generate_report(
         v1_rows_by_arm_model=v1_rows_by_arm_model,
         full_test_baseline_cases=full_test_baseline_cases,
         m4_1_ledger_total=m4_1_ledger_total,
-        total_ledger_usd=total_ledger_usd,
         estimate_before_v2=estimate_before_v2,
         calls_at_300_output_tokens=calls_at_300_output_tokens,
         probes=probes,
         v1_artifacts=v1_artifacts,
         version=version,
+        scoreboard=scoreboard,
     )
 
     out_json.parent.mkdir(parents=True, exist_ok=True)
@@ -1320,7 +1112,7 @@ def generate_report(
     md = render_markdown(report)
     out_md.write_text(md, encoding="utf-8")
 
-    regenerate_readme(report)
+    write_block(page_path, "RESULTS", earlier_versions(**report["scoreboard"]))
 
     return report
 

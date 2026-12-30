@@ -13,7 +13,7 @@ import pytest
 pytestmark = pytest.mark.gate_m7
 
 
-def test_gold_bearing_dev_chunks_only_targets_dev_gold_spans(monkeypatch):
+def test_gold_bearing_dev_chunks_only_targets_dev_gold_spans(monkeypatch, require_derived_data):
     from dealpoint.eval import cases as cases_mod
     from dealpoint.rag_lab import synthetic
 

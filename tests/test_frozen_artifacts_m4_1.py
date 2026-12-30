@@ -76,8 +76,9 @@ def test_skill_blocks_unchanged():
     assert _sha256(concat) == SKILL_BLOCK_SHA256
 
 
-def test_arms_config_unchanged():
-    assert _sha256(json.dumps(ARMS, sort_keys=True)) == ARMS_SHA256
+def test_the_four_finished_versions_are_unchanged():
+    finished = {arm: ARMS[arm] for arm in ARM_ORDER}
+    assert _sha256(json.dumps(finished, sort_keys=True)) == ARMS_SHA256
 
 
 def test_arm_order_unchanged():

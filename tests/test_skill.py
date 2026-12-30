@@ -10,6 +10,7 @@ from dealpoint.agent.skill import (
     SKILL_MD_PATH,
     load_playbook,
     load_skill,
+    notes_block,
     skill_block,
     skill_version,
     stamp_skill_version,
@@ -125,3 +126,18 @@ def test_stamp_skill_version_does_not_clobber_other_keys(tmp_path, monkeypatch):
 def test_playbooks_dir_has_exactly_twelve_files():
     files = sorted(SKILL_PLAYBOOKS_DIR.glob("*.md"))
     assert len(files) == 12
+
+
+def test_the_notes_name_no_allowed_answer():
+    """Options of one word, such as Yes, are left out: they are common words."""
+    for q in QUESTION_SPEC:
+        notes = notes_block(q.id).casefold()
+        named = [o for o in q.options if " " in o and o.casefold().strip('"') in notes]
+        assert named == [], q.id
+        for phrase in (*_MAJORITY_HINT_PHRASES, '%"', "%"):
+            assert phrase not in notes, q.id
+
+
+def test_out_of_scope_questions_have_no_notes():
+    with pytest.raises(FileNotFoundError):
+        notes_block("oos00")

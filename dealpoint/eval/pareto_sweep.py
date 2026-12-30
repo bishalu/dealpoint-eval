@@ -16,9 +16,11 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from dealpoint.agent.harness import HARNESS_1
 from dealpoint.config import (
     M6_STOP_USD,
     PARETO_MANIFEST_PATH,
+    from_repo_path,
 )
 from dealpoint.eval.cases import slugify_model
 from dealpoint.eval.spend import PARETO_NEW_MODELS, PARETO_STRETCH_MODELS
@@ -63,6 +65,7 @@ def reused_legs() -> list[dict]:
                 "leg": "pareto",
                 "arm": "D",
                 "model": entry["model"],
+                "tranche": entry["tranche"],
                 "n_cases": entry["n_cases"],
                 "est_usd": entry.get("est_usd"),
                 "est_basis": entry.get("est_basis"),
@@ -100,7 +103,7 @@ def run_model_sweep(model: str, *, milestone_tag: str = "m6") -> dict:
     for entry in existing:
         if entry.get("model") == model and entry.get("arm") == "D" and not entry.get("reused"):
             results_path = entry.get("results_path")
-            if results_path and Path(results_path).exists():
+            if results_path and from_repo_path(results_path).exists():
                 return {"model": model, "status": "already_swept", "entry": entry}
 
     per_case, basis = per_case_usd("D", model)
@@ -153,6 +156,7 @@ def run_model_sweep(model: str, *, milestone_tag: str = "m6") -> dict:
 
     case_rows = load_subset_cases("test_subset_v1")
     summary = run_eval_set(
+        harness=HARNESS_1,
         case_set=f"pareto_D_{slugify_model(model)}",
         arm="D",
         model=model,

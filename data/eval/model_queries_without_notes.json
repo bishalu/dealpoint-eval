@@ -1,0 +1,57 @@
+{
+  "model": "claude-haiku-5-5",
+  "effort": "medium",
+  "tool_version": "2.1.358",
+  "prompt_hash": "aac8bda407ef",
+  "generated_at": "2026-12-30T18:52:22+00:00",
+  "questions": {
+    "q01": {
+      "question": "Question (q01): Type of Consideration-Answer\nPlain-English gloss: What form of consideration do target stockholders receive in the merger?\nAnswer options (choose exactly one string, verbatim):\n  - \"All Cash\"\n  - \"All Stock\"\n  - \"Mixed Cash/Stock\"\n  - \"Mixed Cash/Stock: Election\"\n  - \"ABSTAIN\" (use only if this agreement genuinely does not address the question)",
+      "query": "Merger Consideration; each share of Company Common Stock converted into right to receive cash, without interest, shares of Parent Common Stock, election, Mixed Cash/Stock Consideration, Per Share Merger Consideration"
+    },
+    "q02": {
+      "question": "Question (q02): Liability standard for no-shop breach by Target Non-D&O Representatives\nPlain-English gloss: What standard governs the target's liability for a no-shop breach committed by its non-officer/director representatives?\nAnswer options (choose exactly one string, verbatim):\n  - \"Reasonable standard\"\n  - \"Strict liability\"\n  - \"ABSTAIN\" (use only if this agreement genuinely does not address the question)",
+      "query": "Non-D&O Representatives breach of this Section 5 no-shop Company liable responsible for any action taken by Non-D&O Representative deemed breach by the Company"
+    },
+    "q03": {
+      "question": "Question (q03): Initial matching rights period (COR)-Answer\nPlain-English gloss: How long does the acquirer have to match a competing offer before the target board may change its recommendation?\nAnswer options (choose exactly one string, verbatim):\n  - \"2 business days or less\"\n  - \"3 business days\"\n  - \"3 calendar days\"\n  - \"4 business days\"\n  - \"4 calendar days\"\n  - \"5 business days\"\n  - \"Greater than 5 business days\"\n  - \"ABSTAIN\" (use only if this agreement genuinely does not address the question)",
+      "query": "Change of Recommendation Superior Proposal matching period Company Board notice Parent match business days negotiate in good faith revised offer"
+    },
+    "q04": {
+      "question": "Question (q04): Ordinary course efforts standard-Answer\nPlain-English gloss: What efforts standard governs the target's ordinary-course-of-business covenant?\nAnswer options (choose exactly one string, verbatim):\n  - \"Commercially reasonable efforts\"\n  - \"Flat covenant (no efforts standard)\"\n  - \"Reasonable best efforts\"\n  - \"ABSTAIN\" (use only if this agreement genuinely does not address the question)",
+      "query": "Company shall conduct its business in the ordinary course of business consistent with past practice and use commercially reasonable efforts to preserve intact its business organization"
+    },
+    "q05": {
+      "question": "Question (q05): Knowledge Definition-Answer\nPlain-English gloss: Does the agreement's definition of Knowledge include constructive knowledge?\nAnswer options (choose exactly one string, verbatim):\n  - \"Actual knowledge\"\n  - \"Constructive knowledge\"\n  - \"ABSTAIN\" (use only if this agreement genuinely does not address the question)",
+      "query": "\"Knowledge\" means actual knowledge or constructive knowledge; \"knowledge of the Company\" shall mean the actual knowledge after reasonable inquiry or due inquiry of the individuals listed in the Knowledge schedule"
+    },
+    "q06": {
+      "question": "Question (q06): FLS (MAE) Standard-Answer\nPlain-English gloss: What forward-looking standard does the Material Adverse Effect definition use (e.g. 'would' vs 'could' reasonably be expected to)?\nAnswer options (choose exactly one string, verbatim):\n  - \"\"Could\" (reasonably) be expected to\"\n  - \"\"Would\"\"\n  - \"\"Would\" (reasonably) be expected to\"\n  - \"No\"\n  - \"Other forward-looking standard\"\n  - \"ABSTAIN\" (use only if this agreement genuinely does not address the question)",
+      "query": "\"Material Adverse Effect\" means any event, change, or effect that has had or would reasonably be expected to have, or could reasonably be expected to have, a material adverse effect on the business, assets, liabilities, condition (financial or otherwise), results of operations"
+    },
+    "q07": {
+      "question": "Question (q07): Definition includes asset deals-Answer\nPlain-English gloss: What percentage-of-assets threshold does the Superior Proposal definition require for an asset-deal alternative?\nAnswer options (choose exactly one string, verbatim):\n  - \"\"All or substantially all\"\"\n  - \"50%\"\n  - \"Greater than 50% but not \"all or substantially all\"\"\n  - \"Less than 50%\"\n  - \"ABSTAIN\" (use only if this agreement genuinely does not address the question)",
+      "query": "\"Superior Proposal\" definition \"Acquisition Proposal\" \"all or substantially all\" consolidated assets \"50%\" \"assets\" business or assets of the Company"
+    },
+    "q08": {
+      "question": "Question (q08): Definition contains knowledge requirement - answer\nPlain-English gloss: Does the Intervening Event definition require the event to be unknown, or its consequences unknown, as of signing?\nAnswer options (choose exactly one string, verbatim):\n  - \"Known, but consequences unknown or not reasonably foreseeable, at signing\"\n  - \"Known, but consequences unknown, at signing\"\n  - \"Not known and not reasonably foreseeable at signing\"\n  - \"Not known at signing\"\n  - \"ABSTAIN\" (use only if this agreement genuinely does not address the question)",
+      "query": "\"Intervening Event\" means material event occurring after the date of this Agreement that was not known or reasonably foreseeable to the Company Board as of the date hereof, consequences known or reasonably foreseeable"
+    },
+    "q09": {
+      "question": "Question (q09): Acquisition Proposal required to be publicly disclosed-Answer (Y/N)\nPlain-English gloss: During the tail period, must an acquisition proposal have been publicly disclosed or made known to trigger the termination fee?\nAnswer options (choose exactly one string, verbatim):\n  - \"No\"\n  - \"Yes\"\n  - \"ABSTAIN\" (use only if this agreement genuinely does not address the question)",
+      "query": "termination fee tail period Acquisition Proposal publicly disclosed or otherwise made known to the Company prior to termination of this Agreement"
+    },
+    "q10": {
+      "question": "Question (q10): Fiduciary exception:  Board determination standard-Answer (no-shop)\nPlain-English gloss: What standard must the target board find its fiduciary duties require before taking action on an unsolicited proposal under the no-shop's fiduciary exception?\nAnswer options (choose exactly one string, verbatim):\n  - \"\"Breach\" of fiduciary duties\"\n  - \"\"Inconsistent\" with fiduciary duties\"\n  - \"\"Reasonably likely/expected breach\" of fiduciary duties\"\n  - \"\"Reasonably likely/expected to be inconsistent\" with fiduciary duties\"\n  - \"\"Reasonably likely/expected violation\" of fiduciary duties\"\n  - \"\"Required to comply\" with fiduciary duties\"\n  - \"\"Violation\" of fiduciary duties\"\n  - \"Other specified standard\"\n  - \"ABSTAIN\" (use only if this agreement genuinely does not address the question)",
+      "query": "unsolicited Acquisition Proposal Company Board determines in good faith after consultation with outside counsel and financial advisor that failure to take such action would be reasonably likely to be inconsistent with fiduciary duties under applicable Law"
+    },
+    "q11": {
+      "question": "Question (q11): Target stockholder proceedings-Answer (Y/N)\nPlain-English gloss: Does the Material Adverse Effect definition carve out stockholder litigation arising from the merger agreement?\nAnswer options (choose exactly one string, verbatim):\n  - \"No\"\n  - \"Yes\"\n  - \"ABSTAIN\" (use only if this agreement genuinely does not address the question)",
+      "query": "\"Material Adverse Effect\" definition exclusions \"stockholder litigation\" OR \"shareholder litigation\" arising out of this Agreement or the transactions contemplated hereby"
+    },
+    "q12": {
+      "question": "Question (q12): Negative Interim Covenant includes carveout for pandemic responses-Answer (Y/N)\nPlain-English gloss: Does the negative interim operating covenant carve out actions required by COVID-19/pandemic measures?\nAnswer options (choose exactly one string, verbatim):\n  - \"No\"\n  - \"Yes\"\n  - \"ABSTAIN\" (use only if this agreement genuinely does not address the question)",
+      "query": "COVID-19 pandemic measures carve-out interim operating covenants actions required by Governmental Authority conduct of business prior to closing"
+    }
+  }
+}

@@ -4,17 +4,82 @@ This report is **budget-scaled** (32-case frozen subset per model, 18 at Haiku) 
 
 Arm D is held fixed (frozen index, skill, tools, cases); only the model varies.
 
-## Per-model results
+## Results
+
+The rule, and why it replaced the old one, is in [docs/scoring.md](../../docs/scoring.md).
+
+### Answerable cases
+
+Every assigned case counts. An unfinished case is a miss.
+
+| run | correct and fully cited | 95% interval | right answer, citation failed | wrong answer | chose to abstain | forced to abstain | tool limit | failed | missing | finished | cost per case |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| z-ai/glm-5.3-flash | 11 of 24 | 25% to 74% | 2 | 4 | 1 | 0 | 1 | 5 | 0 | 75% | $0.0028 |
+| anthropic/claude-haiku-4.5 | 5 of 12 | 11% to 64% | 0 | 3 | 0 | 0 | 3 | 1 | 0 | 67% | $0.0458 |
+| deepseek/deepseek-v4-flash | 8 of 24 | 11% to 56% | 5 | 0 | 1 | 0 | 8 | 2 | 0 | 58% | $0.0023 |
+| qwen/qwen3.7-flash | 6 of 24 | 9% to 43% | 4 | 1 | 0 | 0 | 8 | 5 | 0 | 46% | $0.0011 |
+| google/gemini-3.1-flash-lite | 12 of 24 | 34% to 71% | 3 | 4 | 2 | 0 | 3 | 0 | 0 | 88% | $0.0055 |
+
+### Cases whose clause was deleted
+
+Only an abstention that the model chose is correct. The out-of-scope cases are left out,
+because ABSTAIN was the only answer that they allowed.
+
+| run | chose to abstain (correct) | forced to abstain | answered anyway | tool limit | failed | missing |
+|---|---|---|---|---|---|---|
+| z-ai/glm-5.3-flash | 1 of 6 | 0 | 3 | 2 | 0 | 0 |
+| anthropic/claude-haiku-4.5 | 0 of 4 | 0 | 0 | 4 | 0 | 0 |
+| deepseek/deepseek-v4-flash | 0 of 6 | 0 | 0 | 6 | 0 | 0 |
+| qwen/qwen3.7-flash | 0 of 6 | 0 | 0 | 6 | 0 | 0 |
+| google/gemini-3.1-flash-lite | 1 of 6 | 0 | 1 | 4 | 0 | 0 |
+
+### Pairs, case by case
+
+p is an exact McNemar test, not adjusted for the number of pairs. The interval resamples
+agreements. A difference counts as more than chance only if p is below 0.05 and the interval
+leaves out zero.
+
+| pair | shared cases | correct | only one correct | 95% interval, second minus first | p | verdict |
+|---|---|---|---|---|---|---|
+| z-ai/glm-5.3-flash and anthropic/claude-haiku-4.5 | 12 (8 agreements) | 5 and 5 | 2 and 2 | -44 to +29 points | 1.00 | not distinguishable from chance |
+| z-ai/glm-5.3-flash and deepseek/deepseek-v4-flash | 24 (11 agreements) | 11 and 8 | 8 and 5 | -57 to +26 points | 0.58 | not distinguishable from chance |
+| z-ai/glm-5.3-flash and qwen/qwen3.7-flash | 24 (11 agreements) | 11 and 6 | 8 and 3 | -50 to +8 points | 0.23 | not distinguishable from chance |
+| z-ai/glm-5.3-flash and google/gemini-3.1-flash-lite | 24 (11 agreements) | 11 and 12 | 4 and 5 | -24 to +32 points | 1.00 | not distinguishable from chance |
+| anthropic/claude-haiku-4.5 and deepseek/deepseek-v4-flash | 12 (8 agreements) | 5 and 4 | 2 and 1 | -33 to +25 points | 1.00 | not distinguishable from chance |
+| anthropic/claude-haiku-4.5 and qwen/qwen3.7-flash | 12 (8 agreements) | 5 and 3 | 3 and 1 | -43 to +25 points | 0.62 | not distinguishable from chance |
+| anthropic/claude-haiku-4.5 and google/gemini-3.1-flash-lite | 12 (8 agreements) | 5 and 6 | 2 and 3 | -28 to +62 points | 1.00 | not distinguishable from chance |
+| deepseek/deepseek-v4-flash and qwen/qwen3.7-flash | 24 (11 agreements) | 8 and 6 | 5 and 3 | -24 to +14 points | 0.73 | not distinguishable from chance |
+| deepseek/deepseek-v4-flash and google/gemini-3.1-flash-lite | 24 (11 agreements) | 8 and 12 | 3 and 7 | -7 to +50 points | 0.34 | not distinguishable from chance |
+| qwen/qwen3.7-flash and google/gemini-3.1-flash-lite | 24 (11 agreements) | 6 and 12 | 2 and 8 | +11 to +45 points | 0.11 | not distinguishable from chance (the two methods disagree) |
+
+### Secondary: the answer alone
+
+The most common answer needs no reading and has no citation, so compare it with the first
+column and not with the headline.
+
+| run | right answer, citation ignored | always giving the most common answer | old `grounded_accuracy`, scored cases only |
+|---|---|---|---|
+| z-ai/glm-5.3-flash | 13 of 24 | 0 of 24 | 11 of 17 |
+| anthropic/claude-haiku-4.5 | 5 of 12 | 0 of 12 | 5 of 8 |
+| deepseek/deepseek-v4-flash | 13 of 24 | 0 of 24 | 9 of 13 |
+| qwen/qwen3.7-flash | 10 of 24 | 0 of 24 | 7 of 11 |
+| google/gemini-3.1-flash-lite | 15 of 24 | 0 of 24 | 12 of 19 |
+
+## Secondary metrics, latency and cost
+
+`grounded_accuracy` is averaged over the cases each model finished, so the models are averaged over different cases. Use the results above to compare them.
 
 | model | n_cases | grounded_accuracy | abstain_recall | execution_failed | cap_hit | median latency (ms) | p90 latency (ms) | $/case | total $ | frontier |
 |---|---|---|---|---|---|---|---|---|---|---|
-| z-ai/glm-5.3-flash | 32 | 64.7% (17/32) | 12.5% | 15.6% | 15.6% | 30604.0 | 54579.0 | $0.00278 | $0.0888 | no |
+| z-ai/glm-5.3-flash | 32 | 64.7% (17/32) | 12.5% | 15.6% | 15.6% | 30604.0 | 54579.0 | $0.00278 | $0.0888 | yes |
 | anthropic/claude-haiku-4.5 | 18 | 62.5% (8/18) | 0.0% | 5.6% | 50.0% | 18195.0 | 63379.0 | $0.04580 | $0.8243 | no |
 | deepseek/deepseek-v4-flash | 32 | 69.2% (13/32) | 0.0% | 6.2% | 50.0% | 17671.0 | 24678.0 | $0.00226 | $0.0722 | yes |
 | qwen/qwen3.7-flash | 32 | 63.6% (11/32) | 0.0% | 15.6% | 50.0% | 13890.0 | 17228.0 | $0.00110 | $0.0352 | yes |
-| google/gemini-3.1-flash-lite | 32 | 63.2% (19/32) | 37.5% | 0.0% | 21.9% | 11361.0 | 18954.0 | $0.00553 | $0.1770 | no |
+| google/gemini-3.1-flash-lite | 32 | 63.2% (19/32) | 37.5% | 0.0% | 21.9% | 11361.0 | 18954.0 | $0.00553 | $0.1770 | yes |
 
-**Frontier** (Minimise realised $/case, maximise grounded_accuracy. A point is dominated iff another has x<=x' and y>=y' with at least one strict inequality. Exact ties on both axes keep the lexicographically-smallest model id.): ['qwen/qwen3.7-flash', 'deepseek/deepseek-v4-flash']
+**Frontier** (Minimise realised $/case, maximise the share of cases that are correct and fully cited, among models that ran the full case list. A point is dominated iff another has x<=x' and y>=y' with at least one strict inequality. Exact ties on both axes keep the lexicographically-smallest model id.): ['qwen/qwen3.7-flash', 'deepseek/deepseek-v4-flash', 'z-ai/glm-5.3-flash', 'google/gemini-3.1-flash-lite']
+
+The frontier ranks the measured scores as they stand. It does not mean that the differences between them are more than chance; the paired tests above say whether they are.
 
 ## Not run
 
@@ -42,22 +107,12 @@ Haiku's arm-D result is 18 cases (tranche_1); every other model's is 32. Any Hai
 
 ```json
 {
-  "by_milestone": {
-    "m1": 0.41912,
-    "m2": 0.170014,
-    "m4": 0.751879,
-    "m4_1": 1.420234,
-    "m5": 0.110038,
-    "m6": 0.742655
-  },
-  "envelope_headroom": 0.38606,
   "envelope_usd": 4.0,
   "m6_judge_usd": 0.077565,
   "m6_probe_usd": 0.034754,
   "m6_realized_usd": 0.742655,
   "m6_sweep_usd": 0.630336,
-  "target_usd": 1.0,
-  "total_realized_usd": 3.61394
+  "target_usd": 1.0
 }
 ```
 

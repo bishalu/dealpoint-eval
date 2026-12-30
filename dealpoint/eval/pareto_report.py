@@ -1,5 +1,6 @@
 """M6 report: `data/reports/pareto.json` + `pareto.md` + `pareto.svg` +
-README PARETO block (spec deliverable 4).
+PARETO block of docs/results-earlier.md (spec deliverable 4). Quality is the headline of
+docs/scoring.md; that page gets one table, and the detail stays in pareto.md.
 
 Same discipline as `dealpoint.eval.report`: a pure builder over already-
 loaded rows (`build_pareto_report`), plus thin disk-driven loaders in
@@ -12,26 +13,35 @@ from __future__ import annotations
 
 import json
 import math
-import re
 from collections import defaultdict
 from collections.abc import Sequence
 from pathlib import Path
 
 from dealpoint.config import (
+    EARLIER_RESULTS_PATH,
+    JUDGE_SCORES_PATH,
     M6_ENVELOPE_USD,
     M6_TARGET_USD,
     PARETO_JSON_PATH,
     PARETO_MD_PATH,
     PARETO_SLATE_PATH,
     PARETO_SVG_PATH,
-    README_PATH,
+    from_repo_path,
+    to_repo_path,
 )
 from dealpoint.eval.report import arm_metrics
+from dealpoint.eval.results_file import ResultsFileError, read_rows
+from dealpoint.eval.scoreboard import (
+    assigned_cases,
+    compare_all,
+    earlier_models,
+    on_shared_cases,
+    render,
+    score_leg,
+    write_block,
+)
 
 DIMENSIONS: tuple[str, ...] = ("reasoning", "evidence", "trajectory", "professional")
-
-README_BEGIN = "<!-- BEGIN PARETO -->"
-README_END = "<!-- END PARETO -->"
 
 
 # --- pure: percentiles -------------------------------------------------
@@ -313,8 +323,7 @@ def build_pareto_report(
     decisions: list[dict] | None = None,
     brief_differences: list[dict] | None = None,
     caveats: list[str] | None = None,
-    generated_at: str | None = None,
-    git_sha7: str | None = None,
+    scoreboard: dict | None = None,
 ) -> dict:
     """Pure assembly of `pareto.json` from already-loaded per-model rows.
 
@@ -323,11 +332,14 @@ def build_pareto_report(
       completion_usd_per_token, price_basis, est_usd, est_basis,
       results_path}`. `rows` is a list of result-row dicts (the runner's
     `data/results/*.jsonl` shape). A model whose rows are ALL
-    `EXECUTION_FAILED` still appears (grounded_accuracy.n == 0, mean ==
-    None) and is simply excluded from the frontier via the missing-axis
-    branch of `pareto_frontier` -- never a crash.
+    `EXECUTION_FAILED` still appears (grounded_accuracy.n == 0, mean == None).
+
+    `scoreboard` is `build_scoreboard`'s output. Only a model that ran the full case
+    list can be on the frontier, because a score on fewer cases is not comparable.
     """
     judge_rows = judge_rows or []
+    scores = {s["model"]: s for s in (scoreboard or {}).get("scores", [])}
+    most_cases = max((s["n_answerable"] for s in scores.values()), default=0)
 
     models_out: dict = {}
     frontier_points: list[dict] = []
@@ -365,15 +377,18 @@ def build_pareto_report(
             "est_basis": entry.get("est_basis"),
         }
         models_out[model] = model_block
+        score = scores.get(model)
+        comparable = score is not None and score["n_answerable"] == most_cases
+        model_block["correct_rate"] = score["correct_rate"] if comparable else None
         frontier_points.append(
             {
                 "model": model,
                 "usd_per_case": metrics["usd_per_case"],
-                "grounded_accuracy": (metrics["grounded_accuracy"] or {}).get("mean"),
+                "correct_rate": model_block["correct_rate"],
             }
         )
 
-    frontier_rows = pareto_frontier(frontier_points)
+    frontier_rows = pareto_frontier(frontier_points, y_key="correct_rate")
     frontier_by_model = {r["model"]: r for r in frontier_rows}
     for model, block in models_out.items():
         fr = frontier_by_model.get(model, {})
@@ -394,8 +409,7 @@ def build_pareto_report(
     spend.setdefault("m6_realized_usd", round(probe_usd + sweep_usd + judge_usd, 6))
 
     report = {
-        "generated_at": generated_at,
-        "git_sha7": git_sha7,
+        "scoreboard": scoreboard,
         "version": "v1",
         "budget_scaled": True,
         "budget_scaled_note": (
@@ -406,12 +420,13 @@ def build_pareto_report(
         "models": models_out,
         "frontier": {
             "rule": (
-                "Minimise realised $/case, maximise grounded_accuracy. A point is dominated "
+                "Minimise realised $/case, maximise the share of cases that are correct and "
+                "fully cited, among models that ran the full case list. A point is dominated "
                 "iff another has x<=x' and y>=y' with at least one strict inequality. Exact "
                 "ties on both axes keep the lexicographically-smallest model id."
             ),
             "x": "usd_per_case",
-            "y": "grounded_accuracy",
+            "y": "correct_rate",
             "models": frontier_models,
         },
         "not_run": list(not_run or []),
@@ -455,7 +470,18 @@ def render_markdown(report: dict) -> str:
         lines.append(hf["sentence"])
         lines.append("")
 
-    lines.append("## Per-model results")
+    scoreboard = report.get("scoreboard")
+    if scoreboard:
+        lines.append("## Results")
+        lines.append("")
+        lines.extend(render(scoreboard["scores"], scoreboard["comparisons"]))
+
+    lines.append("## Secondary metrics, latency and cost")
+    lines.append("")
+    lines.append(
+        "`grounded_accuracy` is averaged over the cases each model finished, so the models are "
+        "averaged over different cases. Use the results above to compare them."
+    )
     lines.append("")
     lines.append(
         "| model | n_cases | grounded_accuracy | abstain_recall | execution_failed | cap_hit | "
@@ -484,6 +510,12 @@ def render_markdown(report: dict) -> str:
 
     frontier = report.get("frontier") or {}
     lines.append(f"**Frontier** ({frontier.get('rule', '')}): {frontier.get('models')}")
+    lines.append("")
+    lines.append(
+        "The frontier ranks the measured scores as they stand. It does not mean that the "
+        "differences between them are more than chance; the paired tests above say whether "
+        "they are."
+    )
     lines.append("")
 
     not_run = report.get("not_run") or []
@@ -554,7 +586,7 @@ def _short_name(model: str) -> str:
 
 def render_svg(report: dict) -> str:
     """A deterministic, hand-written scatter chart: x = realised $/case (log
-    scale), y = grounded accuracy, marker radius ~ median latency, frontier
+    scale), y = share of cases correct and fully cited, marker radius ~ median latency, frontier
     models joined by a polyline and filled, dominated models hollow.
 
     No timestamp, no random ids, coordinates rounded to 2 decimals -- two
@@ -569,7 +601,7 @@ def render_svg(report: dict) -> str:
     points = []
     for model, m in models.items():
         x = m.get("usd_per_case")
-        y = (m.get("grounded_accuracy") or {}).get("mean")
+        y = m.get("correct_rate")
         if x is None or y is None or x <= 0:
             continue
         points.append(
@@ -590,7 +622,7 @@ def render_svg(report: dict) -> str:
     svg_lines.append(f'<rect x="0" y="0" width="{width}" height="{height}" fill="white"/>')
     svg_lines.append(
         f'<text x="{width / 2:.2f}" y="20" font-size="14" text-anchor="middle">'
-        "Model cost/quality Pareto (M6) -- x: $/case (log10), y: grounded_accuracy</text>"
+        "Cost and quality by model. x: $/case (log10), y: share correct and fully cited</text>"
     )
 
     if not points:
@@ -649,8 +681,12 @@ def render_svg(report: dict) -> str:
         svg_lines.append(
             f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{fill}" stroke="{stroke}" stroke-width="1.5"/>'
         )
+        # Labels near the right edge go on the left of their marker, to stay in the picture.
+        near_edge = cx > width - 2 * margin
+        label_x, anchor = (cx - r - 2, "end") if near_edge else (cx + r + 2, "start")
         svg_lines.append(
-            f'<text x="{cx + r + 2:.2f}" y="{cy + 3:.2f}" font-size="9">{_short_name(p["model"])}</text>'
+            f'<text x="{label_x:.2f}" y="{cy + 3:.2f}" font-size="9" text-anchor="{anchor}">'
+            f"{_short_name(p['model'])}</text>"
         )
 
     svg_lines.append(
@@ -661,65 +697,38 @@ def render_svg(report: dict) -> str:
     return "\n".join(svg_lines) + "\n"
 
 
-# --- README block ----------------------------------------------------------
-
-
-def _readme_pareto_block(report: dict) -> str:
-    md = render_markdown(report)
-    # Strip the top H1 (README already has its own heading structure) but
-    # keep everything else -- the README test checks numbers/sentences, not
-    # heading levels.
-    lines = md.split("\n")
-    if lines and lines[0].startswith("# "):
-        lines = lines[2:]
-    return "\n".join(lines).strip()
-
-
-def regenerate_readme_pareto(report: dict, readme_path: Path = README_PATH) -> None:
-    block = _readme_pareto_block(report)
-    if readme_path.exists():
-        text = readme_path.read_text(encoding="utf-8")
-    else:
-        text = "# dealpoint-eval\n\n"
-    pattern = re.compile(re.escape(README_BEGIN) + r".*?" + re.escape(README_END), re.DOTALL)
-    replacement = f"{README_BEGIN}\n{block}\n{README_END}"
-    if pattern.search(text):
-        text = pattern.sub(replacement, text)
-    else:
-        text = (
-            text.rstrip("\n")
-            + f"\n\n## Model cost/quality Pareto (M6)\n\n{replacement}\n"
-        )
-    readme_path.write_text(text, encoding="utf-8")
-
-
 # --- disk-driven pipeline ---------------------------------------------------
 
 
-def _read_jsonl(path) -> list[dict]:
-    rows: list[dict] = []
-    p = Path(path)
-    if not p.exists():
-        return rows
-    with open(p, encoding="utf-8") as fh:
-        for line in fh:
-            line = line.strip()
-            if line:
-                rows.append(json.loads(line))
-    return rows
+def build_scoreboard(entries: list[dict]) -> dict:
+    """Every model's score on its own cases and on the cases all ran, and every pair."""
+    legs = [
+        {
+            "name": entry["model"],
+            "version": "D",
+            "model": entry["model"],
+            "cases": entry["cases"],
+            "rows": entry["rows"],
+        }
+        for entry in entries
+    ]
+    return {
+        "scores": [score_leg(leg) for leg in legs],
+        "shared": [score_leg(leg) for leg in on_shared_cases(legs)],
+        "comparisons": compare_all(legs),
+    }
 
 
 def generate_report(
     out_json: Path = PARETO_JSON_PATH,
     out_md: Path = PARETO_MD_PATH,
     out_svg: Path = PARETO_SVG_PATH,
+    page_path: Path = EARLIER_RESULTS_PATH,
 ) -> dict:
-    from datetime import UTC, datetime
-
-    from dealpoint.eval.cases import git_sha7
+    """Rebuild the report from committed files alone: no clock, commit or machine paths."""
     from dealpoint.eval.pareto_slate import PARETO_CANDIDATES, PARETO_NOT_RUN
     from dealpoint.eval.pareto_sweep import load_pareto_manifest, reused_legs
-    from dealpoint.eval.spend import read_ledger, realized_by_tag, realized_usd
+    from dealpoint.eval.spend import read_ledger
     from dealpoint.eval.subset import load_subset_payload
 
     slate_payload = None
@@ -744,10 +753,15 @@ def generate_report(
         for v in judged_subset.get("variants", []):
             variant_by_model[v["model"]] = v["variant_id"]
 
-    judge_rows = _read_jsonl(Path("data/eval/judge_scores.jsonl"))
+    judge_rows = read_rows(JUDGE_SCORES_PATH)
+
+    reused = reused_legs()
+    manifest = load_pareto_manifest()
+    if not reused or not manifest:
+        raise ResultsFileError("a manifest is missing or lists no runs of version D")
 
     entries: list[dict] = []
-    for leg in reused_legs():
+    for leg in reused:
         model = leg["model"]
         price = price_by_model.get(model, {})
         entries.append(
@@ -756,7 +770,8 @@ def generate_report(
                 "family": price.get("family"),
                 "rank": 0,
                 "reused": True,
-                "rows": _read_jsonl(leg["results_path"]) if leg.get("results_path") else [],
+                "rows": read_rows(from_repo_path(leg["results_path"])),
+                "cases": assigned_cases(leg),
                 "variant_id": variant_by_model.get(model),
                 "prompt_usd_per_token": price.get("prompt_usd_per_token"),
                 "completion_usd_per_token": price.get("completion_usd_per_token"),
@@ -767,7 +782,7 @@ def generate_report(
             }
         )
 
-    for entry in load_pareto_manifest():
+    for entry in manifest:
         if entry.get("reused") or not entry.get("results_path"):
             continue
         model = entry["model"]
@@ -778,7 +793,8 @@ def generate_report(
                 "family": price.get("family"),
                 "rank": entry.get("rank"),
                 "reused": False,
-                "rows": _read_jsonl(entry["results_path"]),
+                "rows": read_rows(from_repo_path(entry["results_path"])),
+                "cases": assigned_cases(entry),
                 "variant_id": variant_by_model.get(model),
                 "prompt_usd_per_token": price.get("prompt_usd_per_token"),
                 "completion_usd_per_token": price.get("completion_usd_per_token"),
@@ -789,7 +805,8 @@ def generate_report(
             }
         )
 
-    not_run = list(PARETO_NOT_RUN)
+    # Copies, because the reasons are edited below.
+    not_run = [dict(entry) for entry in PARETO_NOT_RUN]
     swept_or_reused = {e["model"] for e in entries}
     excluded_models = set()
     if slate_payload:
@@ -824,13 +841,12 @@ def generate_report(
         for e in entries
         if not e.get("reused")
     }
-    partial_runs = compute_partial_runs(m6_sweep_rows, completed_new_models, load_pareto_manifest())
+    partial_runs = compute_partial_runs(m6_sweep_rows, completed_new_models, manifest)
     partial_run_models = {pr["model"] for pr in partial_runs}
     for nr in not_run:
         if nr.get("model") in partial_run_models:
             nr["reason"] = "started, not completed (stop-floor) -- see partial_runs"
 
-    by_tag = realized_by_tag()
     spend = {
         "target_usd": M6_TARGET_USD,
         "envelope_usd": M6_ENVELOPE_USD,
@@ -838,9 +854,6 @@ def generate_report(
         "m6_sweep_usd": round(sweep_usd, 6),
         "m6_judge_usd": round(judge_usd, 6),
         "m6_realized_usd": round(probe_usd + sweep_usd + judge_usd, 6),
-        "by_milestone": by_tag,
-        "total_realized_usd": realized_usd(),
-        "envelope_headroom": round(M6_ENVELOPE_USD - realized_usd(), 6),
     }
 
     comparability = {
@@ -932,7 +945,7 @@ def generate_report(
         not_run=not_run,
         partial_runs=partial_runs,
         slate={
-            "path": str(PARETO_SLATE_PATH),
+            "path": to_repo_path(PARETO_SLATE_PATH),
             "probe_spend_usd": (slate_payload or {}).get("probe_spend_usd"),
             "excluded": [
                 {
@@ -956,8 +969,7 @@ def generate_report(
         comparability=comparability,
         decisions=decisions,
         brief_differences=brief_differences,
-        generated_at=datetime.now(UTC).isoformat(),
-        git_sha7=git_sha7(),
+        scoreboard=build_scoreboard(entries),
     )
 
     # Corrective-cycle assertion: every dollar of m6_sweep_usd must be
@@ -987,7 +999,7 @@ def generate_report(
 
     out_md.write_text(render_markdown(report), encoding="utf-8")
     out_svg.write_text(render_svg(report), encoding="utf-8")
-    regenerate_readme_pareto(report)
+    write_block(page_path, "PARETO", earlier_models(**report["scoreboard"]))
 
     return report
 

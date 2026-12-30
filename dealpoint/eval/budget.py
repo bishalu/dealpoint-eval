@@ -1,8 +1,7 @@
 """`python -m dealpoint.eval.budget <four_arm|judges|pareto> [--sample]`.
 
 Prints `estimate(sweep)` as JSON to stdout and exits 0. Nothing else may go
-to stdout: `adws/adw_modules/spend.py::estimate` slices from the first `{`
-to the last `}` of the process's stdout, so any diagnostic goes to stderr.
+to stdout, so that a script can parse the output: diagnostics go to stderr.
 
 `--sample` is built and unit-tested (with `FakeClient`) but must never be
 invoked metered during M2 (see the M2 plan §0.1) -- it runs 3 dev cases for
@@ -33,7 +32,9 @@ def run_sample(sweep_name: str) -> dict:
     before = realized_usd()
     per_case, _basis = per_case_usd("B", DEFAULT_MODEL)
     sample_est = per_case * 3
-    run_eval_set(case_set="dev", arm="B", model=DEFAULT_MODEL, limit=3, fake=False)
+    run_eval_set(
+        case_set="dev", arm="B", model=DEFAULT_MODEL, limit=3, fake=False, start_over=True
+    )
     after = realized_usd()
 
     data = estimate(sweep_name)

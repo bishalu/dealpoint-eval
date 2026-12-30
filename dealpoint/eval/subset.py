@@ -20,6 +20,7 @@ from dealpoint.config import (
     SEED,
     TEST_JSONL_PATH,
     TEST_SUBSET_V1_PATH,
+    from_repo_path,
 )
 
 # Reasoning types where arms should differ come first (brief Appendix
@@ -300,7 +301,7 @@ def _pareto_variants(manifest_path=None) -> list[dict]:
 
 def _read_results_jsonl(path: str) -> dict[str, dict]:
     rows: dict[str, dict] = {}
-    with open(path, encoding="utf-8") as fh:
+    with open(from_repo_path(path), encoding="utf-8") as fh:
         for line in fh:
             line = line.strip()
             if not line:

@@ -9,7 +9,9 @@ import sys
 import pytest
 
 from dealpoint.config import DEFAULT_MODEL
+from dealpoint.eval.judge_slate import JUDGE_TRIO, SPARE_JUDGE
 from dealpoint.eval.spend import (
+    JUDGE_TRIO_MODELS,
     PINNED_PRICES,
     SpendCapError,
     assert_within_cap,
@@ -20,6 +22,7 @@ from dealpoint.eval.spend import (
     read_ledger,
     realized_by_tag,
     realized_usd,
+    usage_per_case,
 )
 
 pytestmark = pytest.mark.gate_m2
@@ -111,17 +114,17 @@ def test_cap_usd_none_when_unparseable(tmp_path, monkeypatch):
 # --- fetch_prices ----------------------------------------------------------
 
 
-def test_fetch_prices_falls_back_to_pinned_on_failure(monkeypatch):
-    import requests
-
-    def _boom(*args, **kwargs):
-        raise requests.ConnectionError("network unreachable")
-
-    monkeypatch.setattr(requests, "get", _boom)
+@pytest.mark.usefixtures("price_list_offline")
+def test_fetch_prices_falls_back_to_pinned_on_failure():
     prices, basis = fetch_prices()
     assert basis.startswith("pinned:")
     assert "anthropic/claude-haiku-4.5" in prices
     assert prices == PINNED_PRICES
+
+
+def test_every_configured_judge_has_a_pinned_price():
+    judges = {judge["model"] for judge in (*JUDGE_TRIO, SPARE_JUDGE)} | set(JUDGE_TRIO_MODELS)
+    assert judges <= PINNED_PRICES.keys()
 
 
 def test_pinned_haiku_prices_reproduce_a_real_ledger_row_to_the_cent():
@@ -142,6 +145,7 @@ def test_pinned_haiku_prices_reproduce_a_real_ledger_row_to_the_cent():
 # --- estimate --------------------------------------------------------------
 
 
+@pytest.mark.usefixtures("price_list_offline")
 @pytest.mark.parametrize("sweep_name", ["four_arm", "judges", "pareto"])
 def test_estimate_returns_required_keys(sweep_name):
     data = estimate(sweep_name)
@@ -241,7 +245,7 @@ def test_per_case_usd_sums_multiple_calls_within_one_execution(tmp_path):
 # --- budget CLI --------------------------------------------------------
 
 
-def test_budget_cli_prints_valid_json_satisfying_adws_contract():
+def test_budget_cli_prints_only_valid_json_with_cost_and_calls():
     completed = subprocess.run(
         [sys.executable, "-m", "dealpoint.eval.budget", "four_arm"],
         capture_output=True,
@@ -290,3 +294,31 @@ def test_budget_cli_unknown_sweep_exits_nonzero_with_names_on_stderr():
     )
     assert completed.returncode != 0
     assert "four_arm" in completed.stderr
+
+
+def test_repeated_runs_at_one_commit_are_not_added_together(tmp_path):
+    """Two runs of two cases at the same commit are four samples, not two dearer ones."""
+    ledger = tmp_path / "ledger.jsonl"
+    call = {"arm": "B", "model": DEFAULT_MODEL, "git_sha7": "aaaaaaa", "usd": 0.02}
+    cases = ("c1", "c2", "c1", "c2")
+    old = [{**call, "case_id": c, "ts": f"t{i}"} for i, c in enumerate(cases)]
+    _write_ledger(ledger, old)
+    assert per_case_usd("B", DEFAULT_MODEL, ledger_path=ledger)[0] == pytest.approx(0.02)
+
+    # One case run twice in a row can only be told apart by its run id.
+    _write_ledger(
+        ledger, [{**call, "case_id": "c1", "ts": f"t{i}", "run_id": f"r{i}"} for i in range(2)]
+    )
+    assert per_case_usd("B", DEFAULT_MODEL, ledger_path=ledger)[0] == pytest.approx(0.02)
+
+
+def test_usage_of_mixed_up_cases_is_added_per_case_and_run(tmp_path):
+    ledger = tmp_path / "usage.jsonl"
+    same = {"arm": "E", "model": "claude-haiku-5-5"}
+    calls = [("r1", "c1"), ("r1", "c2"), ("r1", "c1"), ("r1", "c2"), ("r2", "c1"), ("r2", "c1")]
+    rows = [{**same, "run_id": run, "case_id": case, "usd": 0.01} for run, case in calls]
+    rows += [{**same, "arm": "W", "run_id": "r1", "case_id": "c1", "usd": 5}]
+    ledger.write_text("".join(json.dumps(row) + "\n" for row in rows))
+    assert usage_per_case("E", "claude-haiku-5-5", ledger)[0] == pytest.approx(0.02)
+    guess, basis = usage_per_case("A", "claude-haiku-5-5", ledger)
+    assert guess > 0 and "guess" in basis

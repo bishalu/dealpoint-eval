@@ -196,7 +196,7 @@ def build_packet(row: dict, case: dict, doc: Document, *, variant_id: str) -> di
     packet = {
         "packet_id": _packet_id(case_id, variant_id),
         "question_text": question.gloss,
-        "options": list(question.options),
+        "options": record.get("options_shown") or list(question.options),
         "status": record.get("status"),
         "trajectory": trajectory,
         "finding": _build_finding(row),

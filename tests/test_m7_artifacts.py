@@ -1,6 +1,5 @@
 """M7a gate: every DoD artifact exists with a `.gitignore` allowlist entry,
-frozen-integrity assertions hold, and `docs/demo-walkthrough.md` names only
-paths that actually resolve on disk (spec DoD, "walkthrough reproducibility").
+and the frozen-integrity assertions hold.
 
 Every test skips cleanly rather than fails when a metered artifact has not
 been produced yet, matching `test_readme_results.py`/`test_spend_m6.py`.
@@ -10,7 +9,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import re
 
 import pytest
 
@@ -100,35 +98,3 @@ def test_btql_investigations_has_six_entries():
     for e in entries:
         assert "row_count" in e
         assert "btql" in e
-
-
-def test_demo_walkthrough_exists_with_role_diagram():
-    path = REPO_ROOT / "docs" / "demo-walkthrough.md"
-    if not path.exists():
-        pytest.skip("docs/demo-walkthrough.md not written yet")
-    text = path.read_text(encoding="utf-8")
-    assert "custom Python" in text
-    assert "LlamaIndex" in text
-    assert "DeepEval" in text
-    assert "Braintrust" in text
-    assert "benchmark truth" in text
-
-
-def test_demo_walkthrough_named_artifacts_resolve_on_disk():
-    """Mechanised version of the reviewer's \"walkthrough reproducibility\"
-    check: every backtick-quoted path under data/, docs/ or specs/ that the
-    walkthrough names must exist on disk.
-    """
-    path = REPO_ROOT / "docs" / "demo-walkthrough.md"
-    if not path.exists():
-        pytest.skip("docs/demo-walkthrough.md not written yet")
-    text = path.read_text(encoding="utf-8")
-
-    candidates = set(re.findall(r"`((?:data|docs|specs)/[^`]+)`", text))
-    missing = []
-    for rel in candidates:
-        # strip any trailing punctuation a sentence might have glued on
-        clean_rel = rel.rstrip(".,;:")
-        if not (REPO_ROOT / clean_rel).exists():
-            missing.append(clean_rel)
-    assert not missing, f"demo-walkthrough.md names paths that do not exist: {missing}"

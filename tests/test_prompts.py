@@ -1,6 +1,6 @@
 """Pins the absence of skill content from the shared system prompt (M4 only).
 
-specs/grilled-product-brief.md Appendix B skill rule 6 ("Before abstaining,
+The skill's rule 6 ("Before abstaining,
 run >= 2 searches with different phrasing") must not appear in
 `dealpoint.agent.prompts.system_prompt()`, which is shown in every arm
 before M4. This test exists so that leak cannot come back silently.

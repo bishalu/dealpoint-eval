@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" role="img" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13">
+<title>Correct and fully cited answers, of 143, against list price per question</title>
+<text x="50" y="20" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke" fill="#59636e">Correct and fully cited, of 143 (the axis starts at 80)</text>
+<line x1="50" y1="400" x2="770" y2="400" stroke="#d1d9e0"/>
+<text x="42" y="404" text-anchor="end" stroke="#ffffff" stroke-width="4" paint-order="stroke" fill="#59636e">80</text>
+<line x1="50" y1="330" x2="770" y2="330" stroke="#d1d9e0"/>
+<text x="42" y="334" text-anchor="end" stroke="#ffffff" stroke-width="4" paint-order="stroke" fill="#59636e">90</text>
+<line x1="50" y1="260" x2="770" y2="260" stroke="#d1d9e0"/>
+<text x="42" y="264" text-anchor="end" stroke="#ffffff" stroke-width="4" paint-order="stroke" fill="#59636e">100</text>
+<line x1="50" y1="190" x2="770" y2="190" stroke="#d1d9e0"/>
+<text x="42" y="194" text-anchor="end" stroke="#ffffff" stroke-width="4" paint-order="stroke" fill="#59636e">110</text>
+<line x1="50" y1="120" x2="770" y2="120" stroke="#d1d9e0"/>
+<text x="42" y="124" text-anchor="end" stroke="#ffffff" stroke-width="4" paint-order="stroke" fill="#59636e">120</text>
+<line x1="50" y1="50" x2="770" y2="50" stroke="#d1d9e0"/>
+<text x="42" y="54" text-anchor="end" stroke="#ffffff" stroke-width="4" paint-order="stroke" fill="#59636e">130</text>
+<text x="105.8" y="420" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke" fill="#59636e">$0.001</text>
+<text x="277.5" y="420" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke" fill="#59636e">$0.003</text>
+<text x="465.8" y="420" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke" fill="#59636e">$0.01</text>
+<text x="637.5" y="420" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke" fill="#59636e">$0.03</text>
+<text x="770" y="445" text-anchor="end" stroke="#ffffff" stroke-width="4" paint-order="stroke" fill="#59636e">List price per question, nothing cached (log scale)</text>
+<circle cx="55" cy="441" r="5" fill="#0969da" stroke="#0969da" stroke-width="2"/>
+<text x="66" y="445" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke" fill="#59636e">gets short notes</text>
+<circle cx="185" cy="441" r="5" fill="#ffffff" stroke="#0969da" stroke-width="2"/>
+<text x="196" y="445" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke" fill="#59636e">does not</text>
+<circle cx="105.9" cy="372" r="5" fill="#ffffff" stroke="#0969da" stroke-width="2"/>
+<text x="115.9" y="376" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke" fill="#1f2328">One search, prepared text</text>
+<circle cx="109.8" cy="225" r="5" fill="#0969da" stroke="#0969da" stroke-width="2"/>
+<text x="119.8" y="229" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke" fill="#1f2328">One search</text>
+<circle cx="345.9" cy="197" r="5" fill="#ffffff" stroke="#0969da" stroke-width="2"/>
+<text x="355.9" y="201" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke" fill="#1f2328">Agent</text>
+<circle cx="326.6" cy="197" r="5" fill="#ffffff" stroke="#0969da" stroke-width="2"/>
+<text x="316.6" y="201" text-anchor="end" stroke="#ffffff" stroke-width="4" paint-order="stroke" fill="#1f2328">Agent, better search</text>
+<circle cx="349.8" cy="141" r="5" fill="#ffffff" stroke="#0969da" stroke-width="2"/>
+<text x="359.8" y="145" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke" fill="#1f2328">Agent, better search and a written procedure</text>
+<circle cx="443.4" cy="99" r="5" fill="#0969da" stroke="#0969da" stroke-width="2"/>
+<text x="443.4" y="87" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke" fill="#1f2328">Agent that weighs every answer</text>
+<circle cx="343.3" cy="141" r="5" fill="#0969da" stroke="#0969da" stroke-width="2"/>
+<text x="333.3" y="145" text-anchor="end" stroke="#ffffff" stroke-width="4" paint-order="stroke" fill="#1f2328">Agent that always finishes</text>
+<circle cx="693.3" cy="127" r="5" fill="#0969da" stroke="#0969da" stroke-width="2"/>
+<text x="693.3" y="115" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke" fill="#1f2328">Whole agreement, no search</text>
+</svg>

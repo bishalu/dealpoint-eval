@@ -1,16 +1,18 @@
-"""Private helpers shared by `loop.py` (arm B) and `pipeline.py` (arm A).
-
-Not part of the milestone spec's named module list -- kept here so the retry
-wrapper and execution-record construction are not duplicated between the two
-call sites.
-"""
+"""Private helpers shared by every version of the agent: retries, and the execution record."""
 
 from __future__ import annotations
 
 import random
 import time
 
-from dealpoint.agent.schema import ExecutionRecord, FailureReason, Status, TrajectoryStep, Usage
+from dealpoint.agent.schema import (
+    ExecutionRecord,
+    FailureReason,
+    ForcedAbstention,
+    Status,
+    TrajectoryStep,
+    Usage,
+)
 from dealpoint.config import API_RETRY_BASE_DELAY_S, FAILURE_DETAIL_MAX_CHARS
 from dealpoint.corpus.chunks import chunk_version as _chunk_version
 
@@ -77,9 +79,8 @@ def call_with_response_format_downgrade(
     messages: list[dict],
     model: str,
     question,
-    max_tokens: int,
-    temperature: float,
     base_delay_s: float | None = None,
+    **kwargs,
 ):
     """Call the model with `response_format_for(model, question)`; on a
     `response_format`-shaped 400 (Anthropic/OpenRouter rejecting `json_schema`
@@ -103,14 +104,15 @@ def call_with_response_format_downgrade(
             messages=messages,
             model=model,
             response_format=schema,
-            max_tokens=max_tokens,
-            temperature=temperature,
+            **kwargs,
         )
         return result, False, None
     except Exception as exc:
         if not is_response_format_error(exc):
             raise
-        downgrade_detail = f"response_format downgraded to json_object after: {describe_exception(exc)}"
+        downgrade_detail = (
+            f"response_format downgraded to json_object after: {describe_exception(exc)}"
+        )
         result = call_with_retries(
             client,
             max_retries,
@@ -118,8 +120,7 @@ def call_with_response_format_downgrade(
             messages=messages,
             model=model,
             response_format={"type": "json_object"},
-            max_tokens=max_tokens,
-            temperature=temperature,
+            **kwargs,
         )
         return result, True, downgrade_detail
 
@@ -179,6 +180,11 @@ def build_record(
     failure_detail: str | None = None,
     raw_final_text: str | None = None,
     finish_reasons: list[str] | None = None,
+    forced_abstention: ForcedAbstention | None = None,
+    harness_steps: dict[str, int] | None = None,
+    provider_failure: bool = False,
+    options_shown: list[str] | None = None,
+    calls: list[dict] | None = None,
 ) -> ExecutionRecord:
     wall_ms = int((time.monotonic() - wall_start) * 1000)
     usage = Usage(
@@ -204,4 +210,9 @@ def build_record(
         failure_detail=failure_detail,
         raw_final_text=raw_final_text,
         finish_reasons=list(finish_reasons) if finish_reasons is not None else [],
+        forced_abstention=forced_abstention,
+        harness_steps=dict(harness_steps or {}),
+        provider_failure=provider_failure,
+        options_shown=list(options_shown or []),
+        calls=list(calls or []),
     )

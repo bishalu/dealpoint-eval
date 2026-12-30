@@ -3,9 +3,8 @@
 Both the real client and the fake live here per the milestone spec. Every
 metered call passes `extra_body={"usage": {"include": True}}` so realised USD
 is captured in `usage.cost`, and appends one line to the spend ledger
-(`data/results/spend_ledger.jsonl`) with the exact key `usd` — the M4-M6
-unattended spend guard (`adws/adw_modules/spend.py::realized_usd`) sums that
-field.
+(`data/results/spend_ledger.jsonl`) with the exact key `usd`: the spending cap
+(`dealpoint/eval/spend.py::realized_usd`) sums that field.
 """
 
 from __future__ import annotations
@@ -15,7 +14,14 @@ import os
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
-from dealpoint.config import MILESTONE_TAG, OPENROUTER_BASE_URL, SPEND_LEDGER_PATH
+from dealpoint.config import (
+    LLM_TEMPERATURE,
+    MAX_TOKENS_FINAL,
+    MAX_TOKENS_TOOL_TURN,
+    MILESTONE_TAG,
+    OPENROUTER_BASE_URL,
+    SPEND_LEDGER_PATH,
+)
 
 
 class ApiError(Exception):
@@ -25,6 +31,22 @@ class ApiError(Exception):
     real API failures: `retryable_exceptions()` below returns this plus any
     retryable `openai` exception classes available in the environment.
     """
+
+
+class CallsBlockedError(Exception):
+    """No call can succeed for now, whatever the case. It ends a run and is no case's failure.
+
+    Not an `ApiError`: trying again at once cannot help, and a saved failure would count
+    against the version that happened to be running.
+    """
+
+
+class UsageLimitError(CallsBlockedError):
+    """The account has used up what it may use for now."""
+
+
+class SignInError(CallsBlockedError):
+    """The account is signed out."""
 
 
 def retryable_exceptions() -> tuple[type[Exception], ...]:
@@ -49,19 +71,54 @@ def retryable_exceptions() -> tuple[type[Exception], ...]:
         return (ApiError,)
 
 
-def api_exceptions() -> tuple[type[Exception], ...]:
-    """Every exception the agent loop should classify as `failure_reason="api_error"`.
+@dataclass(frozen=True)
+class RequestLimits:
+    """How much room a model gets for one step, and what else a request must carry."""
 
-    A superset of `retryable_exceptions()`: includes non-retryable API errors
-    (e.g. a 400) too, since those are still an infra/API failure, just one
-    `call_with_retries` will not retry them (it re-raises immediately).
+    # None: this provider takes no such setting, and none is sent.
+    step_tokens: int | None
+    answer_tokens: int | None
+    extra_body: dict | None = None
+    temperature: float | None = LLM_TEMPERATURE
+
+
+# Hidden reasoning counts against `max_tokens`, so it can use up the whole answer. What a
+# model accepts is in the `reasoning` field of https://openrouter.ai/api/v1/models, read
+# on 2026-12-29. A model that is not listed here gets no setting: claude-haiku-4.5 reasons
+# only when asked to.
+REASONING: dict[str, dict] = {
+    # Cannot be turned off ("mandatory"). It accepts max, high and low, and uses max if
+    # nothing is sent, as in every run on harness 1.
+    "z-ai/glm-5.3-flash": {"effort": "low"},
+    "deepseek/deepseek-v4-flash": {"enabled": False},
+    "qwen/qwen3.7-flash": {"enabled": False},
+    "google/gemini-3.1-flash-lite": {"enabled": False},
+}
+
+
+class OpenRouterRules:
+    """What the agent has to know about a provider. A new client brings its own version.
+
+    A client has these two methods and `chat`. The versions of the agent use nothing else
+    that depends on the model or the provider.
     """
-    try:
-        import openai
 
-        return (ApiError, openai.OpenAIError)
-    except ImportError:
-        return (ApiError,)
+    def limits(self, model: str, harness_version: int) -> RequestLimits:
+        if harness_version == 1:
+            return RequestLimits(MAX_TOKENS_TOOL_TURN, MAX_TOKENS_FINAL)
+        setting = REASONING.get(model)
+        return RequestLimits(1000, 4000, {"reasoning": setting} if setting else None)
+
+    def is_provider_failure(self, exc: BaseException) -> bool:
+        """Whether the model service failed, or the account's credit or key did.
+
+        A rejected request (any other 4xx) is the fault of what was sent, and would be
+        rejected again.
+        """
+        if isinstance(exc, retryable_exceptions()):
+            return True
+        status = getattr(exc, "status_code", None)
+        return isinstance(status, int) and (status in (401, 402, 408, 429) or status >= 500)
 
 
 # M4.1 (spec deliverable 3): `response_format` capability per model, pinned.
@@ -129,6 +186,10 @@ class ChatResult:
     cached_tokens: int = 0
     cache_write_tokens: int = 0
     usd_missing: bool = False
+    # Why there is nothing to use in the reply, if the client can say.
+    problem: str | None = None
+    # What the case's record keeps about this call, if the client reports it.
+    call: dict | None = None
 
 
 def _maybe_wrap_openai(client):
@@ -203,7 +264,7 @@ def _append_ledger_row(
         fh.flush()
 
 
-class OpenRouterClient:
+class OpenRouterClient(OpenRouterRules):
     """`openai` SDK against OpenRouter, native tool calling, `usage.include`."""
 
     def __init__(
@@ -269,8 +330,6 @@ class OpenRouterClient:
 
         response = self._client.chat.completions.create(**kwargs)
 
-        choice = response.choices[0]
-        message = choice.message
         usage = getattr(response, "usage", None)
 
         input_tokens = getattr(usage, "prompt_tokens", 0) or 0
@@ -298,6 +357,12 @@ class OpenRouterClient:
             usd_missing=usd_missing,
             context=self.context,
         )
+
+        # OpenRouter reports some upstream failures in the body of a successful response.
+        if not response.choices:
+            raise ApiError(f"response without an answer: {getattr(response, 'error', None)}")
+        choice = response.choices[0]
+        message = choice.message
 
         tool_calls: list[ToolCallRequest] = []
         for tc in getattr(message, "tool_calls", None) or []:
@@ -337,11 +402,12 @@ class ScriptedTurn:
     tool_calls: list[ScriptedToolCall] | None = None
     content: str | None = None
     error: Exception | None = None
+    finish_reason: str | None = None  # default: "tool_calls" or "stop"
     input_tokens: int = 10
     output_tokens: int = 10
 
 
-class FakeClient:
+class FakeClient(OpenRouterRules):
     """Offline stand-in for `OpenRouterClient`. Never touches the network or the ledger.
 
     Constructed with a scripted list of `ScriptedTurn`s, replayed in order as
@@ -394,7 +460,7 @@ class FakeClient:
         return ChatResult(
             content=turn.content,
             tool_calls=tool_calls,
-            finish_reason=finish_reason,
+            finish_reason=turn.finish_reason or finish_reason,
             input_tokens=turn.input_tokens,
             output_tokens=turn.output_tokens,
             cost_usd=0.0,

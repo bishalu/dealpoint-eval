@@ -200,12 +200,15 @@ def _enclosing_section(sections: list[Section], offset: int) -> Section | None:
     return best  # may be None, or a section whose window the offset trails past
 
 
-def defined_term(doc: Document, term: str) -> DefinedTerm | None:
+def defined_term(
+    doc: Document, term: str, max_chars: int | None = MAX_DEFINITION_CHARS
+) -> DefinedTerm | None:
     """Return the `"Term" means ...` block for `term`, tolerant of quote style,
     case, and a `Company`/`Parent`/... prefix (e.g. `Company Material Adverse
     Effect`). When both a bare/exact and a prefixed form exist, the bare form
     ranks first, then `Company`-style, then any other prefix, `Parent`-style
-    last; ties break on lowest offset for determinism.
+    last; ties break on lowest offset for determinism. `max_chars=None` returns
+    the whole block.
     """
     term_escaped = re.escape(term.strip())
     if not term_escaped:
@@ -233,7 +236,9 @@ def defined_term(doc: Document, term: str) -> DefinedTerm | None:
     section_end = section.end if section is not None else len(doc.text)
     section_ref = section.ref if section is not None else ""
 
-    end = min(next_start, start + MAX_DEFINITION_CHARS, section_end)
+    end = min(next_start, section_end)
+    if max_chars is not None:
+        end = min(end, start + max_chars)
     end = max(end, match.end())  # never shorter than the matched phrase itself
 
     return DefinedTerm(

@@ -17,8 +17,10 @@ from dealpoint.config import (
     JUDGE_MAX_TOKENS,
     JUDGE_SCORES_PATH,
     JUDGES_MILESTONE_TAG,
+    from_repo_path,
 )
 from dealpoint.eval.judge_slate import JUDGE_EXTRA_BODY, OUTPUT_CONTRACT_TEXT, parse_judge_json
+from dealpoint.eval.results_file import read_rows
 from dealpoint.eval.rubric import rubric_text, rubric_version
 
 RETRY_INSTRUCTION = "\n\nYour previous response was invalid. Return ONLY the JSON object, nothing else."
@@ -227,7 +229,7 @@ def build_all_packets() -> list[dict]:
     for variant in variants:
         results_path = variant["results_path"]
         if results_path not in rows_cache:
-            rows_by_case = {row["case_id"]: row for row in _load_jsonl_path(results_path)}
+            rows_by_case = {row["case_id"]: row for row in read_rows(from_repo_path(results_path))}
             rows_cache[results_path] = rows_by_case
         rows_by_case = rows_cache[results_path]
 
@@ -253,12 +255,6 @@ def build_all_packets() -> list[dict]:
                 }
             )
     return out
-
-
-def _load_jsonl_path(path: str) -> list[dict]:
-    from pathlib import Path
-
-    return _load_jsonl(Path(path))
 
 
 def main(argv: list[str] | None = None) -> int:

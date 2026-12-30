@@ -37,7 +37,9 @@ from dealpoint.config import (
     DEEPEVAL_MODEL_ENV,
     JUDGED_SUBSET_PATH,
     MAX_TOOL_CALLS,
+    from_repo_path,
 )
+from dealpoint.eval.results_file import read_rows
 from dealpoint.eval.scorers import parse_required_evidence
 
 # No generic RAG metrics weaker than MAUD truth (spec section 2): these were
@@ -213,7 +215,8 @@ def row_to_test_case(row: dict, case: dict, doc) -> dict:
     from dealpoint.eval.cases import resolve_question
 
     question = resolve_question(case)
-    question_text = f"{question.gloss}\nOptions: {', '.join(question.options) or '(free-form)'}"
+    options = (row.get("record") or {}).get("options_shown") or question.options
+    question_text = f"{question.gloss}\nOptions: {', '.join(options) or '(free-form)'}"
 
     finding = row.get("finding")
     if finding is None:
@@ -681,7 +684,8 @@ def main(argv: list[str] | None = None) -> int:
     all_rows: list[dict] = []
     all_variant_ids: list[str] = []
     for variant in variants:
-        rows_by_case = {r["case_id"]: r for r in _load_jsonl(variant["results_path"])}
+        rows = read_rows(from_repo_path(variant["results_path"]))
+        rows_by_case = {r["case_id"]: r for r in rows}
         for cid in case_ids:
             row = rows_by_case.get(cid)
             if row is None:

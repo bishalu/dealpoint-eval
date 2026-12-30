@@ -17,10 +17,11 @@ from __future__ import annotations
 
 import re
 
-from dealpoint.agent.schema import ExecutionRecord, Finding
+from dealpoint.agent.schema import ExecutionRecord, Finding, SavedAnswer
 from dealpoint.config import MIN_GOLD_OVERLAP_CHARS
 from dealpoint.corpus.document import Document
-from dealpoint.data.canonical import normalise_quote
+from dealpoint.data.canonical import locate_quote
+from dealpoint.eval.scoring_rule import abstention_correct, ending
 
 Range = tuple[int, int]
 
@@ -35,27 +36,6 @@ def overlap_chars(a: Range, b: Range) -> int:
 
 def gold_ranges(case: dict) -> list[Range]:
     return [(span["start"], span["end"]) for span in case.get("gold_spans") or []]
-
-
-def locate_quote(quote: str, canonical_text: str) -> list[Range]:
-    """Every occurrence of `normalise_quote(quote)` in `canonical_text`.
-
-    Empty list means the quote is not verbatim. A quote that normalises to
-    the empty string never "locates" (an unbounded `str.find` loop over ""
-    would otherwise match everywhere).
-    """
-    normalized = normalise_quote(quote)
-    if not normalized:
-        return []
-    spans: list[Range] = []
-    start = 0
-    while True:
-        idx = canonical_text.find(normalized, start)
-        if idx == -1:
-            break
-        spans.append((idx, idx + len(normalized)))
-        start = idx + 1
-    return spans
 
 
 def _any_gold_overlap(span: Range, golds: list[Range]) -> bool:
@@ -172,9 +152,7 @@ def grounded_accuracy(
 def abstain_correct(
     case: dict, finding: Finding | None, record: ExecutionRecord, canonical_text: str
 ) -> bool:
-    if case.get("case_set") == "counterfactual":
-        return record.status == "ABSTAINED"
-    return record.status != "ABSTAINED"
+    return abstention_correct(case, record.status, record.forced_abstention)
 
 
 def redacted_fabrication(
@@ -338,6 +316,39 @@ def score_case(
     }
 
 
+def score_weighing(case: dict, record: ExecutionRecord, doc: Document | None) -> dict:
+    """The scores of version E's draft and of its first answer after the weighing.
+
+    Each is scored as if the case had ended there and nobody had checked the quotes: a quote
+    that is not in the agreement fails the citation, and the answer still counts as given. An
+    answer that could not be read ends as a forced abstention, as it does in version E.
+    None stands for an answer that the case never got to.
+    """
+    weighing = record.weighing
+
+    def score(answer: SavedAnswer | None) -> dict | None:
+        if answer is None:
+            return None
+        unread = answer.finding is None
+        finding = answer.finding or Finding(answer="ABSTAIN", rationale="")
+        usage = answer.usage or record.usage
+        ended_there = record.model_copy(
+            update={
+                "status": "ABSTAINED" if finding.answer == "ABSTAIN" else "ANSWERED",
+                "failure_reason": None,
+                "forced_abstention": "invalid_answer" if unread else None,
+                "usage": usage,
+                "wall_ms": usage.wall_ms,
+            }
+        )
+        return score_case(case, finding, ended_there, doc)
+
+    return {
+        "draft": score(weighing.draft if weighing else None),
+        "first": score(weighing.first if weighing else None),
+    }
+
+
 def majority_baseline(cases: list[dict]) -> dict:
     """Per-question and overall accuracy of predicting `majority_answer`.
 
@@ -365,10 +376,14 @@ def majority_baseline(cases: list[dict]) -> dict:
 def summarise(rows: list[dict]) -> dict:
     """Mean over non-`None` values for every score field, plus derived rates.
 
+    Secondary figures: the headline is in `dealpoint.eval.scoring_rule`.
+    `abstain_correct` is worked out again from each row's status, because rows
+    saved before the rule changed count a tool-limit stop as a correct choice.
+
     `rows` are result rows shaped like the runner's output: each carries a
     `"scores"` dict (score name -> value), a `"case_set"` and a `"record"`
     dict with a `"status"` key. Also derives the brief's §2.4 metric names:
-    `abstain_recall` (mean ABSTAINED over counterfactual rows) and
+    `abstain_recall` (mean chosen abstention over counterfactual rows) and
     `false_abstain` (mean ABSTAINED over dev/test rows) — the spec's
     per-case `abstain_correct` field is the canonical implementation; these
     two are aggregate names the brief also expects to exist.
@@ -384,6 +399,13 @@ def summarise(rows: list[dict]) -> dict:
             for row in rows
             if (row.get("scores") or {}).get(name) is not None
         ]
+        if name == "abstain_correct":
+            values = [
+                abstention_correct(
+                    row, row["record"]["status"], row["record"].get("forced_abstention")
+                )
+                for row in rows
+            ]
         numeric_values = [float(v) for v in values if isinstance(v, bool | int | float)]
         result[name] = {
             "mean": (sum(numeric_values) / len(numeric_values)) if numeric_values else None,
@@ -391,7 +413,9 @@ def summarise(rows: list[dict]) -> dict:
         }
 
     counterfactual_abstained = [
-        row["record"]["status"] == "ABSTAINED" for row in rows if row.get("case_set") == "counterfactual"
+        ending(row) == "chosen_abstention"
+        for row in rows
+        if row.get("case_set") == "counterfactual"
     ]
     dev_test_abstained = [
         row["record"]["status"] == "ABSTAINED"

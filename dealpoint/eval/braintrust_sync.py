@@ -28,8 +28,10 @@ from dealpoint.config import (
     M7A_MAX_SUBSET_FOR_WIDE_SCORES,
     M7A_REVIEW_SET_N,
     SEED,
+    from_repo_path,
 )
 from dealpoint.eval.braintrust_adapter import PROJECT
+from dealpoint.eval.results_file import read_rows
 
 # --- namespaces + common metadata -------------------------------------------
 
@@ -366,9 +368,7 @@ def _agent_experiment_plans() -> list[dict]:
             results_path = entry.get("results_path")
             if not results_path:
                 continue
-            rows = _load_jsonl(results_path)
-            if not rows:
-                continue
+            rows = read_rows(from_repo_path(results_path))
             index_version = rows[0].get("index_version") or "unknown"
             git_sha7 = rows[0].get("git_sha7") or "nogit"
             name = experiment_name(entry["arm"], entry["model"], index_version, git_sha7)

@@ -1,10 +1,7 @@
-"""The M4 skill: `SKILL.md` + per-question playbooks, injected in arm D only.
+"""The written help that some versions of the agent get, read from `skills/`.
 
-Pure, no I/O beyond reading the committed files under `skills/`
-(`dealpoint.config.SKILL_DIR`). `skill_block()` is the only function that
-composes the skill into a prompt -- and `dealpoint.agent.loop` is the only
-caller, so `dealpoint.agent.prompts` stays free of skill content (spec
-deliverable 1; see `tests/test_prompts.py`).
+Version D gets the review procedure and a playbook for the question. A1, E1, E and W get only
+the short notes. `dealpoint.agent.versions` decides who gets what.
 """
 
 from __future__ import annotations
@@ -12,7 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 
-from dealpoint.config import SKILL_DIR, SKILL_PLAYBOOKS_DIR, VERSIONS_JSON_PATH
+from dealpoint.config import SKILL_DIR, SKILL_NOTES_DIR, SKILL_PLAYBOOKS_DIR, VERSIONS_JSON_PATH
 
 SKILL_MD_PATH = SKILL_DIR / "SKILL.md"
 
@@ -65,6 +62,16 @@ def skill_block(question_id: str) -> str:
     if playbook is not None:
         parts.append(playbook)
     return "\n\n".join(parts)
+
+
+def notes_block(question_id: str) -> str:
+    """Short notes on where the answer stands and what it is easily confused with.
+
+    They come from the playbooks, without the lines that name the allowed answers: five of
+    those name the most common answer first. An error if there are none for the question.
+    """
+    notes = (SKILL_NOTES_DIR / f"{question_id}.md").read_text(encoding="utf-8")
+    return f"Notes on this question:\n{notes.strip()}"
 
 
 def stamp_skill_version() -> None:

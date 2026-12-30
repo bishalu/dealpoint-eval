@@ -2,7 +2,7 @@
 
 All offsets everywhere in this project index into the string produced by
 ``canonicalise``. Do not vary the pipeline below: it is what produced the
-alignment figures measured during recon (see specs/§0.2 C3-C5, §3.2).
+alignment figures measured during recon.
 """
 
 from __future__ import annotations
@@ -49,3 +49,24 @@ def canonicalise(raw: str) -> str:
 def normalise_quote(s: str) -> str:
     """Alias of ``canonicalise``; applied to model output before the verbatim check."""
     return canonicalise(s)
+
+
+def locate_quote(quote: str, canonical_text: str) -> list[tuple[int, int]]:
+    """Every occurrence of `quote` in `canonical_text`, as [start, end) ranges.
+
+    An empty list means that the quote is not in the agreement word for word. The scorer
+    and version E both use this function. A quote that normalises to the empty string is
+    never located.
+    """
+    normalized = normalise_quote(quote)
+    if not normalized:
+        return []
+    spans: list[tuple[int, int]] = []
+    start = 0
+    while True:
+        idx = canonical_text.find(normalized, start)
+        if idx == -1:
+            break
+        spans.append((idx, idx + len(normalized)))
+        start = idx + 1
+    return spans

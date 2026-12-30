@@ -9,7 +9,6 @@ here reimplements the geometry.
 
 from __future__ import annotations
 
-import hashlib
 import json
 
 from dealpoint.config import VERSIONS_JSON_PATH
@@ -19,15 +18,6 @@ from dealpoint.corpus.retrievers import Retriever, RetrieverConfig, Scorer, inde
 from dealpoint.eval.scorers import MIN_GOLD_OVERLAP_CHARS, gold_ranges, overlap_chars
 
 Range = tuple[int, int]
-
-# Fixed disagreement-cause vocabulary (spec section 3.2).
-CAUSE_VOCAB: tuple[str, ...] = (
-    "chunk_identity",
-    "partial_overlap",
-    "duplicate_relevant_chunks",
-    "section_boundary",
-    "reranking",
-)
 
 CAUSE_RULE_TEXT = (
     "Deterministic disagreement-cause rule, applied in this priority order to a "
@@ -325,7 +315,3 @@ def worked_examples(disagreements: list[dict], cases_by_id: dict[str, dict], n: 
             }
         )
     return examples
-
-
-def frozen_hash(path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()[:16]

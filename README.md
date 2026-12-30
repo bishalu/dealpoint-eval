@@ -1,223 +1,183 @@
 # dealpoint-eval
 
-When two public companies merge, the deal lives in a merger agreement: a 200-page contract that says what happens if a better offer shows up, what counts as a material adverse change, how long the buyer has to match a rival bid, and a few hundred other things. Lawyers call these terms deal points, and reading them out of a fresh agreement is slow, expert work.
+[![CI](https://github.com/bishalu/dealpoint-eval/actions/workflows/ci.yml/badge.svg)](https://github.com/bishalu/dealpoint-eval/actions/workflows/ci.yml)
 
-This repo asks whether an AI agent can do that reading, and, more to the point, how you would know if it could.
+An AI agent for reviewing merger agreements, the contracts by which one company buys another. It answers a lawyer's
+question about a 50,000-word agreement and quotes the clause that proves the answer, so that the lawyer can check it.
 
-## Why this dataset makes the question answerable
+This repository holds the agent and the evaluation behind its design. The evaluation was planned and published before it
+ran, and uses only public agreements.
 
-Most AI evaluations of legal work rely on another AI to grade the answers. This one mostly doesn't have to. MAUD, from the Atticus Project, is a public dataset in which experienced M&A lawyers answered 92 standard deal-point questions for 152 real merger agreements from SEC filings, and recorded the exact passage each answer came from. So for every question the agent answers, three things can be checked mechanically:
+**What it found, on 143 new cases (12 questions about 15 agreements) with one small model, Claude Haiku 5.5:**
 
-1. Did it pick the answer the lawyers picked?
-2. Did it cite the passage the lawyers relied on?
-3. Is the text it quoted really in the document, word for word?
+- **The agent beats one good search.** It got 123 right and one search got 105. That is 12.6 points more, with a 95%
+  interval from 4.6 to 21.2.
+- **It was not shown to be more accurate than reading everything.** The same model with the whole agreement in its prompt
+  got 119, and a gap of 4 can be chance. This test found no evidence that the agent is needed to be accurate on documents
+  of this size.
+- **It can be cheaper, for long agreements.** A single question costs $0.0087 at list price, against $0.0429 for reading
+  everything. Most of that gap comes from agreements over 100,000 tokens, where this model's price per token is five times
+  higher. On the shorter ones it is $0.0092 against $0.0100.
+- **It is bad at saying "that is not in here".** With the clause deleted from the agreement, it still gave an answer in
+  23 of 30 cases, the most of any version. Reading everything did so in 15. Some of these cases may still be answerable:
+  in 18 of the 23 it gave the lawyers' original answer, with quotes from the text that was left.
 
-A right answer with a wrong citation scores zero here. In practice that is the failure that matters most: a lawyer who can't show you the clause can't be trusted with the deal.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/score-and-price-dark.svg">
+  <img src="docs/images/score-and-price-light.svg" alt="Correct answers against list price per question for the eight versions. The agent that weighs every answer has the most correct answers, 123, at $0.0087. The whole agreement has 119 at $0.0429, and one search has 105 at $0.0010.">
+</picture>
 
-## What the agent does
+## Which design to use
 
-Give it one real agreement (roughly 90,000 tokens, far too long to read in one go) and one of twelve deal-point questions. It has three tools: search the agreement, open a numbered section, and look up a defined term such as "Material Adverse Effect". It gets at most eight tool calls, then it must either answer with quotes or say the provision isn't there.
-
-Twelve questions were chosen to cover different kinds of reasoning: a direct lookup (what form does the consideration take?), a number (how many business days does the buyer get to match a rival bid?), a defined term (does "Knowledge" include what someone should have known?), a cross-reference, and a carve-out buried in a definition.
-
-## What gets compared
-
-Four versions of the system, each differing from the last by exactly one thing:
-
-| version | what it is |
+| The work | Use |
 |---|---|
-| A | one search, one answer. The simplest thing that could work. |
-| B | the three-tool agent |
-| C | the same agent with a better search engine underneath, chosen in a tournament |
-| D | the same agent following a written review procedure, the way a senior associate would brief a junior |
+| Single questions about long agreements | The agent. E1 costs about half as much as E, and E was not shown to be better |
+| Agreements under 100,000 tokens, or many questions about one | Compare with the whole agreement in the prompt. It was about as accurate and may cost no more |
+| Checking that something is *not* in an agreement | None of these alone. A lawyer has to confirm it |
 
-A separate experiment keeps version D fixed and swaps only the language model, from expensive to very cheap, to see what quality actually costs.
+At 86% correct, every answer needs a lawyer's check. The quote is there to make that quick.
 
-Alongside the mechanical checks there is a panel of three model judges scoring a blinded sample on a fixed rubric. They are kept in a separate tier on purpose: the report measures how well they agree with each other and with the mechanical results, rather than treating their scores as truth. A form for human scoring of the same sample is included, so the judges themselves can be calibrated.
+## An example
 
-## Latest numbers
+> **Question, in plain words:** Does the agreement's definition of "Knowledge" cover only what people actually knew, or
+> also what they should have known?
+>
+> **The clause it found, Section 9.13:** "'knowledge' means the actual knowledge, *after reasonable investigation*, of,
+> (a) in the case of the Company, the individuals listed in Schedule 1.1 …"
 
-<!-- BEGIN RESULTS -->
-**v2 after harness repair.** Results below are from a **budget-scaled** 32-case frozen discriminative subset of MAUD's test set (18 cases at `anthropic/claude-haiku-4.5`), not the brief's full 167-case design; the task here is document -> (answer, citation) while MAUD's published task is span -> answer, so scores are **not comparable** to MAUD leaderboard numbers, and every metric below is **objective** (deterministic Python over expert labels) -- M4 has no model judging.
+The agent's first draft said *actual knowledge*. Then it had to list the wording for and against each allowed answer. "After
+reasonable investigation" speaks for the other one: whoever has to investigate is held to what they would have found. It
+changed its answer to *constructive knowledge*, which is also the lawyers' answer, and called it a close call (case
+`contract_8__q05`; the emphasis is added).
 
-Majority-baseline overall accuracy: 0.0%.
+This step does not always help. In the 30 cases with a deleted clause, 11 drafts correctly said that there was no answer,
+and after weighing the agent answered 6 of them anyway.
 
-Majority-baseline accuracy on this subset is 0.0% by construction: data/eval/test_subset_v1.json's selection rule prefers cases where gold_answer != majority_answer (the majority already gets these wrong), so a near-zero subset baseline is not evidence the majority baseline is generally weak. For context, the majority baseline on the full 167-case MAUD test set is 46.1%.
+## How the agent works
 
-**Model `anthropic/claude-haiku-4.5`:**
+```mermaid
+flowchart LR
+    Q[Question] --> S{Next step?}
+    S -->|"search, open a section,<br/>or look up a definition<br/>(at most 8 times)"| T[Tool]
+    T --> S
+    S -->|read enough| D[Draft an answer]
+    D --> W[List the wording for and<br/>against every answer]
+    W --> A[Answer with quotes]
+    A --> C{Usable, and every quote<br/>in the agreement?}
+    C -->|no: say what is wrong| A
+    C -->|yes| E[Done]
+```
 
-| arm | grounded_accuracy |
+It is a [LangGraph](https://github.com/langchain-ai/langgraph) graph, in [`graph.py`](dealpoint/agent/graph.py). The
+check at the end is plain code that looks for each quote in the text. Search combines meaning and keywords.
+
+## Results
+
+An answer counts as correct only if it is the lawyers' answer, every quote is in the agreement word for word, and at least
+one quote comes from the passage that the lawyers marked. A right answer with a wrong citation scores zero, because a lawyer
+could not use it. An unfinished question is a miss. Code checks all of this, not another AI model
+([the rule](docs/scoring.md)).
+
+<!-- BEGIN FINAL -->
+| Version | Correct and fully cited | Share | 95% interval | Tokens in | Tokens out | List price per question |
+|---|---|---|---|---|---|---|
+| Agent that weighs every answer † | 123 of 143 | 86% | 81% to 91% | 56,313 | 6,069 | $0.0087 |
+| Whole agreement, no search † | 119 of 143 | 83% | 77% to 88% | 110,484 | 1,203 | $0.0429 |
+| Agent that always finishes † | 117 of 143 | 82% | 76% to 88% | 34,627 | 2,211 | $0.0046 |
+| Agent, better search and a written procedure | 117 of 143 | 82% | 75% to 88% | 36,209 | 2,287 | $0.0048 |
+| Agent, better search | 109 of 143 | 76% | 69% to 83% | 30,830 | 2,047 | $0.0041 |
+| Agent | 109 of 143 | 76% | 70% to 82% | 35,803 | 2,130 | $0.0046 |
+| One search † | 105 of 143 | 73% | 66% to 80% | 4,792 | 1,094 | $0.0010 |
+| One search, prepared text | 84 of 143 | 59% | 51% to 66% | 4,688 | 1,064 | $0.0010 |
+
+† Gets short notes on the question: where the answer usually stands, and what it is easily confused with. The interval comes from drawing the 15 agreements again at random. Tokens and price are averages per question over all 197 cases that were run, with nothing cached. Nobody was billed these prices.
+<!-- END FINAL -->
+
+| Id | Version | What it does |
+|---|---|---|
+| A1 | One search | One search with text that a model wrote, then one answer. The fair opponent: same model, same index, same notes |
+| A | One search, prepared text | One search by meaning only, with text prepared from the allowed answers |
+| B | Agent | Chooses its own steps, up to eight, and searches by meaning |
+| C | Agent, better search | B, with keyword search added |
+| D | Agent, better search and a written procedure | C, with a [review procedure](skills/ma-deal-point-review/SKILL.md) and longer notes of its own |
+| E1 | Agent that always finishes | C with short notes. It answers when its steps run out, and has to correct bad quotes |
+| **E** | **Agent that weighs every answer** | E1, with the draft and the weighing |
+| W | Whole agreement, no search | The full text and the question in one request |
+
+- **Does weighing help?** Not shown. E got 6 more right than E1, which can be chance (p = 0.26), and costs nearly twice as
+  much. E1 is the better buy if price matters.
+- **How much of the lead is citations?** Part of it. Counting only the answer, it is 130 against 118 for one search. The
+  agent has to correct a quote that is not in the agreement, and one search gets no such chance.
+- **Is any agent better than one search?** No. B and C, which get no notes, got 109 against 105. That can be chance.
+- **On the 24 hard questions from earlier runs,** which informed the design, E got 17, the same as one search. The whole
+  agreement got 21. On all 167 questions, E and the whole agreement both got 140.
+
+[The full report](data/reports/final.md) has every comparison, the results per question and what each step gained or lost.
+
+## Why you can check this
+
+- **The plan came first.** The questions, the scoring rule, the wording of every possible result, the code and the prompts
+  were [published](https://github.com/bishalu/dealpoint-eval/commit/66a713b632a626213bff31f62b7b0f755f586411) before the
+  first test question ran. [docs/next-run.md](docs/next-run.md) is that plan, with every later change listed.
+- **It ran once.** The [results as they came out](https://github.com/bishalu/dealpoint-eval/commit/1454759) are their own
+  commit. Tuning used 58 other questions from 5 other agreements, and
+  [every round](data/eval/tuning_rounds.json) is listed.
+- **The answer key is independent.** It comes from [MAUD](https://zenodo.org/records/7500064), a public dataset of 152 merger
+  agreements by The Atticus Project. Trained law students labelled it and an experienced lawyer checked each label
+  ([the paper](https://arxiv.org/abs/2301.00876)).
+- **Every answer is saved** in `data/results/`, and `just final-report test` recomputes the report from them, free and
+  without a key.
+
+## Limits
+
+- **Small test.** 12 questions, 15 agreements, one model, one run. Another run would give slightly different numbers.
+- **Not all new.** The 143 questions had never been run, but 12 of the 15 agreements were used in earlier runs, with other
+  questions.
+- **The model may have seen the answers.** MAUD has been public since January 2023. That can raise every score.
+- **Prices assume single questions.** Many questions about one agreement, asked in a row, could reuse the stored agreement
+  and make reading everything much cheaper. That was not measured.
+- **The notes are not blind.** They were committed together with the first results on the 24 questions named above, so
+  nothing proves that they were written without knowing those. The 143 had not been run.
+- **A Claude subscription, not the API.** The calls went through the `claude` command line tool, which
+  [adds a few lines of its own](docs/what-the-tool-adds.md) to every prompt. Nobody was billed the list prices.
+- **Not comparable to published MAUD scores.** There, the model is given the passage. Here, it has to find it.
+- **Not legal advice.** One answer in seven is wrong or badly cited.
+
+## Run it
+
+You need [uv](https://docs.astral.sh/uv/) and [just](https://just.systems/). uv installs Python and the packages the first
+time you run a command. CI runs the tests on Linux and macOS.
+
+```bash
+git clone https://github.com/bishalu/dealpoint-eval
+cd dealpoint-eval
+just final-report test   # recompute the report from the saved answers: free, no key, no model
+just test                # the offline tests
+```
+
+To ask the agent a question yourself, build the data and the index once, and sign in to the
+[`claude` command line tool](https://code.claude.com/docs). A question uses about one cent of your plan, at list price.
+
+```bash
+just data                # download MAUD and build the questions
+just index               # build the search index; takes several minutes
+just agent --case contract_0__q05 --arm E --model claude-haiku-5-5
+```
+
+Models with other names go through [OpenRouter](https://openrouter.ai/) and cost money: copy `.env.sample` to `.env` and
+set a key and a spending cap. `just --list` shows every command and marks the ones that cost money or use your plan.
+
+## Where things are
+
+| Folder | Contents |
 |---|---|
-| A | 50.0% (10 of 18 scored) |
-| D | 62.5% (8 of 18 scored) |
+| `dealpoint/` | The code: `agent/` answers, `corpus/` prepares and searches agreements, `llm/` calls models, `eval/` scores and reports |
+| `data/eval/` | The questions, with the lawyers' answers and passages |
+| `data/results/`, `data/reports/` | Every saved answer, and the reports made from them |
+| `skills/` | The review procedure and the notes |
+| `docs/` | The scoring rule, the evaluation plan, and [results of earlier runs](docs/results-earlier.md) on other models |
 
-**Model `z-ai/glm-5.3-flash`:**
+## License
 
-| arm | grounded_accuracy |
-|---|---|
-| A | 76.5% (17 of 32 scored) |
-| B | 58.8% (17 of 32 scored) |
-| C | 66.7% (21 of 32 scored) |
-| D | 64.7% (17 of 32 scored) |
-
-Full diagnostics -- execution-failure/cap-hit rates, the v1-vs-v2 comparison, residual-failure attribution, per-arm verdicts -- are in [`data/reports/four_arm.md`](data/reports/four_arm.md) and [`data/reports/four_arm.json`](data/reports/four_arm.json).
-<!-- END RESULTS -->
-
-`just report` regenerates this section from the result files. The test subset deliberately favours questions where the most common answer is wrong, so the majority baseline reads 0% by construction. The sample is small, deliberately, because the whole evaluation ran on a few dollars of API credit: read the direction of a difference, not its second decimal. Full tables with every metric are in `data/reports/`.
-
-## How the benchmark was assembled
-
-MAUD provides the lawyers' passages as text, not as positions inside the agreements. The pipeline downloads the 152 agreements, turns each into one canonical text, finds the section headings, and locates every expert passage inside its document with fuzzy matching, since the published excerpts differ from the originals in quotes, page markers, and joins. Coverage is reported per question.
-
-From the 139 agreements the parser handles well, a seeded rule selects 20: five for development (58 cases) and fifteen for the frozen test set (167 cases). Forty more cases test whether the agent knows when to say no: thirty where the lawyers' clause was deleted from the document, and ten plausible diligence questions no merger agreement answers, such as the target's cyber-insurance deductible.
-
-Search runs locally on Qdrant with small open embeddings and BM25 keyword matching, combined by rank. A reranker and a multi-query variant were tried in the tournament and did not earn their latency.
-
-## How it was built
-
-A requirements brief, `specs/grilled-product-brief.md`, was written first and has been the authority since. A small software factory under `adws/` then built the project milestone by milestone: a planning model writes a plan, a coding model implements it, deterministic checks run the tests, and a reviewing model rules on every acceptance item before a documenter writes up the milestone in `docs/milestones/`. An outer loop moves from one milestone to the next and stops for a person only when there is a real decision to make.
-
-Traces of the factory's own runs are in Braintrust under `sssf-dealpoint`; the evaluation experiments are under `dealpoint-eval`. The local result files in `data/results/` and the reports in `data/reports/` are the permanent record.
-
-### Framework roles
-
-Four different tools do four different jobs, and none of them stand in for another:
-
-```
-custom Python  --> benchmark truth      (parser, canonical offsets, MAUD gold spans, scorers)
-LlamaIndex     --> RAG lab / RAG eval   (retriever composition, RetrieverEvaluator, synthetic queries)
-DeepEval       --> independent agent-eval cross-check (task completion, tool correctness, step efficiency)
-Braintrust     --> traces / experiments / comparison (surface, not source of truth)
-local reports + Git --> permanent evidence (data/reports/, data/results/, specs/)
-```
-
-MAUD gold-span overlap is the only thing that ever decides a winner. LlamaIndex evaluates and generates synthetic queries against that same truth (`data/reports/li_rag_eval.md`); DeepEval cross-checks the agent traces the same fixed judged subset saw (`data/reports/deepeval_crosscheck.md`); Braintrust holds the traces and experiment comparisons, recreated from Git/local sources by `just braintrust-sync`. See `docs/demo-walkthrough.md` for a guided tour and `docs/braintrust-queries.md` for the BTQL investigations run against it.
-
-## Try it
-
-You need `uv` and an `OPENROUTER_API_KEY` in `.env`.
-
-```
-just data          # download MAUD, align the expert passages, build the case sets
-just test          # offline test suite, no network, no spend
-just index         # chunk and embed the selected agreements
-just tournament    # retrieval tournament on the dev set, no model calls
-just eval D z-ai/glm-5.3-flash test --limit 5
-just report
-```
-
-Running `just data` twice changes no committed file, and a test checks that. Any run that costs money refuses to start if it would push spending past `MAX_OPENROUTER_SPEND_USD`.
-
-## Where to look next
-
-- `docs/milestones/` explains what each milestone set out to do and what it delivered
-- `data/reports/four_arm.md` has the full comparison of the four versions
-- `data/reports/tournament.md` has the search-engine tournament
-- `data/reports/judges.md` has the judge panel and its agreement statistics
-- `data/reports/li_rag_eval.md` has the LlamaIndex RAG lab's native evaluation and synthetic-query study
-- `data/reports/deepeval_crosscheck.md` has the DeepEval independent agent-eval cross-check
-- `docs/demo-walkthrough.md` is a guided tour through datasets, RAG lab, agent systems, traces, scorers and economics
-- `docs/braintrust-queries.md` has the six BTQL investigations, exact queries and results
-- `specs/grilled-product-brief.md` is the requirements document
-
-## Scope
-
-This task is harder than the published MAUD benchmark, which gives the model the relevant passage; here the model has to find it in the whole agreement, so scores are not comparable to MAUD leaderboard numbers. This is an evaluation project, not a product: there is no interface beyond the command line, and the sample sizes are those of a few-dollar budget.
-
-## Layout
-
-```
-dealpoint/      parser, alignment, corpus, agent loop, tools, scorers, reports
-data/eval/      committed case sets and the frozen test subset
-data/results/   result rows and the spend ledger
-data/reports/   generated reports and version stamps
-docs/           milestone records
-skills/         the review procedure the agent follows in version D
-specs/          the brief and the milestone specs
-adws/           the software factory
-```
-
-MAUD is by The Atticus Project, CC BY 4.0, Zenodo record 7500064.
-
-## Model cost/quality Pareto (M6)
-
-<!-- BEGIN PARETO -->
-This report is **budget-scaled** (32-case frozen subset per model, 18 at Haiku) -- grounded_accuracy is **objective** (deterministic Python over expert labels); judged quality is **secondary and model-judged, never objective truth**; scores are **not comparable** to the MAUD leaderboard.
-
-Arm D is held fixed (frozen index, skill, tools, cases); only the model varies.
-
-## Per-model results
-
-| model | n_cases | grounded_accuracy | abstain_recall | execution_failed | cap_hit | median latency (ms) | p90 latency (ms) | $/case | total $ | frontier |
-|---|---|---|---|---|---|---|---|---|---|---|
-| z-ai/glm-5.3-flash | 32 | 64.7% (17/32) | 12.5% | 15.6% | 15.6% | 30604.0 | 54579.0 | $0.00278 | $0.0888 | no |
-| anthropic/claude-haiku-4.5 | 18 | 62.5% (8/18) | 0.0% | 5.6% | 50.0% | 18195.0 | 63379.0 | $0.04580 | $0.8243 | no |
-| deepseek/deepseek-v4-flash | 32 | 69.2% (13/32) | 0.0% | 6.2% | 50.0% | 17671.0 | 24678.0 | $0.00226 | $0.0722 | yes |
-| qwen/qwen3.7-flash | 32 | 63.6% (11/32) | 0.0% | 15.6% | 50.0% | 13890.0 | 17228.0 | $0.00110 | $0.0352 | yes |
-| google/gemini-3.1-flash-lite | 32 | 63.2% (19/32) | 37.5% | 0.0% | 21.9% | 11361.0 | 18954.0 | $0.00553 | $0.1770 | no |
-
-**Frontier** (Minimise realised $/case, maximise grounded_accuracy. A point is dominated iff another has x<=x' and y>=y' with at least one strict inequality. Exact ties on both axes keep the lexicographically-smallest model id.): ['qwen/qwen3.7-flash', 'deepseek/deepseek-v4-flash']
-
-## Not run
-
-- `anthropic/claude-opus-5`: not run (budget) -- spec deliverable 1 names Opus as out of budget for this milestone; at $5/M in, $25/M out it would cost more alone than this milestone's entire remaining envelope.
-- `openai/gpt-5.6-luna-pro`: started, not completed (stop-floor) -- see partial_runs
-- `meta-llama/llama-4-maverick`: not run (budget/stop-floor)
-- `xiaomi/mimo-v2.5`: not run (budget/stop-floor)
-- `minimax/minimax-m2.5`: not run (budget/stop-floor)
-- `moonshotai/kimi-k2.5`: not run (budget/stop-floor)
-- `anthropic/claude-sonnet-5`: not run (budget/stop-floor)
-- `x-ai/grok-4.3`: not run (budget/stop-floor)
-
-## Partially run (metered, not completed)
-
-| model | n_cases_completed/n_cases_attempted | realized_usd | reason |
-|---|---|---|---|
-| google/gemini-3.1-flash-lite | 0/14 | $0.062627 | superseded by the completed 32-case pass |
-| openai/gpt-5.6-luna-pro | 0/21 | $0.283390 | stopped (stop-floor) |
-
-## Comparability note
-
-Haiku's arm-D result is 18 cases (tranche_1); every other model's is 32. Any Haiku-vs-other comparison is over the 18 cases they share and is never compared to a 32-case mean without saying so.
-
-## Spend
-
-```json
-{
-  "by_milestone": {
-    "m1": 0.41912,
-    "m2": 0.170014,
-    "m4": 0.751879,
-    "m4_1": 1.420234,
-    "m5": 0.110038,
-    "m6": 0.742655
-  },
-  "envelope_headroom": 0.38606,
-  "envelope_usd": 4.0,
-  "m6_judge_usd": 0.077565,
-  "m6_probe_usd": 0.034754,
-  "m6_realized_usd": 0.742655,
-  "m6_sweep_usd": 0.630336,
-  "target_usd": 1.0,
-  "total_realized_usd": 3.61394
-}
-```
-
-## Recorded decisions
-
-- **PD1**: Haiku and z-ai/glm-5.3-flash are reused from M4/M4.1's frozen arm-D results, never re-run. -- Spec deliverable 1: reuse, do not re-run.
-- **PD2**: The open-weight slot is deepseek/deepseek-v4-flash, not the spec's named deepseek/deepseek-v3.2. -- The engineer's 2026-09-04 'Slate and judges' instruction ranks deepseek/deepseek-v4-flash ahead of deepseek-v3.2 in the candidate slate, and it is cheaper per case: deepseek-v4-flash is $0.08358/M input, $0.16716/M output vs deepseek-v3.2's $0.269/M input, $0.400/M output (live prices, 2026-09-05) -- roughly 3x cheaper per token both ways.
-- **PD3**: No ceiling anchor (anthropic/claude-sonnet-5, x-ai/grok-4.3) was run. -- Neither anchor fit the remaining envelope even on the reduced 18-case judged subset: claude-sonnet-5 is estimated at ~$0.869 for 18 cases and x-ai/grok-4.3 at ~$0.478 for 18 cases (2026-09-05 live prices), against a total M1-M6 envelope of $4.00 with a $3.90 stop-floor -- headroom the sweep and judging legs of the cheap tier had already largely consumed by the time either anchor would have started.
-
-## Brief-vs-spec differences
-
-- **scale**: Brief section 2.6 designs the full benchmark over the complete test + counterfactual sets; this milestone runs the 32-case frozen subset (18 at Haiku), budget-scaled, per the engineer's 2026-09-04 instruction.
-- **model_count**: Brief section 6 acceptance 6 asks for the model experiment to be complete for >= 4 of the brief's 5 named models (Sonnet 5 default, Opus 5 ceiling, Haiku, a Gemini Flash-class model, one open-weight model). This run covers 3 of those 5 (Haiku, a Gemini Flash-class model, an open-weight model) -- Sonnet 5 and Opus 5 are both absent -- while completing 5 models overall by adding qwen/qwen3.7-flash and z-ai/glm-5.3-flash to the cheap tier.
-- **ceiling**: The reported Pareto frontier is a frontier of the cheap tier only: no ceiling model (Sonnet 5, Opus 5, or Grok 4.3) was measured this run, so a stronger, more expensive model could sit above every point on this frontier. The frontier and every dominance/tie judgement in this report are scoped to the models actually completed.
-
-## Caveats
-
-- Judged quality is secondary and model-judged; it is never objective truth.
-- The reported frontier is a frontier of the cheap tier; no ceiling model was run.
-- Scores are not comparable to the MAUD leaderboard (this task is document -> (answer, citation); MAUD's published task is span -> answer).
-<!-- END PARETO -->
+The code is under the [MIT license](LICENSE). The text and labels in `data/` come from MAUD and stay under CC BY 4.0.
+[NOTICE.md](NOTICE.md) has the details.

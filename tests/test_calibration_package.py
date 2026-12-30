@@ -132,6 +132,7 @@ def test_variant_key_covers_every_packet_and_is_not_in_packets_md():
         assert entry["model"] not in packets_md
 
 
+@pytest.mark.usefixtures("price_list_offline")
 def test_just_calibration_run_twice_is_byte_identical(tmp_path, dataset_available, monkeypatch):
     if not dataset_available:
         pytest.skip("dataset not present")
@@ -155,6 +156,7 @@ def test_just_calibration_run_twice_is_byte_identical(tmp_path, dataset_availabl
 
     json_out1 = tmp_path / "judges1.json"
     json_out2 = tmp_path / "judges2.json"
+    monkeypatch.setattr(calib_mod, "JUDGES_MD_PATH", tmp_path / "judges.md")
     monkeypatch.setattr(cfg, "JUDGES_JSON_PATH", json_out1)
     monkeypatch.setattr(calib_mod, "JUDGES_JSON_PATH", json_out1)
 

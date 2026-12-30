@@ -1,244 +1,207 @@
-# SSSF starter recipes. Stamped by install.py, then yours to edit.
-#
-# Deliberately small. These are the handful you need on day one: run something,
-# watch it, and open the trace. Add your own as your chains grow, and see the
-# example branch for the fuller set (orchestrator agents, kill, rosters, ipi).
+# Commands for the evaluation. `just --list` shows them in groups, everyday ones first.
+# Commands marked "COSTS MONEY" call paid models through OpenRouter. Those marked "USES YOUR
+# CLAUDE ACCOUNT" run through the `claude` command line tool and its subscription.
 
-# `.env` reaches every ADW through this, so keys work without exporting them.
+# Loads API keys and the spending cap from `.env`.
 set dotenv-load
 set positional-arguments
 
-# Every recipe passes this through, so `SSSF_CONFIG=other.yaml just sdlc "..."`
-# swaps the whole roster for one run.
-config := env_var_or_default("SSSF_CONFIG", "adws/adw_sssf_config/sssf.config.yaml")
-db     := "adws/adw_data/sssf.db"
-
-# list every recipe
+# list every command
 default:
     @just --list
 
-# ── first run ───────────────────────────────────────────────────────────────
+# ── 1. Everyday (free) ──────────────────────────────────────────────────────
 
-# Proves the whole path works: config validated, session minted, agent ran,
-# envelope parsed, gates checked, trace written. Costs a few cents and changes
-# nothing in your repo, because both workflows are read-only.
-#
-# (`just --list` shows only the LAST comment line, so that one is the summary.)
-
-# start here: two cheap read-only runs, end to end
-demo:
-    @echo "1/2  adw_prompt: one agent, one prompt"
-    uv run adws/adw_prompt.py --config {{config}} --agent scout "reply with a one-line summary of this repo"
-    @echo "\n2/2  adw_scout: read-only recon"
-    uv run adws/adw_scout.py --config {{config}} "list the top-level directories in this repo and what each is for. change nothing."
-    @echo "\nboth done. now run:  just sessions    (or: just obs)"
-
-# ── run a workflow ──────────────────────────────────────────────────────────
-# Args pass straight through: "<prompt or path/to/prompt.md>" [--adw-id X]
-
-# one agent, one prompt: just prompt "summarize this repo"
-prompt *ARGS:
-    uv run adws/adw_prompt.py --config {{config}} "$@"
-
-# read-only recon: just scout "where is auth handled"
-scout *ARGS:
-    uv run adws/adw_scout.py --config {{config}} "$@"
-
-# plan only: just plan "add a /health endpoint"
-plan *ARGS:
-    uv run adws/adw_plan.py --config {{config}} "$@"
-
-# planner, builder, commit: just plan-build "add a /health endpoint"
-plan-build *ARGS:
-    uv run adws/adw_plan_build.py --config {{config}} "$@"
-
-# plan, build, test, commit: just sdlc "add a /health endpoint"
-sdlc *ARGS:
-    uv run adws/adw_plan_build_test.py --config {{config}} "$@"
-
-# the full chain, plus review and docs: just simple-sdlc "add a /health endpoint"
-simple-sdlc *ARGS:
-    uv run adws/adw_simple_sdlc.py --config {{config}} "$@"
-
-# ── watch it ────────────────────────────────────────────────────────────────
-# Reads never block a running workflow, the db is WAL. Poll as hard as you like.
-
-# the last 10 runs
-sessions:
-    @sqlite3 {{db}} "select adw_id, status, substr(request,1,50), total_tokens, round(total_cost,4) from sessions order by started_at desc limit 10;"
-
-# phase status in sequence: just phases <adw_id>
-phases ADW_ID:
-    @sqlite3 {{db}} "select seq, name, kind, owner, status, attempt from phases where adw_id='{{ADW_ID}}' order by seq;"
-
-# the live event tail: just tail <adw_id>
-tail ADW_ID:
-    @sqlite3 {{db}} "select rowid, type, name, started_at from events where adw_id='{{ADW_ID}}' order by rowid desc limit 25;"
-
-# what a run has alive right now, with pids: just procs <adw_id>
-procs ADW_ID:
-    @sqlite3 {{db}} "select kind, name, pid, command, started_at from processes where adw_id='{{ADW_ID}}' and ended_at is null order by id;"
-
-# ── observability UI ────────────────────────────────────────────────────────
-
-# Needs bun. The db path is passed explicitly because the server runs from the
-# app dir and would otherwise look for a trace db sitting next to itself.
-
-# boot the trace UI, http://localhost:4601 (api on :4600)
-obs:
-    cd .claude/skills/sssf/apps/visualizer && bun install && (SSSF_DB={{justfile_directory()}}/{{db}} bun run server/index.ts &) && bunx vite
-
-# ── dealpoint (M0 data foundation) ─────────────────────────────────────────
-
-# rebuild the MAUD data foundation: canonical texts, sections, alignment, cases
+# download MAUD, align the expert passages with the agreements, build the case sets
+[group('1. Everyday (free)')]
 data:
     uv run python -m dealpoint.cli data
 
-# full offline test suite (no network, no model spend)
+# run the offline test suite: no network, no paid models
+[group('1. Everyday (free)')]
 test:
     uv run pytest -m "not needs_network and not needs_model" -q
 
-# milestone 0 acceptance gates only, offline
-gate-m0:
-    uv run pytest -m "gate_m0 and not needs_network and not needs_model" -q
-
-# build the dense retrieval index (20 selected + 30 redacted documents)
+# build the search index over the selected agreements (takes several minutes)
+[group('1. Everyday (free)')]
 index:
     uv run python -m dealpoint.corpus.build_index
 
-# milestone 1 acceptance gates only, offline (excludes the metered smoke)
-gate-m1:
-    uv run pytest -m "gate_m1 and not needs_network and not needs_model" -q
-
-# run the agent CLI: just agent --case contract_0__q01 --arm B --model anthropic/claude-haiku-4.5
-agent *ARGS:
-    uv run python -m dealpoint.agent.run "$@"
-
-# score one arm x model over a case set: just eval B anthropic/claude-haiku-4.5 dev --limit 5
-eval ARM MODEL SET *ARGS:
-    uv run python -m dealpoint.eval.run --arm {{ARM}} --model {{MODEL}} --set {{SET}} "$@"
-
-# 3 dev cases, Haiku, arm B, offline scoring; --send publishes those same rows to Braintrust
-smoke *ARGS:
-    uv run python -m dealpoint.eval.smoke "$@"
-
-# print the JSON cost estimate for a sweep: just budget four_arm
-budget SWEEP:
-    uv run python -m dealpoint.eval.budget {{SWEEP}}
-
-# milestone 2 acceptance gates only, offline (excludes the metered smoke)
-gate-m2:
-    uv run pytest -m "gate_m2 and not needs_network and not needs_model" -q
-
-# run the LLM-free retrieval tournament over the dev set: just tournament [--limit 10]
+# compare the search methods on the development cases, without a language model: just tournament --limit 10
+[group('1. Everyday (free)')]
 tournament *ARGS:
     uv run python -m dealpoint.eval.tournament "$@"
 
-# milestone 3 acceptance gates only, offline
-gate-m3:
-    uv run pytest -m "gate_m3 and not needs_network and not needs_model" -q
+# compare the search methods using the plain question as the query, on the development cases (needs the index)
+[group('1. Everyday (free)')]
+plain-search *ARGS:
+    uv run python -m dealpoint.eval.plain_search "$@"
 
-# ── dealpoint (M4 four-arm experiment) ──────────────────────────────────────
+# print what a set of runs should cost before you start it: just budget four_arm (or judges, pareto, m7a)
+[group('1. Everyday (free)')]
+budget SWEEP:
+    uv run python -m dealpoint.eval.budget {{SWEEP}}
 
-# regenerate the frozen discriminative subset: data/eval/test_subset_v1.json
-subset:
-    uv run python -m dealpoint.eval.subset
+# ── 2. Run the agent ────────────────────────────────────────────────────────
 
-# run the M4 metered sweeps in spec order (dev smoke, caching probe, GLM headline, Haiku replication)
-sweep-m4 *ARGS:
-    uv run python -m dealpoint.eval.four_arm_sweep "$@"
+# COSTS MONEY, or USES YOUR CLAUDE ACCOUNT for claude-... models: answer one case and print the result: just agent --case contract_0__q05 --arm E --model claude-haiku-5-5 (add --fake for a free dry run)
+[group('2. Run the agent (costs money)')]
+agent *ARGS:
+    uv run python -m dealpoint.agent.run "$@"
 
-# M4.1: 2-case diagnostic probes (arm D@Haiku, arm A/B@GLM) -- before (free) + after (metered)
-probe-m4-1 *ARGS:
-    uv run python -m dealpoint.eval.probe_m4_1 "$@"
+# `shift 3` drops ARM, MODEL and SET from "$@", so that only the extra options are passed on.
+#
+# COSTS MONEY, or USES YOUR CLAUDE ACCOUNT for claude-... models: run and score one version: just eval E claude-haiku-5-5 dev --limit 5 (add --fake for a free dry run)
+[group('2. Run the agent (costs money)')]
+eval ARM MODEL SET *ARGS:
+    shift 3 && uv run python -m dealpoint.eval.run --arm {{ARM}} --model {{MODEL}} --set {{SET}} "$@"
 
-# M4.1: v2 four-arm re-run after the harness repair (preserves v1 artefacts first)
-sweep-m4-1 *ARGS:
-    uv run python -m dealpoint.eval.four_arm_sweep --v2 "$@"
+# COSTS MONEY: check the whole path on three development cases; --send only uploads a saved run to Braintrust
+[group('2. Run the agent (costs money)')]
+smoke *ARGS:
+    uv run python -m dealpoint.eval.smoke "$@"
 
-# regenerate data/reports/four_arm.json + four_arm.md + README Results section
+# USES YOUR CLAUDE ACCOUNT with --yes: have a model write the search text of version A1, once: just write-queries --model claude-haiku-5-5 (without --yes, prints the estimate)
+[group('2. Run the agent (costs money)')]
+write-queries *ARGS:
+    uv run python -m dealpoint.eval.query_writer "$@"
+
+# USES YOUR CLAUDE ACCOUNT: the final comparison of all versions: just final dev, then freeze (free), then test. Plan: docs/next-run.md
+[group('2. Run the agent (costs money)')]
+final *ARGS:
+    uv run python -m dealpoint.eval.final_sweep "$@"
+
+# print what a stage of the final comparison should use, from the finished development run: just final-usage test (free)
+[group('1. Everyday (free)')]
+final-usage STAGE:
+    uv run python -m dealpoint.eval.final_sweep {{STAGE}} --usage
+
+# ── 3. Rebuild saved files ─────────────────────────────────────────────────
+
+# rebuild the earlier comparison of four versions, and its table in docs/results-earlier.md
+[group('3. Rebuild reports and saved files (free)')]
 report:
     uv run python -m dealpoint.eval.report
 
-# milestone 4 acceptance gates only, offline
-gate-m4:
-    uv run pytest -m "gate_m4 and not needs_network and not needs_model" -q
+# rebuild the report of the final comparison: just final-report test (or dev; --preview for an unfinished run, --readme for the README's table and chart)
+[group('3. Rebuild reports and saved files (free)')]
+final-report *ARGS:
+    uv run python -m dealpoint.eval.final_report "$@"
 
-# ── dealpoint (M5 calibrated multi-judge evaluation) ────────────────────────
-
-# M5: verify the judge slate, then judge the frozen judged subset (METERED)
-judge *ARGS:
-    uv run python -m dealpoint.eval.judge_run "$@"
-
-# M5: rebuild the calibration package and data/reports/judges.json (offline, no model calls)
+# rebuild the human-scoring package and the report on the model judges
+[group('3. Rebuild reports and saved files (free)')]
 calibration:
     uv run python -m dealpoint.eval.calibration
 
-# milestone 5 acceptance gates only, offline
-gate-m5:
-    uv run pytest -m "gate_m5 and not needs_network and not needs_model" -q
-
-# ── dealpoint (M6 model cost/quality Pareto experiment) ─────────────────────
-
-# M6: verify the Pareto slate at run time (2 dev cases per candidate, METERED)
-pareto-slate *ARGS:
-    uv run python -m dealpoint.eval.pareto_slate "$@"
-
-# M6: verify the Pareto slate (probes), then sweep arm D per model (METERED)
-pareto-sweep *ARGS:
-    uv run python -m dealpoint.eval.pareto_sweep "$@"
-
-# M6: regenerate data/reports/pareto.json + pareto.md + pareto.svg + README block
+# rebuild the model cost and quality report, its chart, and its table in docs/results-earlier.md
+[group('3. Rebuild reports and saved files (free)')]
 pareto-report:
     uv run python -m dealpoint.eval.pareto_report
 
-# milestone 6 acceptance gates only, offline
-gate-m6:
-    uv run pytest -m "gate_m6 and not needs_network and not needs_model" -q
-
-# ── dealpoint (M7a framework roles) ─────────────────────────────────────────
-
-# M7a: LlamaIndex RAG lab -- native eval on canonical dev retrieval + synthetic-query study
+# re-measure the search methods with LlamaIndex and rebuild that report (needs the rag-lab extra and the index)
+[group('3. Rebuild reports and saved files (free)')]
 li-rag-eval *ARGS:
     uv run python -m dealpoint.rag_lab.report "$@"
 
-# M7a: generate the frozen synthetic dev query set (METERED, cheap workhorse)
+# regenerate the frozen test subset, data/eval/test_subset_v1.json
+[group('3. Rebuild reports and saved files (free)')]
+subset:
+    uv run python -m dealpoint.eval.subset
+
+# ── 4. Repeat the earlier evaluations ─────────────────────────────────────
+
+# COSTS MONEY: the original comparison of the four agent versions, starting with a small trial
+[group('4. Repeat the earlier evaluations (costs money)')]
+sweep-m4 *ARGS:
+    uv run python -m dealpoint.eval.four_arm_sweep "$@"
+
+# COSTS MONEY: the repeat comparison, made after fixing how runs failed; keeps the original files
+[group('4. Repeat the earlier evaluations (costs money)')]
+sweep-m4-1 *ARGS:
+    uv run python -m dealpoint.eval.four_arm_sweep --v2 "$@"
+
+# COSTS MONEY: re-run a few cases that failed in the original comparison, to check the fixes (free with --before-only)
+[group('4. Repeat the earlier evaluations (costs money)')]
+probe-m4-1 *ARGS:
+    uv run python -m dealpoint.eval.probe_m4_1 "$@"
+
+# COSTS MONEY: check that the model judges work, then have them score the frozen sample
+[group('4. Repeat the earlier evaluations (costs money)')]
+judge *ARGS:
+    uv run python -m dealpoint.eval.judge_run "$@"
+
+# COSTS MONEY: check on two cases that each candidate model can use the tools (free with --dry-run)
+[group('4. Repeat the earlier evaluations (costs money)')]
+pareto-slate *ARGS:
+    uv run python -m dealpoint.eval.pareto_slate "$@"
+
+# COSTS MONEY: run agent version D with each candidate model (free with --dry-run)
+[group('4. Repeat the earlier evaluations (costs money)')]
+pareto-sweep *ARGS:
+    uv run python -m dealpoint.eval.pareto_sweep "$@"
+
+# COSTS MONEY: generate the synthetic search questions (needs the rag-lab extra)
+[group('4. Repeat the earlier evaluations (costs money)')]
 synth-queries *ARGS:
     uv run python -m dealpoint.rag_lab.synthetic "$@"
 
-# M7a: DeepEval independent cross-check on the judged subset (METERED)
+# COSTS MONEY: score the judged sample a second way, with DeepEval (needs the deepeval extra)
+[group('4. Repeat the earlier evaluations (costs money)')]
 deepeval-crosscheck *ARGS:
     uv run python -m dealpoint.eval.deepeval_adapter "$@"
 
-# M7a: recreate every Braintrust artifact from Git/local sources; idempotent
+# ── 5. Braintrust ───────────────────────────────────────────────────────────
+# These need BRAINTRUST_API_KEY. They call no models.
+
+# upload the saved datasets, results and traces to Braintrust; safe to repeat
+[group('5. Braintrust (needs an account)')]
 braintrust-sync *ARGS:
     uv run python -m dealpoint.eval.braintrust_sync "$@"
 
-# M7a: run the six BTQL investigations and save results
+# run the six saved Braintrust queries and rewrite docs/braintrust-queries.md
+[group('5. Braintrust (needs an account)')]
 btql *ARGS:
     uv run python -m dealpoint.eval.btql "$@"
 
-# milestone 7 acceptance gates only, offline
+# ── 6. Tests for one part of the project ────────────────────────────────────
+# Offline and free. `just test` runs all of these.
+
+# tests for the data: parsing, alignment and case sets
+[group('6. Tests by part (free)')]
+gate-m0:
+    uv run pytest -m "gate_m0 and not needs_network and not needs_model" -q
+
+# tests for the agent, its tools and the search index
+[group('6. Tests by part (free)')]
+gate-m1:
+    uv run pytest -m "gate_m1 and not needs_network and not needs_model" -q
+
+# tests for scoring, spending limits and the Braintrust upload
+[group('6. Tests by part (free)')]
+gate-m2:
+    uv run pytest -m "gate_m2 and not needs_network and not needs_model" -q
+
+# tests for the search methods and their comparison
+[group('6. Tests by part (free)')]
+gate-m3:
+    uv run pytest -m "gate_m3 and not needs_network and not needs_model" -q
+
+# tests for the comparison of the four agent versions
+[group('6. Tests by part (free)')]
+gate-m4:
+    uv run pytest -m "gate_m4 and not needs_network and not needs_model" -q
+
+# tests for the model judges and the human-scoring package
+[group('6. Tests by part (free)')]
+gate-m5:
+    uv run pytest -m "gate_m5 and not needs_network and not needs_model" -q
+
+# tests for the model cost and quality comparison
+[group('6. Tests by part (free)')]
+gate-m6:
+    uv run pytest -m "gate_m6 and not needs_network and not needs_model" -q
+
+# tests for the LlamaIndex, DeepEval and Braintrust work
+[group('6. Tests by part (free)')]
 gate-m7:
     uv run pytest -m "gate_m7 and not needs_network and not needs_model" -q
-
-# ── mvp orchestration (project-level autonomous loop) ──────────────────────
-
-# where the autonomous run stands; launches nothing
-mvp-status:
-    uv run adws/adw_mvp.py --dry-run
-
-# the core eval MVP loop, M0.1 → M6, resumable from specs/mvp/state.json: just mvp [--only m1]
-mvp *ARGS:
-    uv run adws/adw_mvp.py --config {{config}} "$@"
-
-# one milestone in its own session: just milestone --milestone m1
-milestone *ARGS:
-    uv run adws/adw_milestone.py --config {{config}} "$@"
-
-# stop a run cleanly — coding agents first, then the workflow — from the pids the trace recorded: just kill <adw_id>
-kill ADW_ID:
-    @sqlite3 {{db}} "select pid from processes where adw_id='{{ADW_ID}}' and ended_at is null order by case kind when 'agent' then 0 else 1 end, id desc;" | while read pid; do if kill -0 "$pid" 2>/dev/null; then echo "TERM $pid"; kill -TERM -- "-$pid" 2>/dev/null || kill -TERM "$pid"; fi; done; sleep 5; \
-    sqlite3 {{db}} "select pid from processes where adw_id='{{ADW_ID}}' and ended_at is null;" | while read pid; do if kill -0 "$pid" 2>/dev/null; then echo "KILL $pid"; kill -KILL "$pid"; fi; done; \
-    sqlite3 {{db}} "update processes set ended_at=datetime('now') where adw_id='{{ADW_ID}}' and ended_at is null; update sessions set status='fail', ended_at=coalesce(ended_at, datetime('now')) where adw_id='{{ADW_ID}}' and status='running';"; \
-    echo "stopped {{ADW_ID}}"

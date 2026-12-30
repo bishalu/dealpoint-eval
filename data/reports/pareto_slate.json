@@ -18,7 +18,7 @@
       "probed": true,
       "prompt_usd_per_token": 8.386e-08,
       "rank": 1,
-      "results_path": "/home/exedev/repos/dealpoint-eval/data/results/pareto_probe_deepseek_deepseek-v4-flash_D_deepseek_deepseek-v4-flash_e2b4a2b97561_3fcdae7.jsonl",
+      "results_path": "data/results/pareto_probe_deepseek_deepseek-v4-flash_D_deepseek_deepseek-v4-flash_e2b4a2b97561_3fcdae7.jsonl",
       "role": "open-weight"
     },
     {
@@ -39,7 +39,7 @@
       "probed": true,
       "prompt_usd_per_token": 3e-08,
       "rank": 2,
-      "results_path": "/home/exedev/repos/dealpoint-eval/data/results/pareto_probe_qwen_qwen3.7-flash_D_qwen_qwen3.7-flash_e2b4a2b97561_3fcdae7.jsonl",
+      "results_path": "data/results/pareto_probe_qwen_qwen3.7-flash_D_qwen_qwen3.7-flash_e2b4a2b97561_3fcdae7.jsonl",
       "role": "cheapest credible"
     },
     {
@@ -60,7 +60,7 @@
       "probed": true,
       "prompt_usd_per_token": 2.5e-07,
       "rank": 3,
-      "results_path": "/home/exedev/repos/dealpoint-eval/data/results/pareto_probe_google_gemini-3.1-flash-lite_D_google_gemini-3.1-flash-lite_e2b4a2b97561_3fcdae7.jsonl",
+      "results_path": "data/results/pareto_probe_google_gemini-3.1-flash-lite_D_google_gemini-3.1-flash-lite_e2b4a2b97561_3fcdae7.jsonl",
       "role": "cross-family flash"
     },
     {
@@ -81,7 +81,7 @@
       "probed": true,
       "prompt_usd_per_token": 2e-07,
       "rank": 4,
-      "results_path": "/home/exedev/repos/dealpoint-eval/data/results/pareto_probe_openai_gpt-5.6-luna-pro_D_openai_gpt-5.6-luna-pro_e2b4a2b97561_3fcdae7.jsonl",
+      "results_path": "data/results/pareto_probe_openai_gpt-5.6-luna-pro_D_openai_gpt-5.6-luna-pro_e2b4a2b97561_3fcdae7.jsonl",
       "role": "strong cheap OpenAI"
     },
     {
@@ -102,7 +102,7 @@
       "probed": true,
       "prompt_usd_per_token": 2e-07,
       "rank": 5,
-      "results_path": "/home/exedev/repos/dealpoint-eval/data/results/pareto_probe_meta-llama_llama-4-maverick_D_meta-llama_llama-4-maverick_e2b4a2b97561_3fcdae7.jsonl",
+      "results_path": "data/results/pareto_probe_meta-llama_llama-4-maverick_D_meta-llama_llama-4-maverick_e2b4a2b97561_3fcdae7.jsonl",
       "role": "open-weight, large ctx"
     },
     {

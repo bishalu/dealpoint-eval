@@ -50,8 +50,7 @@ def test_stale_state_guard_fires_for_select_and_cases(tmp_path):
 
     Points `assert_sections_dir_not_stale` (the same function `select.py` and
     `cases.py` call) at a temp directory holding a single stale file, rather
-    than corrupting a real file under data/derived/ (specs/milestones/m0_1.md
-    §A.5: "A gate_m0 test asserts the guard fires on a mismatched file").
+    than corrupting a real file under data/derived/.
     """
     stale_dir = tmp_path / "sections"
     stale_dir.mkdir()

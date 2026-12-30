@@ -18,7 +18,7 @@ class QuestionSpec:
     text_type: str
     category: str
     gloss: str  # one-line plain English, shown to the model in ALL arms
-    options: tuple[str, ...]  # exact answer strings, majority first
+    options: tuple[str, ...]  # exact answer strings, majority first; the model sees them shuffled
     canonical_query: str  # for the M3 retrieval tournament
     reasoning_type: str
     required_evidence: str | None
@@ -269,17 +269,15 @@ class OutOfScopeQuestion:
     `key_terms` is used by the deterministic collision check in `cases.py`:
     an agreement's canonical text "collides" with this question if every
     term in `key_terms` appears (word-boundary, case-insensitive) within a
-    single `OOS_COLLISION_WINDOW`-char window (specs/milestones/m0_1.md
-    Problem B).
+    single `OOS_COLLISION_WINDOW`-char window.
     """
 
     id: str  # "oos00".."oos09", or "oos_spare_*"
-    text: str  # verbatim from specs/milestones/m0_1.md Problem B
+    text: str
     key_terms: tuple[str, ...]
 
 
-# 10 hand-written questions no merger agreement answers (specs/milestones/
-# m0_1.md Problem B); used to build the out-of-scope counterfactual cases
+# 10 hand-written questions no merger agreement answers; used to build the out-of-scope counterfactual cases
 # (expected gold_answer = "ABSTAIN"). Key-term lists are measured to have
 # zero (or, for #6/oos05, low and false-positive-only) collisions across all
 # 152 MAUD contracts -- see the M0.1 plan §0.5 for the measured counts.
@@ -352,7 +350,7 @@ OUT_OF_SCOPE_QUESTION_SPEC: tuple[OutOfScopeQuestion, ...] = (
 )
 
 # Spares, tried in order if a question collides on every selected test
-# agreement (specs/milestones/m0_1.md Problem B). Measured: none of the 10
+# agreement. Measured: none of the 10
 # collide on every agreement, so these are expected to sit idle.
 OUT_OF_SCOPE_SPARES: tuple[OutOfScopeQuestion, ...] = (
     OutOfScopeQuestion(
@@ -390,8 +388,7 @@ OUT_OF_SCOPE_QUESTIONS: tuple[str, ...] = tuple(q.text for q in OUT_OF_SCOPE_QUE
 def _term_offsets(canonical: str, term: str) -> list[int]:
     """Word-boundary, case-insensitive match start offsets for `term` in `canonical`.
 
-    Word boundaries are mandatory (specs/milestones/m0_1.md Problem B, plan
-    section 0.5): a bare substring match for "pto" collides on 41/152
+    Word boundaries are mandatory: a bare substring match for "pto" collides on 41/152
     contracts via "Lipton", "raptor", "Hampton", "laptops", "symptoms"; the
     same check with \\b anchors collides on 1.
     """
@@ -410,9 +407,8 @@ def question_collides(canonical: str, key_terms: tuple[str, ...], window: int) -
     Implementation: collect all term match offsets, merge into one sorted
     list tagged by which term matched, then slide a window over them and
     report a hit as soon as every distinct term has an occurrence inside the
-    current window (specs/milestones/m0_1.md Problem B: "if an agreement's
-    text plausibly establishes the asked fact (all key terms co-occur within
-    400 characters), do not use that pairing").
+    current window. An agreement in which all key terms stand that close together may
+    well answer the question, so the pair is not used.
     """
     if not key_terms:
         return False

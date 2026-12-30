@@ -1,0 +1,167 @@
+{
+  "arm": "E1",
+  "chunk_version": "8e5e8ba56765",
+  "ended_at": "2026-12-30T20:33:34.997195+00:00",
+  "est_basis": "usage ledger",
+  "est_usd": 0.247326,
+  "git_sha7": "9688e58",
+  "harness_version": 2,
+  "headline": {
+    "chosen_abstention_rate": 0.0,
+    "completion_rate": 1.0,
+    "correct": 50,
+    "correct_rate": 0.8620689655172413,
+    "forced_abstention_rate": 0.0,
+    "n_answerable": 58,
+    "n_cases_run": 58,
+    "no_answer_cases": {
+      "out_of_scope": {
+        "correct": 0,
+        "n": 0,
+        "outcomes": {
+          "answered": 0,
+          "chosen_abstention": 0,
+          "failed": 0,
+          "forced_abstention": 0,
+          "missing": 0,
+          "tool_limit": 0
+        }
+      },
+      "redacted": {
+        "correct": 0,
+        "n": 0,
+        "outcomes": {
+          "answered": 0,
+          "chosen_abstention": 0,
+          "failed": 0,
+          "forced_abstention": 0,
+          "missing": 0,
+          "tool_limit": 0
+        }
+      }
+    },
+    "outcomes": {
+      "chosen_abstention": 0,
+      "correct": 50,
+      "failed": 0,
+      "forced_abstention": 0,
+      "missing": 0,
+      "right_answer_bad_citation": 2,
+      "tool_limit": 0,
+      "wrong_answer": 6
+    },
+    "right_answers": 52,
+    "total_usd": 0.275491,
+    "usd_per_case": 0.004749850689655173,
+    "wrong_answer_rate": 0.10344827586206896
+  },
+  "index_version": "e2b4a2b97561",
+  "majority_baseline": {
+    "overall": 0.5862068965517241,
+    "q01": 0.6,
+    "q02": 0.6,
+    "q03": 0.8,
+    "q04": 0.4,
+    "q05": 0.6,
+    "q06": 0.8,
+    "q07": 0.0,
+    "q08": 0.4,
+    "q09": 0.8,
+    "q10": 0.6666666666666666,
+    "q11": 0.8,
+    "q12": 0.6
+  },
+  "model": "claude-haiku-5-5",
+  "n_cases": 58,
+  "n_resumed": 0,
+  "n_retried": 0,
+  "n_to_retry": 0,
+  "realized_usd": 0.275491,
+  "scores": {
+    "abstain_correct": {
+      "mean": 1.0,
+      "n": 58
+    },
+    "abstain_recall": {
+      "mean": null,
+      "n": 0
+    },
+    "answer_correct": {
+      "mean": 0.896551724137931,
+      "n": 58
+    },
+    "cap_hit": {
+      "mean": 0.0,
+      "n": 58
+    },
+    "citation_gold_overlap": {
+      "mean": 0.9655172413793104,
+      "n": 58
+    },
+    "citation_verbatim": {
+      "mean": 1.0,
+      "n": 58
+    },
+    "execution_failed": {
+      "mean": 0.0,
+      "n": 58
+    },
+    "fabrication": {
+      "mean": 0.0,
+      "n": 58
+    },
+    "false_abstain": {
+      "mean": 0.0,
+      "n": 58
+    },
+    "gold_first_rank": {
+      "mean": 1.5961538461538463,
+      "n": 52
+    },
+    "gold_seen": {
+      "mean": 1.0,
+      "n": 58
+    },
+    "grounded_accuracy": {
+      "mean": 0.8620689655172413,
+      "n": 58
+    },
+    "input_tokens": {
+      "mean": 24554.741379310344,
+      "n": 58
+    },
+    "output_tokens": {
+      "mean": 1873.1379310344828,
+      "n": 58
+    },
+    "redacted_fabrication": {
+      "mean": null,
+      "n": 0
+    },
+    "required_evidence_met": {
+      "mean": 0.88,
+      "n": 25
+    },
+    "skill_adherence": {
+      "mean": 0.6517241379310345,
+      "n": 58
+    },
+    "tool_calls": {
+      "mean": 1.8793103448275863,
+      "n": 58
+    },
+    "usd": {
+      "mean": 0.004749850689655173,
+      "n": 58
+    },
+    "wall_ms": {
+      "mean": 10248.396551724138,
+      "n": 58
+    }
+  },
+  "set": "final_dev",
+  "started_at": "2026-12-30T20:31:46.525353+00:00",
+  "status_counts": {
+    "ANSWERED": 58
+  }
+}

@@ -14,7 +14,8 @@ import json
 from datetime import UTC, datetime
 from pathlib import Path
 
-from dealpoint.config import M4_1_MILESTONE_TAG, M4_1_PROBES_JSON_PATH
+from dealpoint.agent.harness import HARNESS_1
+from dealpoint.config import M4_1_MILESTONE_TAG, M4_1_PROBES_JSON_PATH, from_repo_path
 from dealpoint.eval.cases import git_sha7
 
 # The 3 legs named by the spec: arm D at Haiku, arm A at GLM, arm B at GLM.
@@ -69,7 +70,7 @@ def _v1_result_path(model: str, arm: str, leg: str) -> Path | None:
     for manifest_path in (FOUR_ARM_MANIFEST_V1_PATH, MANIFEST_PATH):
         for entry in load_manifest(manifest_path):
             if entry.get("model") == model and entry.get("arm") == arm and entry.get("leg") == leg:
-                path = Path(entry["results_path"])
+                path = from_repo_path(entry["results_path"])
                 if path.exists():
                     return path
     return None
@@ -188,13 +189,15 @@ def run_after_leg(model: str, arm: str, case_ids: list[str], milestone_tag: str 
     _assert_within_milestone_absolute(est_usd)
 
     summary = run_eval_set(
+        harness=HARNESS_1,
         case_set=f"m4_1_probe_{arm}",
         arm=arm,
         model=model,
         case_rows=case_rows,
         milestone_tag=milestone_tag,
+        start_over=True,
     )
-    rows = _read_jsonl(summary["results_path"])
+    rows = _read_jsonl(from_repo_path(summary["results_path"]))
     stats = _leg_stats(rows, case_ids, model, arm, before=False)
     stats["realized_usd"] = summary["realized_usd"]
     stats["results_path"] = summary["results_path"]

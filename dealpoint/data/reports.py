@@ -1,4 +1,4 @@
-"""Build the M0.1 report artifacts (specs/milestones/m0_1.md §A.7).
+"""Build the M0.1 report artifacts.
 
 Three files, all deterministic (no timestamps, no absolute paths,
 ``sort_keys=True``, trailing newline) so they participate in the

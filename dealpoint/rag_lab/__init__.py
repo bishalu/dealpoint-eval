@@ -1,6 +1,6 @@
 """LlamaIndex RAG lab (M7a): retriever composition + framework-native evaluation.
 
-**Framework boundary, enforced by review (specs/milestones/m7a.md section 1):**
+**What LlamaIndex may decide here:**
 LlamaIndex owns retriever composition where useful, framework-native RAG
 evaluation, and the synthetic-query robustness study. It does **not** own the
 parser, canonical sections, MAUD offsets, the agent loop, the tools, the

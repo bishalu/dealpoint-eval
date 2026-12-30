@@ -1,16 +1,11 @@
 
-# sssf runtime
-adws/adw_data/sessions/
-adws/adw_data/sssf.db*
+# secrets
 .env
 __pycache__/
 *.pyc
 # Added by Braintrust Wizard
 .env.braintrust
 .braintrust.json
-
-# sssf visualizer deps (operator tooling, not project code)
-.claude/skills/sssf/apps/visualizer/node_modules/
 
 # dealpoint (M0 data foundation)
 .venv/
@@ -35,6 +30,8 @@ data/index/
 # dealpoint (M3 retrieval tournament)
 !data/reports/tournament.json
 !data/reports/tournament.md
+!data/reports/plain_search.json
+!data/reports/plain_search.md
 
 # dealpoint (M4 four-arm experiment)
 !data/reports/four_arm.json
@@ -62,6 +59,10 @@ data/index/
 !data/reports/pareto_slate.json
 !data/reports/pareto_manifest.json
 
+# the report on the development run of the final comparison
+!data/reports/final_dev.json
+!data/reports/final_dev.md
+
 # dealpoint (M7a framework roles)
 !data/reports/li_rag_eval.json
 !data/reports/li_rag_eval.md
@@ -72,7 +73,14 @@ data/index/
 !data/reports/braintrust_sync.json
 !data/reports/framework_versions.json
 !data/reports/m7a_disk_guard.json
+
+# the final comparison of all versions
+!data/reports/final_manifest.json
+!data/reports/final_freeze.json
+!data/reports/final_go_ahead.json
+!data/reports/final.json
+!data/reports/final.md
+
 __pycache__/
 .pytest_cache/
 .ruff_cache/
-.claude/skills/sssf/apps/visualizer/dist/
