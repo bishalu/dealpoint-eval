@@ -11,6 +11,7 @@ from agent_fakes import CASE, DOC, GLM, INVALID, QUESTION, REAL_QUOTE, StubRetri
 from dealpoint.agent.harness import CURRENT
 from dealpoint.agent.prompts import question_spec_block, system_prompt
 from dealpoint.agent.session import shown_question
+from dealpoint.agent.skill import notes_block
 from dealpoint.agent.versions import build_version_retriever, run_version
 from dealpoint.config import ARMS
 from dealpoint.eval import run as runner
@@ -47,9 +48,13 @@ def test_a1_searches_once_with_the_saved_query(saved_queries):
 def test_a_still_searches_with_the_prepared_text(saved_queries):
     _, _, client_a, search = run("A")
     assert search.queries == [QUESTION.canonical_query]
-    # With the same passages found, A and A1 send the same request.
+    # With the same passages found, the notes are all that A1's request has and A's has not.
     _, _, client_a1, _ = run("A1")
-    assert client_a.calls == client_a1.calls
+    (a,), (a1,) = client_a.calls, client_a1.calls
+    notes = "\n\n" + notes_block(QUESTION.id)
+    text, text_a1 = (call["messages"][0]["content"][0].pop("text") for call in (a, a1))
+    assert notes in text_a1 and text_a1.replace(notes, "") == text
+    assert a == a1
 
 
 def test_a1_uses_both_kinds_of_search():
@@ -145,3 +150,18 @@ def test_every_version_is_asked_for_the_whole_deciding_clause(arm, saved_queries
     question = resolve_question({"question_id": QUESTION.id})
     run_version(arm, CASE, DOC, Search(), client, question, GLM)
     assert "Quote the whole clause that decides" in json.dumps(client.calls[0]["messages"])
+
+
+@pytest.mark.parametrize("arm", ["A1", "E1", "E", "W"])
+def test_the_notes_reach_the_model_once(arm, saved_queries):
+    client = FakeClient([answer(REAL_QUOTE)] * 5)
+    run_version(arm, CASE, DOC, Search(), client, QUESTION, GLM)
+    sent = "".join(json.dumps(m, ensure_ascii=False) for m in client.calls[0]["messages"])
+    assert sent.count(json.dumps(notes_block(QUESTION.id), ensure_ascii=False)[1:-1]) == 1
+
+
+@pytest.mark.parametrize("arm", ["A", "B", "C", "D"])
+def test_the_other_versions_do_not_get_the_notes(arm, saved_queries):
+    client = FakeClient([answer(REAL_QUOTE)] * 5)
+    run_version(arm, CASE, DOC, Search(), client, QUESTION, GLM)
+    assert "Notes on this question" not in json.dumps(client.calls[0]["messages"])

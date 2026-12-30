@@ -8,8 +8,9 @@ from dataclasses import replace
 import pytest
 from agent_fakes import CASE, DOC, DONE_SEARCHING, GLM, StubRetriever, answer
 
-from dealpoint.agent.graph import run_graph
 from dealpoint.agent.prompts import question_block
+from dealpoint.agent.skill import notes_block
+from dealpoint.agent.versions import run_version
 from dealpoint.config import MODEL_QUERIES_PATH, TOURNAMENT_QUERIES_PATH
 from dealpoint.data.questions import QUESTION_SPEC
 from dealpoint.eval import query_writer
@@ -22,7 +23,7 @@ REPLY = ScriptedTurn(content=json.dumps({"query": "one"}))
 
 def _first_request_of_e(question) -> str:
     client = FakeClient([DONE_SEARCHING, answer("x"), *[answer("x")] * 9])
-    run_graph(CASE, DOC, StubRetriever(), client, question, GLM, weighs=True)
+    run_version("E", CASE, DOC, StubRetriever(), client, question, GLM)
     return client.calls[0]["messages"][0]["content"][0]["text"]
 
 
@@ -37,7 +38,8 @@ def test_the_writer_sees_the_question_block_that_e_sees_and_nothing_prepared(tmp
         # The same lines as in E's first request. Only the order of the answers differs.
         lines = shown.splitlines()
         assert question.gloss in shown and question.maud_question in shown
-        assert sorted(lines) == sorted(question_block(question).splitlines())
+        expected = f"{question_block(question)}\n\n{notes_block(question.id)}"
+        assert sorted(lines) == sorted(expected.splitlines())
         assert set(lines) <= set(_first_request_of_e(question).splitlines())
         for text in (question.canonical_query, *_strings(prepared)):
             assert text in (question.gloss, question.maud_question) or text not in shown

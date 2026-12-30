@@ -139,7 +139,7 @@ def test_each_result_has_its_sentence(kind, rival, agent, other, result, words):
     assert f"95% interval from {fr.interval_points(fixed['interval'])}" in said
     # Nobody may read a missing difference as a proof that there is none.
     assert ("does not show that the two are equally good" in said) == (words.startswith("not"))
-    not_needed = "found no evidence that the agent is needed for documents of this size"
+    not_needed = "found no evidence that the agent is needed to be accurate on documents of this size"
     assert (not_needed in said) == (kind == "whole_agreement" and result != "better")
     assert said in fr.render(report)
 
@@ -512,3 +512,31 @@ def test_a_test_run_against_the_development_result_says_so() -> None:
     assert "not ahead on the development cases (30 correct against 31)" in page
     assert "To publish it." in page
     assert "not ahead" not in fr.render(report_on(CASES, runs))
+
+
+@pytest.mark.parametrize(
+    ("low", "words"),
+    [(-0.0999, "the agent is close"), (-0.10, "not shown to be close"), (-0.2, "not shown")],
+)
+def test_close_means_that_ten_points_behind_is_ruled_out(low, words) -> None:
+    comparison = {"distinguishable": False, "difference": -0.01, "interval": [low, 0.05]}
+    assert words in fr.closeness(comparison)
+
+
+def test_an_agent_that_is_clearly_worse_can_still_be_close() -> None:
+    comparison = {"distinguishable": True, "difference": -0.05, "interval": [-0.09, -0.01]}
+    assert fr.result(comparison) == "worse"
+    assert "the agent is close" in fr.closeness(comparison)
+
+
+def test_nothing_is_said_about_closeness_if_the_agent_is_better() -> None:
+    comparison = {"distinguishable": True, "difference": 0.1, "interval": [0.02, 0.2]}
+    assert fr.closeness(comparison) is None
+
+
+def test_the_main_table_gives_tokens_and_price_for_every_version() -> None:
+    report = report_on(CASES, make_runs(CASES))
+    page = fr.render(report)
+    assert "Tokens in per case | Tokens out per case | List price per case" in page
+    for cost in report["effort_and_cost"].values():
+        assert f"{cost['tokens_in_per_case']:,.0f}" in page

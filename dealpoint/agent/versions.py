@@ -22,7 +22,11 @@ def run_version(
 ) -> tuple[Finding | None, ExecutionRecord]:
     settings = ARMS[arm]
     options: dict = {"arm": arm, "harness": harness}
-    if settings["skill"]:
+    if settings["skill"] == "notes":
+        from dealpoint.agent.skill import notes_block
+
+        options["skill_block"] = notes_block(question.id)
+    elif settings["skill"]:
         from dealpoint.agent.skill import skill_block
 
         options["skill_block"] = skill_block(question.id)
