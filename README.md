@@ -2,14 +2,14 @@
 
 [![CI](https://github.com/bishalu/dealpoint-eval/actions/workflows/ci.yml/badge.svg)](https://github.com/bishalu/dealpoint-eval/actions/workflows/ci.yml)
 
-Can an AI agent read a 200-page merger agreement, answer a lawyer's question about it, and quote the clause that proves
-the answer? This project builds that agent in four versions and scores them against answers and passages that experienced
+Can an AI agent read a 50,000-word merger agreement, answer a lawyer's question about it, and quote the clause that
+proves the answer? This project builds that agent in four versions and scores them against answers and passages that experienced
 lawyers have checked.
 
 **So far, no version is measurably better than the simplest one.** On 24 hard questions, one search followed by one
 answer got 13 right. The versions that can search repeatedly, open sections and look up definitions got 9 to 12. With so
-few questions, those gaps could be chance. The simplest version also has help: a person wrote its search text for each
-question, while the others write their own. [Results](#results) has the details.
+few questions, those gaps could be chance. The simplest version also has help: its search text was prepared in advance
+for each question, with the answer choices known, while the others write their own. [Results](#results) has the details.
 
 ## An example
 
@@ -61,13 +61,13 @@ flowchart LR
 
 | Version | What it does |
 |---|---|
-| A | One search by meaning, with search text a person wrote for that question, then one answer |
+| A | One search by meaning, with search text prepared in advance for that question, then one answer |
 | B | An agent that writes its own searches, with three tools and at most eight tool calls |
 | C | B, with keyword search added to search by meaning |
 | D | C, with a [written review procedure](skills/ma-deal-point-review/SKILL.md) to follow |
 
 A version may also say that the agreement has no answer. Thirty extra cases test that, by deleting the clause that holds
-the answer.
+the answer. The results below use at most six of them.
 
 ## Results
 
@@ -102,16 +102,15 @@ Version D with only the model changed, scored by [the same rule](docs/scoring.md
 
 ### Finding the right passage
 
-Search was measured by itself on 58 development questions: how often is the lawyers' passage among the first five
-results?
+This table shows how often the lawyers' passage was among the first five search results, on 58 development questions.
 
-| Search method | Search text written by hand for each question | The dataset's own label for the question |
+| Search method | Search text prepared in advance for each question | The dataset's own label for the question |
 |---|---|---|
 | By meaning | 81% | 28% |
 | By keyword | 86% | 33% |
 | Both combined (used in C and D) | 91% | 28% |
 
-The wording of the search matters more than the method. The 91% depends on hand-written search text, and the combined
+The wording of the search matters more than the method. The 91% depends on prepared search text, and the combined
 method was chosen on these same questions, so expect less on new ones.
 [data/reports/tournament.md](data/reports/tournament.md) also covers reranking and searching with several queries.
 
@@ -121,7 +120,7 @@ method was chosen on these same questions, so expect less on new ones.
   show.
 - **Hard questions.** They were picked because the most common answer to them is wrong, so scores on ordinary questions
   may differ.
-- **Version A has a head start.** Its search text was written by hand, so it shows what one good search can do, not what
+- **Version A has a head start.** Its search text was prepared with the answer choices known, so it shows what one good search can do, not what
   a model manages alone.
 - **Not an untouched test.** The same questions were used to find faults in the code that runs the agent. The other 143
   have not been run.
@@ -131,7 +130,15 @@ method was chosen on these same questions, so expect less on new ones.
 
 ## Run it
 
-You need [uv](https://docs.astral.sh/uv/) and [just](https://just.systems/). These commands are free and need no key:
+You need [uv](https://docs.astral.sh/uv/) and [just](https://just.systems/). uv installs Python 3.12 or later and the
+packages the first time you run a command. CI runs the tests on Linux and macOS.
+
+```bash
+git clone https://github.com/bishalu/dealpoint-eval
+cd dealpoint-eval
+```
+
+These commands are free and need no key:
 
 ```bash
 just test          # the offline tests
