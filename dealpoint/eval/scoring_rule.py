@@ -59,17 +59,21 @@ def ending(row: dict | None) -> str:
     return endings[record["status"]]
 
 
+def fully_correct(scores: dict) -> bool:
+    """The headline rule for one answer: right, every quote real, one on the lawyers' passage."""
+    needed = ("answer_correct", "citation_verbatim", "citation_gold_overlap")
+    return all(scores[name] for name in needed)
+
+
 def outcome(case: dict, row: dict | None) -> str:
     """The case's ending, with an answer to an answerable case judged as one of `ANSWERS`."""
     end = ending(row)
     if row is None or end != "answered" or has_no_answer(case):
         return end
     scores = row["scores"]
-    if not scores["answer_correct"]:
-        return "wrong_answer"
-    if scores["citation_verbatim"] and scores["citation_gold_overlap"]:
+    if fully_correct(scores):
         return "correct"
-    return "right_answer_bad_citation"
+    return "right_answer_bad_citation" if scores["answer_correct"] else "wrong_answer"
 
 
 def outcomes(cases: list[dict], rows: list[dict]) -> dict[str, str]:

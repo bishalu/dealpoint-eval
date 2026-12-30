@@ -31,6 +31,7 @@ def test_an_impossible_gain_is_refused():
         power(10, 0.3, 0.2)
 
 
-def test_the_plan_shows_the_table_that_the_code_computes():
+def test_the_plan_shows_the_tables_that_the_code_computes():
     plan = (REPO_ROOT / "docs" / "next-run.md").read_text(encoding="utf-8")
-    assert "\n".join(table(167)) in plan
+    for n in (143, 95):
+        assert "\n".join(table(n)) in plan

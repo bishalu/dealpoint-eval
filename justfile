@@ -77,6 +77,11 @@ five-versions *ARGS:
 report:
     uv run python -m dealpoint.eval.report
 
+# rebuild the report of the final comparison: just final-report test (or dev; add --preview for an unfinished run)
+[group('3. Rebuild reports and saved files (free)')]
+final-report *ARGS:
+    uv run python -m dealpoint.eval.final_report "$@"
+
 # rebuild the human-scoring package and the report on the model judges
 [group('3. Rebuild reports and saved files (free)')]
 calibration:
