@@ -21,13 +21,8 @@ def system_prompt() -> str:
     )
 
 
-def question_spec_block(question: QuestionSpec) -> str:
-    """The block shown in every arm: MAUD question, gloss, exact options, output contract.
-
-    For an out-of-scope counterfactual question (no fixed option list), call
-    `out_of_scope_question_block` directly instead -- this function is only
-    for the 12-question `QuestionSpec` spec.
-    """
+def question_block(question: QuestionSpec) -> str:
+    """The question and its allowed answers, without the output contract."""
     options_lines = "\n".join(f'  - "{opt}"' for opt in question.options)
     return (
         f"Question ({question.id}): {question.maud_question}\n"
@@ -35,7 +30,19 @@ def question_spec_block(question: QuestionSpec) -> str:
         f"Answer options (choose exactly one string, verbatim):\n"
         f"{options_lines}\n"
         '  - "ABSTAIN" (use only if this agreement genuinely does not address the '
-        "question)\n\n"
+        "question)"
+    )
+
+
+def question_spec_block(question: QuestionSpec) -> str:
+    """The block shown in every arm: MAUD question, gloss, exact options, output contract.
+
+    For an out-of-scope counterfactual question (no fixed option list), call
+    `out_of_scope_question_block` directly instead -- this function is only
+    for the 12-question `QuestionSpec` spec.
+    """
+    return (
+        f"{question_block(question)}\n\n"
         "Output contract: respond with a JSON object with exactly these fields:\n"
         '  "answer": one of the option strings above, verbatim, or "ABSTAIN"\n'
         '  "evidence": a list of 1 to 3 objects {"section_ref": ..., "quote": ...}, each '
@@ -85,4 +92,35 @@ def quote_repair_message(quotes: list[str]) -> str:
         "Copy each quote exactly from one continuous passage shown above, without leaving "
         "words out or joining separate passages. Respond again with ONLY a JSON object "
         "matching the required schema."
+    )
+
+
+def weighing_message(question: QuestionSpec) -> str:
+    """Asks for the wording on every allowed answer alike. It must not favor any outcome."""
+    listed = "\n".join(f'- "{option}"' for option in question.options)
+    return (
+        "Before you answer the question, compare the allowed answers with the text of the "
+        "agreement shown above. Write exactly one entry for each of these answers:\n"
+        f"{listed}\n"
+        "In each entry, list the wording that supports the answer and the wording that speaks "
+        "against it, at most two short passages for each, copied word for word. Look equally "
+        "hard for both kinds, and in the same way for every answer. A list is empty if there "
+        "is no such wording. The wording may support one of the answers, several or none. Do "
+        "not choose an answer yet.\n"
+        'Respond with ONLY a JSON object: {"entries": [{"answer": "...", "wording_for": '
+        '["..."], "wording_against": ["..."]}]}'
+    )
+
+
+def invalid_weighing_message(error: str | None) -> str:
+    return (
+        f"That reply could not be used: {error}. Send the entries for all of the listed "
+        "answers again, with ONLY a JSON object in the form described."
+    )
+
+
+def answer_after_weighing_message() -> str:
+    return (
+        "Now answer the question, following the output contract given with it. Respond with "
+        "ONLY a JSON object matching the required schema."
     )

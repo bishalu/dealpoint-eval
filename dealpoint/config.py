@@ -258,17 +258,23 @@ DENSE_RETRIEVER: dict = {
 
 # The versions of the agent. Exactly three keys each, so that a test can check that a
 # version differs from its base in one of them: A->B in `loop`, B->C in `retriever`,
-# C->D in `skill`, and C->E in `loop`.
+# C->D in `skill`, C->E1 and E1->E in `loop`.
 #
-# E is built on C and not on D. On the 24 answerable cases of the finished comparison C
-# got 12 right and D 11, C cost less, and C finished more of them. C also needs no written
-# procedure, so what E adds is the loop alone.
+# A1 is the fair opponent for E: one search, with text that a model wrote, on the same
+# index as E. W reads the whole agreement and searches nothing.
+#
+# E1 and E are built on C and not on D. On the 24 answerable cases of the finished
+# comparison C got 12 right and D 11, C cost less, and C finished more of them. C also
+# needs no written procedure, so what E1 and E add is the loop alone.
 ARMS: dict[str, dict] = {
+    "A1": {"loop": "written_query", "retriever": ARM_C_RETRIEVER, "skill": False},
     "A": {"loop": "pipeline", "retriever": DENSE_RETRIEVER, "skill": False},
     "B": {"loop": "agent", "retriever": DENSE_RETRIEVER, "skill": False},
     "C": {"loop": "agent", "retriever": ARM_C_RETRIEVER, "skill": False},
     "D": {"loop": "agent", "retriever": ARM_C_RETRIEVER, "skill": True},
-    "E": {"loop": "graph", "retriever": ARM_C_RETRIEVER, "skill": False},
+    "E1": {"loop": "graph", "retriever": ARM_C_RETRIEVER, "skill": False},
+    "E": {"loop": "weighing_graph", "retriever": ARM_C_RETRIEVER, "skill": False},
+    "W": {"loop": "whole_agreement", "retriever": None, "skill": False},
 }
 # The finished comparison of four versions. E is not part of it.
 ARM_ORDER: tuple[str, ...] = ("A", "B", "C", "D")

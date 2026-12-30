@@ -4,8 +4,8 @@
 
 The tournament (`tournament.py`) searches with text prepared for each question, and with
 the dataset's own label. Neither is what a user types. This searches with the question
-as a user would ask it, and, once `just write-queries` has been run, with the queries that a
-model wrote from it. It calls no paid model and reads only the development cases.
+as a user would ask it, and, once `just write-queries` has been run, adds the query that a
+model wrote from the question and its allowed answers. It calls no paid model and reads only the development cases.
 """
 
 from __future__ import annotations
@@ -25,8 +25,8 @@ from dealpoint.config import (
     TOURNAMENT_JSON_PATH,
 )
 from dealpoint.corpus.retrievers import Retriever, RetrieverConfig, Scorer, build_retriever
-from dealpoint.data.questions import QUESTION_BY_ID
-from dealpoint.eval.query_writer import load_queries, plain_questions
+from dealpoint.data.questions import QUESTION_BY_ID, QUESTION_SPEC
+from dealpoint.eval.query_writer import load_queries
 from dealpoint.eval.tournament import DEFAULT_CONFIGS, evaluate_config
 
 PREPARED = "prepared"
@@ -48,7 +48,7 @@ DESCRIPTIONS = {
     "hybrid_rrf_rerank": "Both combined, then reranked",
     "multi_query_fusion": "Combined, with three prepared queries added",
     "multi_query_fusion_rerank": "The same, then reranked",
-    "model_queries": "Combined, with queries a model wrote from the question",
+    "model_queries": "Combined, with a query a model wrote from the question and its allowed answers",
     "model_queries_rerank": "The same, then reranked",
 }
 
@@ -168,11 +168,12 @@ def render(report: dict, tournament: dict) -> str:
         "|---|---|---|",
     ]
     ranks = [results[name]["first_hit_rank"] for name in ("hybrid_rrf", "hybrid_rrf_rerank")]
-    for question_id, question in plain_questions().items():
-        ids = [case_id for case_id in ranks[0] if case_id.endswith(f"__{question_id}")]
+    for question in QUESTION_SPEC:
+        ids = [case_id for case_id in ranks[0] if case_id.endswith(f"__{question.id}")]
         if ids:
             found = [sum((each[i] or 99) <= 5 for i in ids) for each in ranks]
-            lines.append(f"| {question} | " + " | ".join(f"{n} of {len(ids)}" for n in found) + " |")
+            cells = [question.gloss, *(f"{n} of {len(ids)}" for n in found)]
+            lines.append("| " + " | ".join(cells) + " |")
     return "\n".join(lines) + "\n"
 
 
@@ -189,6 +190,9 @@ def main(argv: list[str] | None = None) -> int:
     by_canonical = load_variants_by_query()
     prepared = {q.gloss: by_canonical[q.canonical_query] for q in QUESTION_BY_ID.values()}
     saved = MODEL_QUERIES_PATH.exists()
+    written = (
+        {QUESTION_BY_ID[q].gloss: [text] for q, text in load_queries().items()} if saved else None
+    )
     cases = sorted(load_case_set("dev"), key=lambda case: case["case_id"])
     results = measure(
         cases,
@@ -196,7 +200,7 @@ def main(argv: list[str] | None = None) -> int:
         sparse=BM25Retriever(),
         scorer=make_lazy_scorer(RERANK_MODEL),
         prepared=prepared,
-        model_written=load_queries() if saved else None,
+        model_written=written,
         progress=lambda line: print(line, flush=True),
     )
     provenance = None

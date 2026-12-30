@@ -20,7 +20,7 @@ def settings(monkeypatch):
 
 
 def test_the_finished_comparison_keeps_its_own_order_and_files():
-    assert (*ARM_ORDER, "E") == FIVE_ARM_ORDER == tuple(ARMS)
+    assert (*ARM_ORDER, "E") == FIVE_ARM_ORDER
     assert sweep.FIVE_ARM_MANIFEST_PATH != MANIFEST_PATH
     for leg in SWEEP_DEFS["four_arm"]["legs"]:
         assert "E" not in leg["arms"]

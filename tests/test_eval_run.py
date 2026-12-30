@@ -6,6 +6,7 @@ import json
 
 import pytest
 
+from dealpoint.config import ARMS
 from dealpoint.eval.run import result_stem, run_eval_set
 from dealpoint.eval.scorers import SCORE_FIELD_NAMES
 
@@ -23,8 +24,10 @@ def _read_jsonl(path):
     return rows
 
 
-@pytest.mark.parametrize("arm", ["A", "B", "C", "D", "E"])
-def test_fake_runner_produces_result_rows_with_every_score(tmp_path, arm, dataset_available):
+@pytest.mark.parametrize("arm", list(ARMS))
+def test_fake_runner_produces_result_rows_with_every_score(
+    tmp_path, arm, dataset_available, saved_queries
+):
     if not dataset_available:
         pytest.skip("dataset not present")
     summary = run_eval_set(

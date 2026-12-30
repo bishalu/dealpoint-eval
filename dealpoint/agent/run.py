@@ -1,4 +1,4 @@
-"""CLI: `python -m dealpoint.agent.run --case <case_id> --arm A|B|C|D|E --model <id> [--fake]`.
+"""CLI: `python -m dealpoint.agent.run --case <case_id> --arm VERSION --model <id> [--fake]`.
 
 Prints `{"finding": ..., "record": ...}` as JSON to stdout. Resolves the case
 from dev/test/counterfactual JSONL by `case_id`. Exit non-zero on

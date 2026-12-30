@@ -1,6 +1,9 @@
-"""Version A: one search with the question's fixed search text, then one answer.
+"""Versions A and A1: one search, then one answer.
 
-It has no tools. Everything else (question, answer format, checks, record) is the same as
+A searches with text that a person wrote for the question, and A1 with text that a model
+wrote from the question and its allowed answers (`dealpoint/eval/query_writer.py`).
+
+They have no tools. Everything else (question, answer format, checks, record) is the same as
 in the other versions.
 """
 
@@ -27,10 +30,11 @@ def run_pipeline(
     index_version: str | None = None,
     *,
     arm: str = "A",
+    query: str | None = None,
     harness: Harness = CURRENT,
 ) -> tuple[Finding | None, ExecutionRecord]:
-    """One search, one answer."""
-    query = question.canonical_query
+    """One search, one answer. Without a `query` it uses the one a person wrote."""
+    query = question.canonical_query if query is None else query
     chunks = retriever.search(doc.document_id, query, k=RETRIEVER_DEFAULT_K)
     found = show_chunks(chunks, harness)
     session = Session(

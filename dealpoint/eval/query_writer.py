@@ -1,14 +1,16 @@
-"""Search text that a model writes from the plain question alone.
+"""The search text of version A1, which a model writes once for each question.
 
-`python -m dealpoint.eval.query_writer [--yes] [--fake]`
+`python -m dealpoint.eval.query_writer --model ID [--yes]`
 
-The fixed search text for each question was prepared with the dataset's answer options in
-view, so scores that rest on it say little about a new question. Here a model gets the question as a user would
-ask it, and nothing else: no search text, dataset label, answer option or agreement text.
+The fixed search text of version A was written by a person who knew the questions and their
+possible answers. Here a model writes it from the same question block that version E sees
+before its first search: the plain question, the dataset's label and the allowed answers.
+It gets no prepared search text, no agreement text and no correct answer.
 
-The result is saved with the model, the prompt's hash and the date, so that searching with
-it later is free and repeatable. There is one call per question, 12 in all, because a
-question reads the same for every agreement.
+The result is saved with the model, the prompt's hash and the date, and is never written
+over. There is one call and one query per question, 12 in all, because a question reads the
+same for every agreement. Only the order of its answers differs from case to case, so the
+writer gets them in alphabetical order, which says nothing about which is common.
 """
 
 from __future__ import annotations
@@ -18,25 +20,40 @@ import hashlib
 import json
 import sys
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
 from dealpoint.agent._common import call_with_retries
 from dealpoint.agent.harness import CURRENT
+from dealpoint.agent.prompts import question_block
 from dealpoint.agent.schema import extract_json_object
-from dealpoint.config import API_MAX_RETRIES, MODEL_QUERIES_PATH, WORKHORSE_MODEL
+from dealpoint.config import API_MAX_RETRIES, MODEL_QUERIES_PATH, RETRIEVER_DEFAULT_K
 from dealpoint.data.questions import QUESTION_SPEC
 from dealpoint.eval.spend import SpendCapError, assert_within_cap, fetch_prices
 from dealpoint.llm.client import ChatResult, OpenRouterRules
 
-N_QUERIES = 4
 MAX_TOKENS = 2000
 PROMPT = (
-    "You help a user search one long merger agreement. Write "
-    f"{N_QUERIES} short search queries for finding the passage that answers the user's "
-    "question. Use words that the passage itself is likely to contain, and make the "
-    'queries differ from one another. Reply with only a JSON object: {"queries": ["..."]}'
+    "You help a user search one long merger agreement. Write one search query for finding "
+    "the passage that answers the question below. It is the only search that will be made, "
+    f"and only its first {RETRIEVER_DEFAULT_K} results will be read. Use words that the "
+    "passage itself is likely to contain. Do not answer the question. Reply with only a "
+    'JSON object: {"query": "..."}'
 )
+RESPONSE_FORMAT = {
+    "type": "json_schema",
+    "json_schema": {
+        "name": "search_query",
+        "strict": True,
+        "schema": {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {"query": {"type": "string"}},
+            "required": ["query"],
+        },
+    },
+}
 PURPOSE = "write_search_queries"
 
 
@@ -45,102 +62,116 @@ class QueryError(RuntimeError):
 
 
 def prompt_hash() -> str:
-    return hashlib.sha256(f"{PROMPT}\0{N_QUERIES}".encode()).hexdigest()[:12]
+    return hashlib.sha256(PROMPT.encode()).hexdigest()[:12]
 
 
-def plain_questions() -> dict[str, str]:
-    """Question id -> the question as a user would ask it."""
-    return {question.id: question.gloss for question in QUESTION_SPEC}
+def question_texts() -> dict[str, str]:
+    """Question id -> what the writer is shown."""
+    return {
+        question.id: question_block(replace(question, options=tuple(sorted(question.options))))
+        for question in QUESTION_SPEC
+    }
 
 
-def write_queries(client, model: str, plain_question: str) -> list[str]:
-    """`plain_question` is all that this function, and so the model, is given."""
+def write_query(client, model: str, question_text: str) -> str:
+    """`question_text` is all that this function, and so the model, is given."""
     result = call_with_retries(
         client,
         API_MAX_RETRIES,
         messages=[
             {"role": "system", "content": PROMPT},
-            {"role": "user", "content": plain_question},
+            {"role": "user", "content": question_text},
         ],
         model=model,
-        response_format={"type": "json_object"},
+        response_format=RESPONSE_FORMAT,
         max_tokens=MAX_TOKENS,
         temperature=0,
         extra_body=client.limits(model, CURRENT.version).extra_body,
     )
     reply = extract_json_object(result.content)
-    queries = json.loads(reply).get("queries") if reply else None
-    usable = isinstance(queries, list) and all(isinstance(q, str) and q for q in queries)
-    if not usable or not queries:
-        raise QueryError(f"no queries in the reply to {plain_question!r}: {result.content!r}")
-    return queries[:N_QUERIES]
+    query = json.loads(reply).get("query") if reply else None
+    if not isinstance(query, str) or not query.strip():
+        raise QueryError(f"no query in the reply to {question_text!r}: {result.content!r}")
+    return query.strip()
 
 
 def estimate_usd(model: str) -> tuple[float, str]:
     """An upper estimate: every reply uses its whole token limit."""
     prices, basis = fetch_prices()
-    chars = sum(len(PROMPT) + len(question) for question in plain_questions().values())
+    chars = sum(len(PROMPT) + len(text) for text in question_texts().values())
     tokens_in, tokens_out = chars / 3, MAX_TOKENS * len(QUESTION_SPEC)
     price = prices[model]
     return tokens_in * price["prompt"] + tokens_out * price["completion"], basis
 
 
 def generate(client, model: str, path: Path) -> dict:
-    """Write the queries for every question, then save them all at once."""
+    """Write the query for every question, then save them all at once, in a new file."""
+    if path.exists():
+        raise QueryError(f"{path} exists already, and its queries are written only once")
     entries = {}
-    for question_id, question in plain_questions().items():
+    for question_id, text in question_texts().items():
         if hasattr(client, "context"):
             client.context = {"purpose": PURPOSE, "question_id": question_id}
-        entries[question_id] = {
-            "question": question,
-            "queries": write_queries(client, model, question),
-        }
+        entries[question_id] = {"question": text, "query": write_query(client, model, text)}
     payload = {
         "model": model,
         "prompt_hash": prompt_hash(),
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "questions": entries,
     }
-    path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    with path.open("x", encoding="utf-8") as fh:
+        fh.write(json.dumps(payload, indent=2, ensure_ascii=False) + "\n")
     return payload
 
 
-def load_queries(path: Path = MODEL_QUERIES_PATH) -> dict[str, list[str]]:
-    """Plain question -> the queries written from it. An outdated file is an error."""
+def load_queries(path: Path | None = None) -> dict[str, str]:
+    """Question id -> the query written for it. A missing or outdated file is an error."""
+    path = path or MODEL_QUERIES_PATH
+    if not path.is_file():
+        raise QueryError(f"{path} is missing. `just write-queries` writes it.")
     payload = json.loads(path.read_text(encoding="utf-8"))
-    questions = {qid: entry["question"] for qid, entry in payload["questions"].items()}
-    if payload["prompt_hash"] != prompt_hash() or questions != plain_questions():
+    entries = payload["questions"]
+    shown = {question_id: entry["question"] for question_id, entry in entries.items()}
+    if payload["prompt_hash"] != prompt_hash() or shown != question_texts():
         raise QueryError(f"{path} was written for another prompt or other questions")
-    return {entry["question"]: entry["queries"] for entry in payload["questions"].values()}
+    queries = {question_id: entry["query"] for question_id, entry in entries.items()}
+    empty = [question_id for question_id, query in queries.items() if not query.strip()]
+    if empty:
+        raise QueryError(f"{path} has no query for {', '.join(empty)}")
+    return queries
 
 
 class FakeWriter(OpenRouterRules):
-    """Offline stand-in for the model. Its queries are the question's own words."""
+    """Offline stand-in for the model. Its query is the first line of the question."""
 
     def chat(self, messages: list[dict], **_):
-        words = messages[-1]["content"].rstrip("?").split()
-        queries = [" ".join(words[start::N_QUERIES]) for start in range(N_QUERIES)]
-        return ChatResult(content=json.dumps({"queries": queries}))
+        return ChatResult(content=json.dumps({"query": messages[-1]["content"].splitlines()[0]}))
 
 
 def main(argv: list[str] | None = None, make_client: Callable | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m dealpoint.eval.query_writer")
-    parser.add_argument("--model", default=WORKHORSE_MODEL)
+    parser.add_argument("--model", help="the model that the versions run on")
     parser.add_argument("--out", type=Path, help=f"default: {MODEL_QUERIES_PATH.name}")
     parser.add_argument("--yes", action="store_true", help="pay for it; else only the estimate")
     parser.add_argument("--fake", action="store_true", help="free dry run; needs --out")
     args = parser.parse_args(argv)
 
     if args.fake:
-        if args.out is None:
-            parser.error("--fake needs --out, so that a dry run never passes for the real file")
-        generate(FakeWriter(), "fake", args.out)
+        if args.out is None or args.out.resolve() == MODEL_QUERIES_PATH.resolve():
+            parser.error("--fake needs its own --out, so that it never passes for the real file")
+        try:
+            generate(FakeWriter(), "fake", args.out)
+        except QueryError as exc:
+            print(exc, file=sys.stderr)
+            return 1
         print(f"Wrote made-up queries to {args.out}")
         return 0
 
+    if args.model is None:
+        parser.error("--model is required: the queries come from the model under test")
     out = args.out or MODEL_QUERIES_PATH
     if out.exists():
-        print(f"{out} exists already. Remove it to pay for new queries.", file=sys.stderr)
+        print(f"{out} exists already, and its queries are written only once.", file=sys.stderr)
         return 1
     usd, basis = estimate_usd(args.model)
     print(f"{len(QUESTION_SPEC)} calls to {args.model}: at most about ${usd:.4f} ({basis})")

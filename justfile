@@ -60,7 +60,7 @@ eval ARM MODEL SET *ARGS:
 smoke *ARGS:
     uv run python -m dealpoint.eval.smoke "$@"
 
-# COSTS MONEY with --yes: have a model write search queries from the plain questions (without --yes, prints the estimate)
+# COSTS MONEY with --yes: have a model write the search text of version A1, once: just write-queries --model ID (without --yes, prints the estimate)
 [group('2. Run the agent (costs money)')]
 write-queries *ARGS:
     uv run python -m dealpoint.eval.query_writer "$@"

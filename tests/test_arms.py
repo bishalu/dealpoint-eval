@@ -20,6 +20,15 @@ def test_every_arm_has_exactly_three_keys():
         assert set(cfg.keys()) == {"loop", "retriever", "skill"}, arm_id
 
 
+def test_there_are_eight_versions():
+    assert tuple(ARMS) == ("A1", "A", "B", "C", "D", "E1", "E", "W")
+
+
+def test_the_fair_opponent_searches_the_same_index_as_e():
+    assert ARMS["A1"]["retriever"] == ARMS["E"]["retriever"] == ARM_C_RETRIEVER
+    assert ARMS["A1"]["loop"] != ARMS["A"]["loop"]
+
+
 def test_arm_order_is_a_b_c_d():
     assert ARM_ORDER == ("A", "B", "C", "D")
 

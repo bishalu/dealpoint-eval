@@ -24,12 +24,20 @@ def _orders_sent(client: FakeClient, options: tuple[str, ...]) -> set[tuple[str,
     """Every order in which a request lists the answers: in the prompt and in the schema."""
     orders = set()
     for call in client.calls:
-        prompt = call["messages"][0]["content"][0]["text"]
-        lines = [line.strip()[3:-1] for line in prompt.splitlines() if line.startswith('  - "')]
-        orders.add(tuple(line for line in lines if line in options))
+        for message in call["messages"]:
+            blocks = message["content"]
+            prompt = blocks if isinstance(blocks, str) else blocks[0]["text"]
+            lines = [
+                line.strip().removeprefix('- "')[:-1]
+                for line in prompt.splitlines()
+                if '- "' in line[:5]
+            ]
+            if listed := tuple(line for line in lines if line in options):
+                orders.add(listed)
         if call["response_format"]:
             schema = call["response_format"]["json_schema"]["schema"]
-            enum = schema["properties"]["answer"]["enum"]
+            entries = schema["properties"].get("entries")  # the weighing of version E
+            enum = (entries["items"] if entries else schema)["properties"]["answer"]["enum"]
             orders.add(tuple(option for option in enum if option != "ABSTAIN"))
     return orders
 
@@ -55,7 +63,7 @@ def test_no_answer_comes_first_by_rule(question):
 
 
 @pytest.mark.parametrize("question", [QUESTION_SPEC[0], QUESTION_SPEC[1]], ids=lambda q: q.id)
-def test_every_version_shows_and_records_the_same_order_everywhere(question):
+def test_every_version_shows_and_records_the_same_order_everywhere(question, saved_queries):
     seen = set()
     for i in range(8):
         case_id = f"contract_{i}__{question.id}"
