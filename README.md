@@ -2,8 +2,8 @@
 
 [![CI](https://github.com/bishalu/dealpoint-eval/actions/workflows/ci.yml/badge.svg)](https://github.com/bishalu/dealpoint-eval/actions/workflows/ci.yml)
 
-Can an AI agent read a 200-page merger agreement, answer a lawyer's question about it, and quote the clause that proves
-the answer? This project builds that agent in four versions and scores them against answers and passages that experienced
+Can an AI agent read a 50,000-word merger agreement, answer a lawyer's question about it, and quote the clause that
+proves the answer? This project builds that agent in four versions and scores them against answers and passages that experienced
 lawyers have checked.
 
 **So far, no version is measurably better than the simplest one.** On 24 hard questions, one search followed by one
@@ -67,7 +67,7 @@ flowchart LR
 | D | C, with a [written review procedure](skills/ma-deal-point-review/SKILL.md) to follow |
 
 A version may also say that the agreement has no answer. Thirty extra cases test that, by deleting the clause that holds
-the answer.
+the answer. The results below use at most six of them.
 
 ## Results
 
@@ -102,8 +102,7 @@ Version D with only the model changed, scored by [the same rule](docs/scoring.md
 
 ### Finding the right passage
 
-Search was measured by itself on 58 development questions: how often is the lawyers' passage among the first five
-results?
+This table shows how often the lawyers' passage was among the first five search results, on 58 development questions.
 
 | Search method | Search text written by hand for each question | The dataset's own label for the question |
 |---|---|---|
@@ -131,7 +130,15 @@ method was chosen on these same questions, so expect less on new ones.
 
 ## Run it
 
-You need [uv](https://docs.astral.sh/uv/) and [just](https://just.systems/). These commands are free and need no key:
+You need [uv](https://docs.astral.sh/uv/) and [just](https://just.systems/). uv installs Python 3.12 or later and the
+packages the first time you run a command. CI runs the tests on Linux and macOS.
+
+```bash
+git clone https://github.com/bishalu/dealpoint-eval
+cd dealpoint-eval
+```
+
+These commands are free and need no key:
 
 ```bash
 just test          # the offline tests
