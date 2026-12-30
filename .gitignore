@@ -1,16 +1,11 @@
 
-# sssf runtime
-adws/adw_data/sessions/
-adws/adw_data/sssf.db*
+# secrets
 .env
 __pycache__/
 *.pyc
 # Added by Braintrust Wizard
 .env.braintrust
 .braintrust.json
-
-# sssf visualizer deps (operator tooling, not project code)
-.claude/skills/sssf/apps/visualizer/node_modules/
 
 # dealpoint (M0 data foundation)
 .venv/
@@ -75,4 +70,3 @@ data/index/
 __pycache__/
 .pytest_cache/
 .ruff_cache/
-.claude/skills/sssf/apps/visualizer/dist/

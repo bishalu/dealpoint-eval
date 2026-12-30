@@ -135,7 +135,7 @@ All of the following were run and succeeded:
   `.braintrust.json`; `.env.braintrust` also carries `BRAINTRUST_API_KEY`). `braintrust_available()`
   is `True`. `braintrust.login()` succeeds; `init_dataset(project="dealpoint-eval", ...)` returns a
   handle.
-- `bt` CLI is at `/home/exedev/.local/bin/bt` and works **only when `BRAINTRUST_API_KEY` is exported**
+- `bt` CLI is at `~/.local/bin/bt` and works **only when `BRAINTRUST_API_KEY` is exported**
   (`bt status` shows everything unset; `bt projects list --json` errors without the env var). There
   is no `-p` short flag and no global `--env-file` — use `BRAINTRUST_DEFAULT_PROJECT=dealpoint-eval`
   and `--project` on subcommands that take it.

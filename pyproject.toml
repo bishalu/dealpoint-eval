@@ -16,10 +16,10 @@ dependencies = [
 agent = ["openai", "braintrust"]
 retrieval = ["qdrant-client[fastembed]", "bm25s"]
 api = ["fastapi", "uvicorn"]
-# M7a: LlamaIndex RAG lab (retriever composition, native RAG evaluation,
-# synthetic-query generation) -- optional, disk-guarded (specs/milestones/m7a.md).
+# For `just li-rag-eval` and `just synth-queries`, which use LlamaIndex to check
+# the search methods.
 rag-lab = ["llama-index-core", "llama-index-retrievers-bm25"]
-# M7a: DeepEval independent agent-evaluation cross-check -- optional, disk-guarded.
+# For `just deepeval-crosscheck`, which scores the judged sample a second way.
 deepeval = ["deepeval"]
 
 [dependency-groups]
@@ -39,8 +39,7 @@ build-backend = "hatchling.build"
 packages = ["dealpoint"]
 
 [tool.pytest.ini_options]
-# Only collect this project's own tests; adws/ has its own ad hoc
-# "*_test.py" scripts that are not pytest suites and must not be collected.
+# Only collect this project's own tests.
 testpaths = ["tests"]
 markers = [
     "gate_m0: milestone 0 gate",
@@ -57,10 +56,8 @@ markers = [
 
 [tool.ruff]
 line-length = 100
-# adws/ and .claude/ are protected, pre-existing SSSF factory code outside
-# this build's scope (see specs/7c299aa0_maud-data-foundation.md); M0 must
-# not be blamed for their pre-existing lint state.
-extend-exclude = ["adws", ".claude"]
+# .claude/ holds third-party tooling, not part of this project (see NOTICE.md).
+extend-exclude = [".claude"]
 
 [tool.pyright]
 include = ["dealpoint", "tests"]

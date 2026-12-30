@@ -1,8 +1,8 @@
 """Metered smoke: 2 dev cases, arm B, anthropic/claude-haiku-4.5 (spec §6.4).
 
-Marked `gate_m1` and `needs_model` ONLY -- never `needs_network`, so the
-factory's `-m "gate_m1 and not needs_network"` gate does not silently skip
-this test forever. Skips cleanly (not an error) if `OPENROUTER_API_KEY` is
+Marked `gate_m1` and `needs_model` ONLY -- never `needs_network`, so
+that `-m "gate_m1 and not needs_network"` does not silently skip this test
+forever. Skips cleanly (not an error) if `OPENROUTER_API_KEY` is
 unset or the dense index has not been built.
 """
 

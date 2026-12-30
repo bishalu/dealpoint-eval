@@ -244,7 +244,7 @@ def test_per_case_usd_sums_multiple_calls_within_one_execution(tmp_path):
 # --- budget CLI --------------------------------------------------------
 
 
-def test_budget_cli_prints_valid_json_satisfying_adws_contract():
+def test_budget_cli_prints_only_valid_json_with_cost_and_calls():
     completed = subprocess.run(
         [sys.executable, "-m", "dealpoint.eval.budget", "four_arm"],
         capture_output=True,

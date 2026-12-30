@@ -2,7 +2,7 @@
 
 **Spec:** `specs/milestones/m4.md` (read-only). **Requirements:** `specs/grilled-product-brief.md`
 §1.6, §2.2, §2.4, §2.7, §6, Appendix B (read-only).
-**Repo:** `/home/exedev/repos/dealpoint-eval`, HEAD `055a6fc`. M0.1–M3 passed.
+**Repo:** `dealpoint-eval`, HEAD `055a6fc`. M0.1–M3 passed.
 
 ---
 

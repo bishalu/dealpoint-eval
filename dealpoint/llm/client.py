@@ -3,9 +3,8 @@
 Both the real client and the fake live here per the milestone spec. Every
 metered call passes `extra_body={"usage": {"include": True}}` so realised USD
 is captured in `usage.cost`, and appends one line to the spend ledger
-(`data/results/spend_ledger.jsonl`) with the exact key `usd` — the M4-M6
-unattended spend guard (`adws/adw_modules/spend.py::realized_usd`) sums that
-field.
+(`data/results/spend_ledger.jsonl`) with the exact key `usd`: the spending cap
+(`dealpoint/eval/spend.py::realized_usd`) sums that field.
 """
 
 from __future__ import annotations
@@ -45,21 +44,6 @@ def retryable_exceptions() -> tuple[type[Exception], ...]:
             openai.RateLimitError,
             openai.InternalServerError,
         )
-    except ImportError:
-        return (ApiError,)
-
-
-def api_exceptions() -> tuple[type[Exception], ...]:
-    """Every exception the agent loop should classify as `failure_reason="api_error"`.
-
-    A superset of `retryable_exceptions()`: includes non-retryable API errors
-    (e.g. a 400) too, since those are still an infra/API failure, just one
-    `call_with_retries` will not retry them (it re-raises immediately).
-    """
-    try:
-        import openai
-
-        return (ApiError, openai.OpenAIError)
     except ImportError:
         return (ApiError,)
 

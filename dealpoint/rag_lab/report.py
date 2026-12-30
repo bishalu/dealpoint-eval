@@ -33,8 +33,6 @@ from dealpoint.rag_lab.evaluate import (
     worked_examples,
 )
 
-JUDGED_SUBSET_PATH_NAME = "data/eval/judged_subset.json"
-
 BRIEF_DIFFERENCES = [
     {
         "id": 1,

@@ -60,7 +60,7 @@ collapses whitespace, so `^\s*Section\s+\d+\.\d+` matches nothing. Heading detec
 and table-of-contents problem this creates.
 
 **C6. `just` was not installed.** I installed it during recon: `uv tool install rust-just` →
-`/home/exedev/.local/bin/just` (1.58.0). It is present now, but do not assume; the `justfile`
+`~/.local/bin/just` (1.58.0). It is present now, but do not assume; the `justfile`
 must not be the only way to run anything.
 
 **C7. `BAAI/bge-reranker-base` is 1.04 GB — too big for 2.4 GB free disk.** fastembed's
