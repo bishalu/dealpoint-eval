@@ -6,236 +6,152 @@
       {
         "a": "A1",
         "b": "A",
-        "correct_a": 39,
-        "correct_b": 36,
-        "difference": -0.05172413793103448,
+        "correct_a": 43,
+        "correct_b": 34,
+        "difference": -0.15517241379310345,
         "interval": [
-          -0.15789473684210525,
-          0.034482758620689655
+          -0.3050847457627119,
+          -0.017543859649122806
         ],
-        "p_value": 0.5078125
+        "p_value": 0.0224609375
       },
       {
         "a": "A1",
         "b": "B",
-        "correct_a": 39,
-        "correct_b": 47,
-        "difference": 0.13793103448275862,
+        "correct_a": 43,
+        "correct_b": 48,
+        "difference": 0.08620689655172414,
         "interval": [
-          0.06666666666666667,
-          0.20689655172413793
+          0.016666666666666666,
+          0.17857142857142858
         ],
-        "p_value": 0.03857421875
+        "p_value": 0.2265625
       },
       {
         "a": "A1",
         "b": "C",
-        "correct_a": 39,
-        "correct_b": 50,
-        "difference": 0.1896551724137931,
+        "correct_a": 43,
+        "correct_b": 49,
+        "difference": 0.10344827586206896,
         "interval": [
-          0.13333333333333333,
-          0.24561403508771928
+          0.03389830508474576,
+          0.19298245614035087
         ],
-        "p_value": 0.00341796875
+        "p_value": 0.14599609375
       },
       {
         "a": "A1",
         "b": "D",
-        "correct_a": 39,
-        "correct_b": 49,
-        "difference": 0.1724137931034483,
-        "interval": [
-          0.034482758620689655,
-          0.2857142857142857
-        ],
-        "p_value": 0.012939453125
-      },
-      {
-        "a": "A1",
-        "b": "E1",
-        "correct_a": 39,
-        "correct_b": 50,
-        "difference": 0.1896551724137931,
-        "interval": [
-          0.08620689655172414,
-          0.25862068965517243
-        ],
-        "p_value": 0.00341796875
-      },
-      {
-        "a": "A1",
-        "b": "W",
-        "correct_a": 39,
-        "correct_b": 49,
-        "difference": 0.1724137931034483,
+        "correct_a": 43,
+        "correct_b": 51,
+        "difference": 0.13793103448275862,
         "interval": [
           0.0,
           0.2982456140350877
         ],
-        "p_value": 0.021270751953125
+        "p_value": 0.076812744140625
+      },
+      {
+        "a": "A1",
+        "b": "E1",
+        "correct_a": 43,
+        "correct_b": 50,
+        "difference": 0.1206896551724138,
+        "interval": [
+          0.0,
+          0.2545454545454545
+        ],
+        "p_value": 0.09228515625
+      },
+      {
+        "a": "A1",
+        "b": "W",
+        "correct_a": 43,
+        "correct_b": 51,
+        "difference": 0.13793103448275862,
+        "interval": [
+          0.016666666666666666,
+          0.26785714285714285
+        ],
+        "p_value": 0.076812744140625
       },
       {
         "a": "A",
         "b": "B",
-        "correct_a": 36,
-        "correct_b": 47,
-        "difference": 0.1896551724137931,
-        "interval": [
-          0.017241379310344827,
-          0.3728813559322034
-        ],
-        "p_value": 0.00738525390625
-      },
-      {
-        "a": "A",
-        "b": "C",
-        "correct_a": 36,
-        "correct_b": 50,
+        "correct_a": 34,
+        "correct_b": 48,
         "difference": 0.2413793103448276,
         "interval": [
-          0.10344827586206896,
-          0.3898305084745763
+          0.1694915254237288,
+          0.3389830508474576
         ],
         "p_value": 0.000518798828125
       },
       {
         "a": "A",
-        "b": "D",
-        "correct_a": 36,
+        "b": "C",
+        "correct_a": 34,
         "correct_b": 49,
-        "difference": 0.22413793103448276,
-        "interval": [
-          0.0,
-          0.4406779661016949
-        ],
-        "p_value": 0.007197380065917969
-      },
-      {
-        "a": "A",
-        "b": "E1",
-        "correct_a": 36,
-        "correct_b": 50,
-        "difference": 0.2413793103448276,
-        "interval": [
-          0.05172413793103448,
-          0.4067796610169492
-        ],
-        "p_value": 0.001312255859375
-      },
-      {
-        "a": "A",
-        "b": "E",
-        "correct_a": 36,
-        "correct_b": 51,
         "difference": 0.25862068965517243,
         "interval": [
-          0.10344827586206896,
-          0.4067796610169492
+          0.1694915254237288,
+          0.3898305084745763
         ],
         "p_value": 0.000274658203125
       },
       {
         "a": "A",
-        "b": "W",
-        "correct_a": 36,
-        "correct_b": 49,
-        "difference": 0.22413793103448276,
+        "b": "D",
+        "correct_a": 34,
+        "correct_b": 51,
+        "difference": 0.29310344827586204,
         "interval": [
-          -0.034482758620689655,
+          0.15517241379310345,
           0.45614035087719296
         ],
-        "p_value": 0.010622024536132812
+        "p_value": 0.00048828125
+      },
+      {
+        "a": "A",
+        "b": "E1",
+        "correct_a": 34,
+        "correct_b": 50,
+        "difference": 0.27586206896551724,
+        "interval": [
+          0.15517241379310345,
+          0.4067796610169492
+        ],
+        "p_value": 0.00014495849609375
+      },
+      {
+        "a": "A",
+        "b": "E",
+        "correct_a": 34,
+        "correct_b": 54,
+        "difference": 0.3448275862068966,
+        "interval": [
+          0.2711864406779661,
+          0.423728813559322
+        ],
+        "p_value": 1.0967254638671875e-05
+      },
+      {
+        "a": "A",
+        "b": "W",
+        "correct_a": 34,
+        "correct_b": 51,
+        "difference": 0.29310344827586204,
+        "interval": [
+          0.1724137931034483,
+          0.4166666666666667
+        ],
+        "p_value": 7.62939453125e-05
       },
       {
         "a": "B",
         "b": "C",
-        "correct_a": 47,
-        "correct_b": 50,
-        "difference": 0.05172413793103448,
-        "interval": [
-          0.016666666666666666,
-          0.08928571428571429
-        ],
-        "p_value": 0.375
-      },
-      {
-        "a": "B",
-        "b": "D",
-        "correct_a": 47,
+        "correct_a": 48,
         "correct_b": 49,
-        "difference": 0.034482758620689655,
-        "interval": [
-          -0.03333333333333333,
-          0.08928571428571429
-        ],
-        "p_value": 0.7265625
-      },
-      {
-        "a": "B",
-        "b": "E1",
-        "correct_a": 47,
-        "correct_b": 50,
-        "difference": 0.05172413793103448,
-        "interval": [
-          0.016666666666666666,
-          0.08928571428571429
-        ],
-        "p_value": 0.375
-      },
-      {
-        "a": "B",
-        "b": "E",
-        "correct_a": 47,
-        "correct_b": 51,
-        "difference": 0.06896551724137931,
-        "interval": [
-          0.03389830508474576,
-          0.08928571428571429
-        ],
-        "p_value": 0.125
-      },
-      {
-        "a": "B",
-        "b": "W",
-        "correct_a": 47,
-        "correct_b": 49,
-        "difference": 0.034482758620689655,
-        "interval": [
-          -0.06896551724137931,
-          0.125
-        ],
-        "p_value": 0.75390625
-      },
-      {
-        "a": "C",
-        "b": "D",
-        "correct_a": 50,
-        "correct_b": 49,
-        "difference": -0.017241379310344827,
-        "interval": [
-          -0.1016949152542373,
-          0.05084745762711865
-        ],
-        "p_value": 1.0
-      },
-      {
-        "a": "C",
-        "b": "E1",
-        "correct_a": 50,
-        "correct_b": 50,
-        "difference": 0.0,
-        "interval": [
-          -0.05084745762711865,
-          0.05084745762711865
-        ],
-        "p_value": 1.0
-      },
-      {
-        "a": "C",
-        "b": "E",
-        "correct_a": 50,
-        "correct_b": 51,
         "difference": 0.017241379310344827,
         "interval": [
           0.0,
@@ -244,50 +160,134 @@
         "p_value": 1.0
       },
       {
-        "a": "C",
-        "b": "W",
-        "correct_a": 50,
-        "correct_b": 49,
-        "difference": -0.017241379310344827,
+        "a": "B",
+        "b": "D",
+        "correct_a": 48,
+        "correct_b": 51,
+        "difference": 0.05172413793103448,
         "interval": [
-          -0.13559322033898305,
-          0.07017543859649122
+          -0.07017543859649122,
+          0.15517241379310345
         ],
-        "p_value": 1.0
+        "p_value": 0.548828125
       },
       {
-        "a": "D",
+        "a": "B",
+        "b": "E1",
+        "correct_a": 48,
+        "correct_b": 50,
+        "difference": 0.034482758620689655,
+        "interval": [
+          -0.03389830508474576,
+          0.08620689655172414
+        ],
+        "p_value": 0.625
+      },
+      {
+        "a": "B",
+        "b": "E",
+        "correct_a": 48,
+        "correct_b": 54,
+        "difference": 0.10344827586206896,
+        "interval": [
+          0.08333333333333333,
+          0.14285714285714285
+        ],
+        "p_value": 0.03125
+      },
+      {
+        "a": "B",
+        "b": "W",
+        "correct_a": 48,
+        "correct_b": 51,
+        "difference": 0.05172413793103448,
+        "interval": [
+          -0.01694915254237288,
+          0.08928571428571429
+        ],
+        "p_value": 0.453125
+      },
+      {
+        "a": "C",
+        "b": "D",
+        "correct_a": 49,
+        "correct_b": 51,
+        "difference": 0.034482758620689655,
+        "interval": [
+          -0.07142857142857142,
+          0.12280701754385964
+        ],
+        "p_value": 0.75390625
+      },
+      {
+        "a": "C",
         "b": "E1",
         "correct_a": 49,
         "correct_b": 50,
         "difference": 0.017241379310344827,
         "interval": [
-          -0.03508771929824561,
-          0.06779661016949153
+          -0.034482758620689655,
+          0.07017543859649122
+        ],
+        "p_value": 1.0
+      },
+      {
+        "a": "C",
+        "b": "E",
+        "correct_a": 49,
+        "correct_b": 54,
+        "difference": 0.08620689655172414,
+        "interval": [
+          0.03389830508474576,
+          0.14035087719298245
+        ],
+        "p_value": 0.0625
+      },
+      {
+        "a": "C",
+        "b": "W",
+        "correct_a": 49,
+        "correct_b": 51,
+        "difference": 0.034482758620689655,
+        "interval": [
+          -0.03333333333333333,
+          0.08928571428571429
+        ],
+        "p_value": 0.6875
+      },
+      {
+        "a": "D",
+        "b": "E1",
+        "correct_a": 51,
+        "correct_b": 50,
+        "difference": -0.017241379310344827,
+        "interval": [
+          -0.08620689655172414,
+          0.08771929824561403
         ],
         "p_value": 1.0
       },
       {
         "a": "D",
         "b": "E",
-        "correct_a": 49,
-        "correct_b": 51,
-        "difference": 0.034482758620689655,
+        "correct_a": 51,
+        "correct_b": 54,
+        "difference": 0.05172413793103448,
         "interval": [
-          -0.03508771929824561,
-          0.10344827586206896
+          -0.034482758620689655,
+          0.16071428571428573
         ],
-        "p_value": 0.625
+        "p_value": 0.453125
       },
       {
         "a": "D",
         "b": "W",
-        "correct_a": 49,
-        "correct_b": 49,
+        "correct_a": 51,
+        "correct_b": 51,
         "difference": 0.0,
         "interval": [
-          -0.05,
-          0.05263157894736842
+          -0.08620689655172414,
+          0.14035087719298245
         ],
         "p_value": 1.0
       },
@@ -295,11 +295,11 @@
         "a": "E1",
         "b": "W",
         "correct_a": 50,
-        "correct_b": 49,
-        "difference": -0.017241379310344827,
+        "correct_b": 51,
+        "difference": 0.017241379310344827,
         "interval": [
-          -0.1016949152542373,
-          0.07017543859649122
+          0.0,
+          0.05357142857142857
         ],
         "p_value": 1.0
       }
@@ -308,102 +308,106 @@
       "deciding": {
         "a": "A1",
         "b": "E",
-        "correct_a": 39,
-        "correct_b": 51,
-        "difference": 0.20689655172413793,
+        "correct_a": 43,
+        "correct_b": 54,
+        "difference": 0.1896551724137931,
         "distinguishable": true,
         "interval": [
-          0.13793103448275862,
-          0.25862068965517243
+          0.1,
+          0.32142857142857145
+        ],
+        "interval_excludes_zero": true,
+        "n_agreements": 5,
+        "n_shared": 58,
+        "only_a_correct": [
+          "contract_1__q09",
+          "contract_46__q02"
+        ],
+        "only_b_correct": [
+          "contract_0__q02",
+          "contract_0__q12",
+          "contract_1__q02",
+          "contract_1__q04",
+          "contract_3__q02",
+          "contract_3__q09",
+          "contract_46__q04",
+          "contract_46__q06",
+          "contract_5__q02",
+          "contract_5__q06",
+          "contract_5__q08",
+          "contract_5__q11",
+          "contract_5__q12"
+        ],
+        "p_value": 0.00738525390625,
+        "result": "better",
+        "statement": "On the 58 development cases, the agent that weighs every answer did better than one search followed by one answer. It gave 54 correct and fully cited answers, and one search gave 43. The difference is +19.0 percentage points, with a 95% interval from +10.0 to +32.1 (p = 0.0074). By the rule fixed before the test, this is more than chance would explain. This is a result for the whole design, not for any single step of it. These cases were also used for tuning, so this is not the result of the test."
+      },
+      "weighing": {
+        "a": "E1",
+        "b": "E",
+        "correct_a": 50,
+        "correct_b": 54,
+        "difference": 0.06896551724137931,
+        "distinguishable": false,
+        "interval": [
+          0.01694915254237288,
+          0.12280701754385964
         ],
         "interval_excludes_zero": true,
         "n_agreements": 5,
         "n_shared": 58,
         "only_a_correct": [],
         "only_b_correct": [
-          "contract_0__q01",
-          "contract_0__q02",
-          "contract_0__q12",
-          "contract_1__q02",
-          "contract_1__q03",
-          "contract_1__q04",
-          "contract_3__q02",
-          "contract_3__q11",
+          "contract_3__q09",
+          "contract_46__q04",
           "contract_46__q09",
-          "contract_5__q02",
-          "contract_5__q11",
-          "contract_5__q12"
+          "contract_5__q06"
         ],
-        "p_value": 0.00048828125,
-        "result": "better",
-        "statement": "On the 58 development cases, the agent that weighs every answer did better than one search followed by one answer. It gave 51 correct and fully cited answers, and one search gave 39. The difference is +20.7 percentage points, with a 95% interval from +13.8 to +25.9 (p = 0.0005). By the rule fixed before the test, this is more than chance would explain. This is a result for the whole design, not for any single step of it. These cases were also used for tuning, so this is not the result of the test."
+        "p_value": 0.125,
+        "result": "not distinguishable",
+        "statement": "On the 58 development cases, the agent with the weighing step could not be told apart from the agent without it. It gave 54 correct and fully cited answers, and the agent without the weighing step gave 50. The difference is +6.9 percentage points, with a 95% interval from +1.7 to +12.3 (p = 0.12). One of the two checks alone would call this a difference, but the rule needs both. By the rule fixed before the test, that is not distinguishable from chance. It does not show that the two are equally good, because a test of this size can miss a real difference. This run found no evidence that weighing helps. These cases were also used for tuning, so this is not the result of the test."
       },
-      "weighing": {
-        "a": "E1",
+      "whole_agreement": {
+        "a": "W",
         "b": "E",
-        "correct_a": 50,
-        "correct_b": 51,
-        "difference": 0.017241379310344827,
+        "closeness": "By the rule for closeness, also fixed before the test, the agent is close: the interval leaves out that it is behind by 10 points or more.",
+        "correct_a": 51,
+        "correct_b": 54,
+        "difference": 0.05172413793103448,
         "distinguishable": false,
         "interval": [
           0.0,
-          0.05084745762711865
+          0.11864406779661017
         ],
         "interval_excludes_zero": false,
         "n_agreements": 5,
         "n_shared": 58,
         "only_a_correct": [],
         "only_b_correct": [
-          "contract_46__q12"
-        ],
-        "p_value": 1.0,
-        "result": "not distinguishable",
-        "statement": "On the 58 development cases, the agent with the weighing step could not be told apart from the agent without it. It gave 51 correct and fully cited answers, and the agent without the weighing step gave 50. The difference is +1.7 percentage points, with a 95% interval from 0.0 to +5.1 (p = 1.00). By the rule fixed before the test, that is not distinguishable from chance. It does not show that the two are equally good, because a test of this size can miss a real difference. This run found no evidence that weighing helps. These cases were also used for tuning, so this is not the result of the test."
-      },
-      "whole_agreement": {
-        "a": "W",
-        "b": "E",
-        "correct_a": 49,
-        "correct_b": 51,
-        "difference": 0.034482758620689655,
-        "distinguishable": false,
-        "interval": [
-          -0.07017543859649122,
-          0.15
-        ],
-        "interval_excludes_zero": false,
-        "n_agreements": 5,
-        "n_shared": 58,
-        "only_a_correct": [
-          "contract_1__q09",
-          "contract_3__q09"
-        ],
-        "only_b_correct": [
-          "contract_0__q10",
-          "contract_46__q07",
           "contract_46__q09",
-          "contract_46__q12"
+          "contract_46__q12",
+          "contract_5__q06"
         ],
-        "p_value": 0.6875,
+        "p_value": 0.25,
         "result": "not distinguishable",
-        "statement": "On the 58 development cases, the agent that weighs every answer could not be told apart from the same model given the whole agreement and no search. It gave 51 correct and fully cited answers, and the model with the whole agreement gave 49. The difference is +3.4 percentage points, with a 95% interval from −7.0 to +15.0 (p = 0.69). By the rule fixed before the test, that is not distinguishable from chance. It does not show that the two are equally good, because a test of this size can miss a real difference. This run found no evidence that the agent is needed for documents of this size. These cases were also used for tuning, so this is not the result of the test."
+        "statement": "On the 58 development cases, the agent that weighs every answer could not be told apart from the same model given the whole agreement and no search. It gave 54 correct and fully cited answers, and the model with the whole agreement gave 51. The difference is +5.2 percentage points, with a 95% interval from 0.0 to +11.9 (p = 0.25). By the rule fixed before the test, that is not distinguishable from chance. It does not show that the two are equally good, because a test of this size can miss a real difference. This run found no evidence that the agent is needed to be accurate on documents of this size. These cases were also used for tuning, so this is not the result of the test."
       }
     }
   },
   "effort_and_cost": {
     "A": {
-      "calls_per_case": 1.0172413793103448,
+      "calls_per_case": 1.0,
       "cases_run_again": 0,
       "earlier_attempts": 0,
       "extra_attempts_inside_the_tool": 0,
       "failed_calls_repeated": 0,
       "n_cases_run": 58,
-      "steps_fired": {
-        "invalid_answer_returned": 1
-      },
+      "steps_fired": {},
+      "tokens_in_per_case": 4589.896551724138,
+      "tokens_out_per_case": 998.6379310344828,
       "usd_of_earlier_attempts": 0,
-      "usd_per_case_as_run": 0.0013077024137931033,
-      "usd_per_case_nothing_cached": 0.0009732189655172414
+      "usd_per_case_as_run": 0.0005453979310344828,
+      "usd_per_case_nothing_cached": 0.0009583086206896552
     },
     "A1": {
       "calls_per_case": 1.0344827586206897,
@@ -415,12 +419,31 @@
       "steps_fired": {
         "invalid_answer_returned": 2
       },
+      "tokens_in_per_case": 4944.413793103448,
+      "tokens_out_per_case": 1078.396551724138,
       "usd_of_earlier_attempts": 0,
-      "usd_per_case_as_run": 0.001342068448275862,
-      "usd_per_case_nothing_cached": 0.000998644827586207
+      "usd_per_case_as_run": 0.0013813874137931035,
+      "usd_per_case_nothing_cached": 0.0010336396551724138
     },
     "B": {
-      "calls_per_case": 4.051724137931035,
+      "calls_per_case": 4.103448275862069,
+      "cases_run_again": 0,
+      "earlier_attempts": 0,
+      "extra_attempts_inside_the_tool": 0,
+      "failed_calls_repeated": 0,
+      "n_cases_run": 58,
+      "steps_fired": {
+        "invalid_answer_returned": 1,
+        "invalid_step_repeated": 3
+      },
+      "tokens_in_per_case": 27299.41379310345,
+      "tokens_out_per_case": 1910.2586206896551,
+      "usd_of_earlier_attempts": 0,
+      "usd_per_case_as_run": 0.004543205689655172,
+      "usd_per_case_nothing_cached": 0.0036850706896551727
+    },
+    "C": {
+      "calls_per_case": 3.8620689655172415,
       "cases_run_again": 0,
       "earlier_attempts": 0,
       "extra_attempts_inside_the_tool": 0,
@@ -431,40 +454,14 @@
         "invalid_step_dropped": 1,
         "invalid_step_repeated": 3
       },
+      "tokens_in_per_case": 24892.46551724138,
+      "tokens_out_per_case": 1921.6724137931035,
       "usd_of_earlier_attempts": 0,
-      "usd_per_case_as_run": 0.005500388448275863,
-      "usd_per_case_nothing_cached": 0.003746856896551724
-    },
-    "C": {
-      "calls_per_case": 3.8275862068965516,
-      "cases_run_again": 0,
-      "earlier_attempts": 0,
-      "extra_attempts_inside_the_tool": 0,
-      "failed_calls_repeated": 0,
-      "n_cases_run": 58,
-      "steps_fired": {
-        "invalid_step_repeated": 1
-      },
-      "usd_of_earlier_attempts": 0,
-      "usd_per_case_as_run": 0.005115272068965517,
-      "usd_per_case_nothing_cached": 0.0035962068965517246
+      "usd_per_case_as_run": 0.0039647549999999995,
+      "usd_per_case_nothing_cached": 0.00345008275862069
     },
     "D": {
-      "calls_per_case": 4.293103448275862,
-      "cases_run_again": 0,
-      "earlier_attempts": 0,
-      "extra_attempts_inside_the_tool": 0,
-      "failed_calls_repeated": 0,
-      "n_cases_run": 58,
-      "steps_fired": {
-        "invalid_step_repeated": 4
-      },
-      "usd_of_earlier_attempts": 0,
-      "usd_per_case_as_run": 0.00524512275862069,
-      "usd_per_case_nothing_cached": 0.003938886206896552
-    },
-    "E": {
-      "calls_per_case": 5.810344827586207,
+      "calls_per_case": 4.137931034482759,
       "cases_run_again": 0,
       "earlier_attempts": 0,
       "extra_attempts_inside_the_tool": 0,
@@ -472,15 +469,36 @@
       "n_cases_run": 58,
       "steps_fired": {
         "invalid_answer_returned": 1,
-        "invalid_step_repeated": 1,
+        "invalid_step_dropped": 1,
+        "invalid_step_repeated": 2
+      },
+      "tokens_in_per_case": 27517.344827586207,
+      "tokens_out_per_case": 1966.6724137931035,
+      "usd_of_earlier_attempts": 0,
+      "usd_per_case_as_run": 0.004185257758620689,
+      "usd_per_case_nothing_cached": 0.003735070689655173
+    },
+    "E": {
+      "calls_per_case": 5.879310344827586,
+      "cases_run_again": 0,
+      "earlier_attempts": 0,
+      "extra_attempts_inside_the_tool": 0,
+      "failed_calls_repeated": 0,
+      "n_cases_run": 58,
+      "steps_fired": {
+        "answered_at_tool_limit": 1,
+        "invalid_step_dropped": 1,
+        "invalid_step_repeated": 2,
         "weighing_returned": 1
       },
+      "tokens_in_per_case": 38521.05172413793,
+      "tokens_out_per_case": 5182.362068965517,
       "usd_of_earlier_attempts": 0,
-      "usd_per_case_as_run": 0.007925501724137932,
-      "usd_per_case_nothing_cached": 0.00648613275862069
+      "usd_per_case_as_run": 0.008161177241379311,
+      "usd_per_case_nothing_cached": 0.006443286206896551
     },
     "E1": {
-      "calls_per_case": 3.793103448275862,
+      "calls_per_case": 3.9827586206896552,
       "cases_run_again": 0,
       "earlier_attempts": 0,
       "extra_attempts_inside_the_tool": 0,
@@ -489,38 +507,41 @@
       "steps_fired": {
         "answered_at_tool_limit": 1,
         "invalid_answer_returned": 1,
-        "quotes_returned": 2
+        "invalid_step_dropped": 1,
+        "invalid_step_repeated": 5
       },
+      "tokens_in_per_case": 24554.741379310344,
+      "tokens_out_per_case": 1873.1379310344828,
       "usd_of_earlier_attempts": 0,
-      "usd_per_case_as_run": 0.004260059827586207,
-      "usd_per_case_nothing_cached": 0.003402556896551724
+      "usd_per_case_as_run": 0.004749850689655173,
+      "usd_per_case_nothing_cached": 0.003392043103448276
     },
     "W": {
-      "calls_per_case": 1.0172413793103448,
+      "calls_per_case": 1.0,
       "cases_run_again": 0,
       "earlier_attempts": 0,
       "extra_attempts_inside_the_tool": 0,
       "failed_calls_repeated": 0,
       "n_cases_run": 58,
-      "steps_fired": {
-        "invalid_answer_returned": 1
-      },
+      "steps_fired": {},
+      "tokens_in_per_case": 120103.94827586207,
+      "tokens_out_per_case": 1062.396551724138,
       "usd_of_earlier_attempts": 0,
-      "usd_per_case_as_run": 0.009987254310344827,
-      "usd_per_case_nothing_cached": 0.06414697413793104
+      "usd_per_case_as_run": 0.009677163793103448,
+      "usd_per_case_nothing_cached": 0.06270796551724138
     }
   },
   "go_ahead": null,
   "made_with": {
     "code_versions": [
-      "b9e25ff1d014"
+      "b7368cc9819a"
     ],
     "effort": "medium",
     "frozen_at_commit": null,
     "harness_version": 2,
     "model": "claude-haiku-5-5",
     "run_at_commits": [
-      "fe01ca8"
+      "9688e58"
     ],
     "tool_version": "2.1.358"
   },
@@ -544,16 +565,16 @@
         },
         "A1": {
           "chose_to_abstain": 0,
-          "correct": 4,
+          "correct": 5,
           "finished": 5,
           "forced_to_abstain": 0,
-          "passage_shown": 4,
+          "passage_shown": 5,
           "right_answer_any_citation": 5,
           "wrong_answer": 0
         },
         "B": {
           "chose_to_abstain": 0,
-          "correct": 4,
+          "correct": 5,
           "finished": 5,
           "forced_to_abstain": 0,
           "passage_shown": 5,
@@ -562,10 +583,10 @@
         },
         "C": {
           "chose_to_abstain": 0,
-          "correct": 5,
+          "correct": 4,
           "finished": 5,
           "forced_to_abstain": 0,
-          "passage_shown": 5,
+          "passage_shown": 4,
           "right_answer_any_citation": 5,
           "wrong_answer": 0
         },
@@ -614,48 +635,48 @@
       "n_questions": 1,
       "versions": {
         "A": {
-          "chose_to_abstain": 1,
+          "chose_to_abstain": 2,
           "correct": 2,
           "finished": 5,
           "forced_to_abstain": 0,
           "passage_shown": 3,
           "right_answer_any_citation": 3,
-          "wrong_answer": 1
+          "wrong_answer": 0
         },
         "A1": {
-          "chose_to_abstain": 3,
-          "correct": 0,
+          "chose_to_abstain": 4,
+          "correct": 1,
           "finished": 5,
           "forced_to_abstain": 0,
-          "passage_shown": 0,
-          "right_answer_any_citation": 2,
+          "passage_shown": 2,
+          "right_answer_any_citation": 1,
           "wrong_answer": 0
         },
         "B": {
           "chose_to_abstain": 0,
-          "correct": 2,
-          "finished": 3,
-          "forced_to_abstain": 0,
-          "passage_shown": 5,
-          "right_answer_any_citation": 3,
-          "wrong_answer": 0
-        },
-        "C": {
-          "chose_to_abstain": 0,
-          "correct": 4,
+          "correct": 3,
           "finished": 4,
           "forced_to_abstain": 0,
           "passage_shown": 5,
           "right_answer_any_citation": 4,
           "wrong_answer": 0
         },
-        "D": {
+        "C": {
           "chose_to_abstain": 0,
           "correct": 4,
           "finished": 5,
           "forced_to_abstain": 0,
           "passage_shown": 5,
           "right_answer_any_citation": 5,
+          "wrong_answer": 0
+        },
+        "D": {
+          "chose_to_abstain": 0,
+          "correct": 3,
+          "finished": 4,
+          "forced_to_abstain": 0,
+          "passage_shown": 5,
+          "right_answer_any_citation": 4,
           "wrong_answer": 0
         },
         "E": {
@@ -682,8 +703,8 @@
           "finished": 5,
           "forced_to_abstain": 0,
           "passage_shown": 5,
-          "right_answer_any_citation": 4,
-          "wrong_answer": 1
+          "right_answer_any_citation": 5,
+          "wrong_answer": 0
         }
       }
     },
@@ -703,12 +724,12 @@
           "wrong_answer": 0
         },
         "A1": {
-          "chose_to_abstain": 1,
-          "correct": 4,
+          "chose_to_abstain": 0,
+          "correct": 5,
           "finished": 5,
           "forced_to_abstain": 0,
           "passage_shown": 5,
-          "right_answer_any_citation": 4,
+          "right_answer_any_citation": 5,
           "wrong_answer": 0
         },
         "B": {
@@ -731,7 +752,7 @@
         },
         "D": {
           "chose_to_abstain": 0,
-          "correct": 4,
+          "correct": 5,
           "finished": 5,
           "forced_to_abstain": 0,
           "passage_shown": 5,
@@ -783,13 +804,13 @@
           "wrong_answer": 1
         },
         "A1": {
-          "chose_to_abstain": 0,
+          "chose_to_abstain": 1,
           "correct": 3,
           "finished": 5,
           "forced_to_abstain": 0,
           "passage_shown": 4,
           "right_answer_any_citation": 3,
-          "wrong_answer": 2
+          "wrong_answer": 1
         },
         "B": {
           "chose_to_abstain": 0,
@@ -811,21 +832,21 @@
         },
         "D": {
           "chose_to_abstain": 0,
-          "correct": 4,
+          "correct": 5,
           "finished": 5,
           "forced_to_abstain": 0,
           "passage_shown": 5,
-          "right_answer_any_citation": 4,
-          "wrong_answer": 1
+          "right_answer_any_citation": 5,
+          "wrong_answer": 0
         },
         "E": {
           "chose_to_abstain": 0,
-          "correct": 4,
+          "correct": 5,
           "finished": 5,
           "forced_to_abstain": 0,
           "passage_shown": 5,
-          "right_answer_any_citation": 4,
-          "wrong_answer": 1
+          "right_answer_any_citation": 5,
+          "wrong_answer": 0
         },
         "E1": {
           "chose_to_abstain": 0,
@@ -838,12 +859,12 @@
         },
         "W": {
           "chose_to_abstain": 0,
-          "correct": 4,
+          "correct": 5,
           "finished": 5,
           "forced_to_abstain": 0,
           "passage_shown": 5,
-          "right_answer_any_citation": 4,
-          "wrong_answer": 1
+          "right_answer_any_citation": 5,
+          "wrong_answer": 0
         }
       }
     },
@@ -944,21 +965,21 @@
         },
         "A1": {
           "chose_to_abstain": 0,
-          "correct": 4,
+          "correct": 3,
           "finished": 5,
           "forced_to_abstain": 0,
-          "passage_shown": 5,
+          "passage_shown": 4,
           "right_answer_any_citation": 4,
           "wrong_answer": 1
         },
         "B": {
           "chose_to_abstain": 0,
-          "correct": 4,
+          "correct": 3,
           "finished": 5,
           "forced_to_abstain": 0,
           "passage_shown": 5,
-          "right_answer_any_citation": 4,
-          "wrong_answer": 1
+          "right_answer_any_citation": 3,
+          "wrong_answer": 2
         },
         "C": {
           "chose_to_abstain": 0,
@@ -971,21 +992,21 @@
         },
         "D": {
           "chose_to_abstain": 0,
-          "correct": 4,
+          "correct": 5,
           "finished": 5,
           "forced_to_abstain": 0,
           "passage_shown": 5,
-          "right_answer_any_citation": 4,
-          "wrong_answer": 1
+          "right_answer_any_citation": 5,
+          "wrong_answer": 0
         },
         "E": {
           "chose_to_abstain": 0,
-          "correct": 4,
+          "correct": 5,
           "finished": 5,
           "forced_to_abstain": 0,
           "passage_shown": 5,
-          "right_answer_any_citation": 4,
-          "wrong_answer": 1
+          "right_answer_any_citation": 5,
+          "wrong_answer": 0
         },
         "E1": {
           "chose_to_abstain": 0,
@@ -1002,8 +1023,8 @@
           "finished": 5,
           "forced_to_abstain": 0,
           "passage_shown": 5,
-          "right_answer_any_citation": 4,
-          "wrong_answer": 1
+          "right_answer_any_citation": 5,
+          "wrong_answer": 0
         }
       }
     },
@@ -1078,11 +1099,11 @@
         },
         "W": {
           "chose_to_abstain": 0,
-          "correct": 4,
-          "finished": 4,
+          "correct": 5,
+          "finished": 5,
           "forced_to_abstain": 0,
           "passage_shown": 5,
-          "right_answer_any_citation": 4,
+          "right_answer_any_citation": 5,
           "wrong_answer": 0
         }
       }
@@ -1104,7 +1125,7 @@
         },
         "A1": {
           "chose_to_abstain": 0,
-          "correct": 4,
+          "correct": 3,
           "finished": 5,
           "forced_to_abstain": 0,
           "passage_shown": 5,
@@ -1130,13 +1151,13 @@
           "wrong_answer": 1
         },
         "D": {
-          "chose_to_abstain": 0,
-          "correct": 4,
+          "chose_to_abstain": 1,
+          "correct": 2,
           "finished": 5,
           "forced_to_abstain": 0,
-          "passage_shown": 5,
-          "right_answer_any_citation": 4,
-          "wrong_answer": 1
+          "passage_shown": 4,
+          "right_answer_any_citation": 2,
+          "wrong_answer": 2
         },
         "E": {
           "chose_to_abstain": 0,
@@ -1175,7 +1196,7 @@
       "versions": {
         "A": {
           "chose_to_abstain": 0,
-          "correct": 3,
+          "correct": 2,
           "finished": 5,
           "forced_to_abstain": 0,
           "passage_shown": 5,
@@ -1184,12 +1205,12 @@
         },
         "A1": {
           "chose_to_abstain": 0,
-          "correct": 2,
+          "correct": 4,
           "finished": 5,
           "forced_to_abstain": 0,
           "passage_shown": 5,
-          "right_answer_any_citation": 3,
-          "wrong_answer": 2
+          "right_answer_any_citation": 4,
+          "wrong_answer": 1
         },
         "B": {
           "chose_to_abstain": 0,
@@ -1211,25 +1232,25 @@
         },
         "D": {
           "chose_to_abstain": 0,
-          "correct": 2,
+          "correct": 4,
           "finished": 5,
           "forced_to_abstain": 0,
           "passage_shown": 5,
-          "right_answer_any_citation": 2,
-          "wrong_answer": 3
+          "right_answer_any_citation": 4,
+          "wrong_answer": 1
         },
         "E": {
           "chose_to_abstain": 0,
-          "correct": 3,
+          "correct": 4,
           "finished": 5,
           "forced_to_abstain": 0,
           "passage_shown": 5,
-          "right_answer_any_citation": 3,
-          "wrong_answer": 2
+          "right_answer_any_citation": 4,
+          "wrong_answer": 1
         },
         "E1": {
           "chose_to_abstain": 0,
-          "correct": 3,
+          "correct": 2,
           "finished": 5,
           "forced_to_abstain": 0,
           "passage_shown": 5,
@@ -1238,12 +1259,12 @@
         },
         "W": {
           "chose_to_abstain": 0,
-          "correct": 4,
+          "correct": 3,
           "finished": 5,
           "forced_to_abstain": 0,
           "passage_shown": 5,
-          "right_answer_any_citation": 5,
-          "wrong_answer": 0
+          "right_answer_any_citation": 4,
+          "wrong_answer": 1
         }
       }
     },
@@ -1318,7 +1339,7 @@
         },
         "W": {
           "chose_to_abstain": 0,
-          "correct": 2,
+          "correct": 3,
           "finished": 3,
           "forced_to_abstain": 0,
           "passage_shown": 3,
@@ -1344,12 +1365,12 @@
         },
         "A1": {
           "chose_to_abstain": 0,
-          "correct": 3,
+          "correct": 4,
           "finished": 5,
           "forced_to_abstain": 0,
           "passage_shown": 5,
-          "right_answer_any_citation": 3,
-          "wrong_answer": 2
+          "right_answer_any_citation": 4,
+          "wrong_answer": 1
         },
         "B": {
           "chose_to_abstain": 0,
@@ -1366,8 +1387,8 @@
           "finished": 5,
           "forced_to_abstain": 0,
           "passage_shown": 5,
-          "right_answer_any_citation": 5,
-          "wrong_answer": 0
+          "right_answer_any_citation": 4,
+          "wrong_answer": 1
         },
         "D": {
           "chose_to_abstain": 0,
@@ -1415,7 +1436,7 @@
       "versions": {
         "A": {
           "chose_to_abstain": 2,
-          "correct": 3,
+          "correct": 2,
           "finished": 5,
           "forced_to_abstain": 0,
           "passage_shown": 3,
@@ -1423,12 +1444,12 @@
           "wrong_answer": 0
         },
         "A1": {
-          "chose_to_abstain": 2,
+          "chose_to_abstain": 1,
           "correct": 3,
           "finished": 5,
           "forced_to_abstain": 0,
           "passage_shown": 3,
-          "right_answer_any_citation": 3,
+          "right_answer_any_citation": 4,
           "wrong_answer": 0
         },
         "B": {
@@ -1454,7 +1475,7 @@
           "correct": 4,
           "finished": 5,
           "forced_to_abstain": 0,
-          "passage_shown": 4,
+          "passage_shown": 5,
           "right_answer_any_citation": 4,
           "wrong_answer": 1
         },
@@ -1469,12 +1490,12 @@
         },
         "E1": {
           "chose_to_abstain": 0,
-          "correct": 4,
+          "correct": 5,
           "finished": 5,
           "forced_to_abstain": 0,
           "passage_shown": 5,
-          "right_answer_any_citation": 4,
-          "wrong_answer": 1
+          "right_answer_any_citation": 5,
+          "wrong_answer": 0
         },
         "W": {
           "chose_to_abstain": 0,
@@ -1497,42 +1518,33 @@
       "n_questions": 12,
       "versions": {
         "A": {
-          "chose_to_abstain": 10,
-          "correct": 36,
+          "chose_to_abstain": 11,
+          "correct": 34,
           "finished": 58,
           "forced_to_abstain": 0,
           "passage_shown": 47,
           "right_answer_any_citation": 39,
-          "wrong_answer": 9
+          "wrong_answer": 8
         },
         "A1": {
           "chose_to_abstain": 6,
-          "correct": 39,
+          "correct": 43,
           "finished": 58,
           "forced_to_abstain": 0,
-          "passage_shown": 49,
-          "right_answer_any_citation": 43,
-          "wrong_answer": 9
+          "passage_shown": 51,
+          "right_answer_any_citation": 46,
+          "wrong_answer": 6
         },
         "B": {
           "chose_to_abstain": 0,
-          "correct": 47,
-          "finished": 56,
+          "correct": 48,
+          "finished": 57,
           "forced_to_abstain": 0,
           "passage_shown": 57,
           "right_answer_any_citation": 50,
-          "wrong_answer": 6
+          "wrong_answer": 7
         },
         "C": {
-          "chose_to_abstain": 0,
-          "correct": 50,
-          "finished": 57,
-          "forced_to_abstain": 0,
-          "passage_shown": 58,
-          "right_answer_any_citation": 51,
-          "wrong_answer": 6
-        },
-        "D": {
           "chose_to_abstain": 0,
           "correct": 49,
           "finished": 58,
@@ -1541,14 +1553,23 @@
           "right_answer_any_citation": 51,
           "wrong_answer": 7
         },
+        "D": {
+          "chose_to_abstain": 1,
+          "correct": 51,
+          "finished": 57,
+          "forced_to_abstain": 0,
+          "passage_shown": 57,
+          "right_answer_any_citation": 52,
+          "wrong_answer": 4
+        },
         "E": {
           "chose_to_abstain": 0,
-          "correct": 51,
+          "correct": 54,
           "finished": 58,
           "forced_to_abstain": 0,
           "passage_shown": 58,
-          "right_answer_any_citation": 52,
-          "wrong_answer": 6
+          "right_answer_any_citation": 55,
+          "wrong_answer": 3
         },
         "E1": {
           "chose_to_abstain": 0,
@@ -1556,17 +1577,17 @@
           "finished": 58,
           "forced_to_abstain": 0,
           "passage_shown": 58,
-          "right_answer_any_citation": 51,
-          "wrong_answer": 7
+          "right_answer_any_citation": 52,
+          "wrong_answer": 6
         },
         "W": {
           "chose_to_abstain": 0,
-          "correct": 49,
-          "finished": 57,
+          "correct": 51,
+          "finished": 58,
           "forced_to_abstain": 0,
           "passage_shown": 58,
-          "right_answer_any_citation": 51,
-          "wrong_answer": 6
+          "right_answer_any_citation": 54,
+          "wrong_answer": 4
         }
       }
     }
@@ -1576,24 +1597,29 @@
     "development": {
       "ahead_of_one_search": {
         "draft": [
-          "contract_0__q01",
           "contract_0__q02",
           "contract_0__q12",
           "contract_1__q02",
-          "contract_1__q03",
           "contract_1__q04",
           "contract_3__q02",
-          "contract_3__q11",
-          "contract_46__q09",
+          "contract_46__q06",
           "contract_5__q02",
+          "contract_5__q08",
           "contract_5__q11",
           "contract_5__q12"
         ],
         "repair": [],
-        "weighing": []
+        "weighing": [
+          "contract_3__q09",
+          "contract_46__q04",
+          "contract_5__q06"
+        ]
       },
       "behind_one_search": {
-        "draft": [],
+        "draft": [
+          "contract_1__q09",
+          "contract_46__q02"
+        ],
         "repair": [],
         "weighing": []
       },
@@ -1707,8 +1733,8 @@
           "final_outcome": "correct"
         },
         "contract_1__q07": {
-          "correct_after_weighing": false,
-          "decided_by": "repair",
+          "correct_after_weighing": true,
+          "decided_by": "draft",
           "draft_correct": true,
           "final_outcome": "correct"
         },
@@ -1791,10 +1817,10 @@
           "final_outcome": "correct"
         },
         "contract_3__q09": {
-          "correct_after_weighing": false,
-          "decided_by": "draft",
+          "correct_after_weighing": true,
+          "decided_by": "weighing",
           "draft_correct": false,
-          "final_outcome": "wrong_answer"
+          "final_outcome": "correct"
         },
         "contract_3__q11": {
           "correct_after_weighing": true,
@@ -1827,10 +1853,10 @@
           "final_outcome": "correct"
         },
         "contract_46__q04": {
-          "correct_after_weighing": false,
-          "decided_by": "draft",
+          "correct_after_weighing": true,
+          "decided_by": "weighing",
           "draft_correct": false,
-          "final_outcome": "wrong_answer"
+          "final_outcome": "correct"
         },
         "contract_46__q05": {
           "correct_after_weighing": true,
@@ -1846,8 +1872,8 @@
         },
         "contract_46__q07": {
           "correct_after_weighing": true,
-          "decided_by": "weighing",
-          "draft_correct": false,
+          "decided_by": "draft",
+          "draft_correct": true,
           "final_outcome": "correct"
         },
         "contract_46__q08": {
@@ -1858,8 +1884,8 @@
         },
         "contract_46__q09": {
           "correct_after_weighing": true,
-          "decided_by": "draft",
-          "draft_correct": true,
+          "decided_by": "weighing",
+          "draft_correct": false,
           "final_outcome": "correct"
         },
         "contract_46__q10": {
@@ -1876,8 +1902,8 @@
         },
         "contract_46__q12": {
           "correct_after_weighing": true,
-          "decided_by": "weighing",
-          "draft_correct": false,
+          "decided_by": "draft",
+          "draft_correct": true,
           "final_outcome": "correct"
         },
         "contract_5__q01": {
@@ -1911,10 +1937,10 @@
           "final_outcome": "correct"
         },
         "contract_5__q06": {
-          "correct_after_weighing": false,
-          "decided_by": "draft",
+          "correct_after_weighing": true,
+          "decided_by": "weighing",
           "draft_correct": false,
-          "final_outcome": "wrong_answer"
+          "final_outcome": "correct"
         },
         "contract_5__q07": {
           "correct_after_weighing": true,
@@ -1948,29 +1974,27 @@
         }
       },
       "correct_after": {
-        "draft": 49,
-        "repair": 51,
-        "weighing": 50
+        "draft": 50,
+        "repair": 54,
+        "weighing": 54
       },
       "different_answer_after_weighing": {
-        "became_right": 1,
+        "became_right": 4,
         "became_wrong": 0,
         "still_wrong": 0
       },
       "gained": {
-        "repair": [
-          "contract_1__q07"
-        ],
+        "repair": [],
         "weighing": [
-          "contract_46__q07",
-          "contract_46__q12"
+          "contract_3__q09",
+          "contract_46__q04",
+          "contract_46__q09",
+          "contract_5__q06"
         ]
       },
       "lost": {
         "repair": [],
-        "weighing": [
-          "contract_1__q07"
-        ]
+        "weighing": []
       },
       "n": 58,
       "stopped_before_an_answer_after_weighing": 0
@@ -2006,6 +2030,21 @@
       },
       "round": 1,
       "why": "A1, E and W gave right answers whose quotes were too short or left out the deciding words."
+    },
+    {
+      "changed": "A1, E1, E and W get the same short notes on each question, and A1's search texts are written again with the notes in view.",
+      "correct": {
+        "A": 34,
+        "A1": 43,
+        "B": 48,
+        "C": 49,
+        "D": 51,
+        "E": 54,
+        "E1": 50,
+        "W": 51
+      },
+      "round": 2,
+      "why": "Version D had such notes and scored higher than E in the first run with fewer calls. The remaining mistakes were about reading a clause, not about finding it."
     }
   ],
   "unfinished_cases": {},

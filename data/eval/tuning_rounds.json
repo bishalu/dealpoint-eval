@@ -29,6 +29,21 @@
         "E": 51,
         "W": 49
       }
+    },
+    {
+      "round": 2,
+      "changed": "A1, E1, E and W get the same short notes on each question, and A1's search texts are written again with the notes in view.",
+      "why": "Version D had such notes and scored higher than E in the first run with fewer calls. The remaining mistakes were about reading a clause, not about finding it.",
+      "correct": {
+        "A1": 43,
+        "A": 34,
+        "B": 48,
+        "C": 49,
+        "D": 51,
+        "E1": 50,
+        "E": 54,
+        "W": 51
+      }
     }
   ]
 }
