@@ -53,8 +53,7 @@ VERSIONS = {
     "A1": ("One search", "One search with text that a model wrote, then one answer"),
     "A": (
         "One search, prepared text",
-        "One search by meaning, with text prepared in advance, with the allowed answers "
-        "known, then one answer",
+        "One search by meaning, with text prepared from the allowed answers, then one answer",
     ),
     "B": ("Agent", "Writes its own searches by meaning, up to eight steps, then one answer"),
     "C": ("Agent, better search", "The same, with keyword search added"),
