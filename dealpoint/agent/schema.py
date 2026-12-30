@@ -16,7 +16,14 @@ import re as _re
 from collections.abc import Sequence
 from typing import Literal
 
-from pydantic import BaseModel, Field, ValidationError, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    Field,
+    ValidationError,
+    field_validator,
+    model_serializer,
+    model_validator,
+)
 
 from dealpoint.config import EVIDENCE_MAX_ITEMS, RATIONALE_MAX_WORDS
 from dealpoint.data.canonical import canonicalise
@@ -107,6 +114,16 @@ class ExecutionRecord(BaseModel):
     options_shown: list[str] = Field(default_factory=list)
     # Whether a failure was the model service's. Such a case may be run again on resume.
     provider_failure: bool = False
+    # Model, tokens, list price and attempts of each call. Only `ClaudeClient` reports them.
+    calls: list[dict] = Field(default_factory=list)
+
+    @model_serializer(mode="wrap")
+    def _without_empty_calls(self, handler):
+        """Records from other clients keep the form they always had."""
+        fields = handler(self)
+        if not self.calls:
+            fields.pop("calls", None)
+        return fields
 
 
 def extract_json_object(raw: str | None) -> str | None:

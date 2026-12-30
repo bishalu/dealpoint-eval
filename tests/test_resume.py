@@ -215,9 +215,7 @@ def test_a_small_run_does_not_start_beyond_the_cap(run, monkeypatch):
     [
         (lambda m: m.setattr(results_file, "git_sha7", lambda: "bbbbbbb"), "commit: aaaaaaa"),
         (
-            lambda m: m.setattr(
-                "dealpoint.corpus.retrievers.index_version", lambda: "other-index"
-            ),
+            lambda m: m.setattr("dealpoint.corpus.retrievers.index_version", lambda: "other-index"),
             "search index: ",
         ),
         (lambda m: m.setattr(results_file, "digest", lambda _: "edited"), "prompt: "),
@@ -233,6 +231,31 @@ def test_resuming_with_other_settings_is_refused_and_says_what_differs(
         run()
     assert run.ran == []
     assert run.saved() == ["c0", "c1", "c2"]
+
+
+@pytest.mark.parametrize(
+    ("setting", "named"),
+    [("effort", "effort: medium then, high now"), ("tool_version", "claude tool: 1.0 then, 2.0")],
+)
+def test_a_claude_run_cannot_be_continued_with_other_settings(run, monkeypatch, setting, named):
+    settings = {"effort": "medium", "tool_version": "1.0"}
+    monkeypatch.setattr(results_file, "run_settings", lambda _: dict(settings))
+    _interrupt_after_three(run)
+    settings[setting] = {"effort": "high", "tool_version": "2.0"}[setting]
+    with pytest.raises(ResumeError, match=named):
+        run()
+    assert run.ran == []
+
+
+def test_only_claude_rows_record_effort_and_tool_version(monkeypatch):
+    monkeypatch.setattr("dealpoint.llm.claude_cli.claude_program", lambda: None)
+
+    def settings(model):
+        return results_file.current_settings("A", model, "i", "c", 2)
+
+    added = settings("claude-haiku-5-5").keys() - settings("anthropic/claude-haiku-4.5").keys()
+    assert added == {"effort", "tool_version"}
+    assert settings("claude-haiku-5-5")["effort"] == "medium"
 
 
 def test_start_over_keeps_the_old_rows_beside_the_new_run(run, tmp_path, monkeypatch):

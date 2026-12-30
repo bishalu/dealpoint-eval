@@ -23,9 +23,11 @@ from dealpoint.config import (
     PARETO_PROBE_N_CASES,
     RESULTS_DIR,
     SPEND_LEDGER_PATH,
+    USAGE_LEDGER_PATH,
 )
 
 CAP_ENV = "MAX_OPENROUTER_SPEND_USD"
+USAGE_CAP_ENV = "MAX_CLAUDE_USAGE_USD"
 LEDGER_PATH = SPEND_LEDGER_PATH
 
 # Every price below matched https://openrouter.ai/api/v1/models on this date.
@@ -268,9 +270,7 @@ def fetch_prices(timeout: float = 20) -> tuple[dict, str]:
     try:
         import requests
 
-        response = requests.get(
-            "https://openrouter.ai/api/v1/models", timeout=timeout
-        )
+        response = requests.get("https://openrouter.ai/api/v1/models", timeout=timeout)
         response.raise_for_status()
         payload = response.json()
         prices: dict[str, dict[str, float]] = {}
@@ -559,11 +559,11 @@ def estimate(sweep_name: str, ledger_path: Path = LEDGER_PATH) -> dict:
     }
 
 
-def cap_usd(dotenv_path: str = ".env") -> float | None:
+def cap_usd(dotenv_path: str = ".env", name: str = CAP_ENV) -> float | None:
     """The operator's spend cap: env var first, then `.env`."""
-    raw = os.environ.get(CAP_ENV, "").strip()
+    raw = os.environ.get(name, "").strip()
     if not raw:
-        raw = (dotenv_values(dotenv_path).get(CAP_ENV) or "").strip()
+        raw = (dotenv_values(dotenv_path).get(name) or "").strip()
     if not raw:
         return None
     try:
@@ -593,4 +593,24 @@ def assert_within_cap(
             f"projected spend ${projected:.4f} (realized ${realized:.4f} + estimate "
             f"${est_usd:.4f}) exceeds cap ${cap:.4f} ({CAP_ENV}). The cap covers all spending "
             "the ledger has ever recorded, not only this run."
+        )
+
+
+def assert_within_usage_cap(
+    est_usd: float, ledger_path: Path = USAGE_LEDGER_PATH, dotenv_path: str = ".env"
+) -> None:
+    """Raise `SpendCapError` if the usage of the `claude` tool would pass its own cap.
+
+    The usage is counted at list price. It is never added to the money spent through
+    OpenRouter, which has another ledger and another cap.
+    """
+    cap = cap_usd(dotenv_path, USAGE_CAP_ENV)
+    if cap is None:
+        raise SpendCapError(f"{USAGE_CAP_ENV} is not set (or is not a number). Set it in .env.")
+    used = realized_usd(ledger_path)
+    if used + est_usd > cap:
+        raise SpendCapError(
+            f"usage at list price would reach ${used + est_usd:.4f} (${used:.4f} so far + "
+            f"estimate ${est_usd:.4f}), above the cap of ${cap:.4f} ({USAGE_CAP_ENV}). The cap "
+            "covers everything in the usage ledger, not only this run."
         )

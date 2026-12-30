@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
 from dealpoint.config import (
+    LLM_TEMPERATURE,
     MAX_TOKENS_FINAL,
     MAX_TOKENS_TOOL_TURN,
     MILESTONE_TAG,
@@ -30,6 +31,22 @@ class ApiError(Exception):
     real API failures: `retryable_exceptions()` below returns this plus any
     retryable `openai` exception classes available in the environment.
     """
+
+
+class CallsBlockedError(Exception):
+    """No call can succeed for now, whatever the case. It ends a run and is no case's failure.
+
+    Not an `ApiError`: trying again at once cannot help, and a saved failure would count
+    against the version that happened to be running.
+    """
+
+
+class UsageLimitError(CallsBlockedError):
+    """The account has used up what it may use for now."""
+
+
+class SignInError(CallsBlockedError):
+    """The account is signed out."""
 
 
 def retryable_exceptions() -> tuple[type[Exception], ...]:
@@ -58,9 +75,11 @@ def retryable_exceptions() -> tuple[type[Exception], ...]:
 class RequestLimits:
     """How much room a model gets for one step, and what else a request must carry."""
 
-    step_tokens: int
-    answer_tokens: int
+    # None: this provider takes no such setting, and none is sent.
+    step_tokens: int | None
+    answer_tokens: int | None
     extra_body: dict | None = None
+    temperature: float | None = LLM_TEMPERATURE
 
 
 # Hidden reasoning counts against `max_tokens`, so it can use up the whole answer. What a
@@ -167,6 +186,10 @@ class ChatResult:
     cached_tokens: int = 0
     cache_write_tokens: int = 0
     usd_missing: bool = False
+    # Why there is nothing to use in the reply, if the client can say.
+    problem: str | None = None
+    # What the case's record keeps about this call, if the client reports it.
+    call: dict | None = None
 
 
 def _maybe_wrap_openai(client):

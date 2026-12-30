@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
+
 import pytest
 from agent_fakes import (
     CASE,
@@ -9,6 +12,7 @@ from agent_fakes import (
     DOC,
     DONE_SEARCHING,
     GLM,
+    INVALID,
     QUESTION,
     REAL_QUOTE,
     StubRetriever,
@@ -67,6 +71,33 @@ def test_harness_1_still_takes_a_cut_off_step_for_finished_searching():
     assert [call["max_tokens"] for call in client.calls] == [300, 1200]
 
 
+@pytest.mark.parametrize(
+    ("loop", "turns", "requests", "saved_record"),
+    [
+        (run_pipeline, [INVALID, answer(REAL_QUOTE)], "705e4991784150f6", "247cf2223c78e9ec"),
+        (
+            run_agent,
+            [search(2), DONE_SEARCHING, INVALID, answer(REAL_QUOTE)],
+            "ed4540dd585c27c1",
+            "62db571824a8f7db",
+        ),
+    ],
+)
+def test_harness_1_sends_and_saves_exactly_what_it_always_did(loop, turns, requests, saved_record):
+    """The hashes cover every argument of every request, and the whole record but its times."""
+    record, client = run(loop, *turns, harness=HARNESS_1)
+    saved = record.model_dump()
+    saved["wall_ms"] = saved["usage"]["wall_ms"] = 0
+    for step in saved["trajectory"]:
+        step["t_ms"] = 0
+
+    def digest(value) -> str:
+        return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()[:16]
+
+    assert digest(client.calls) == requests
+    assert digest(saved) == saved_record
+
+
 def test_an_answer_cut_off_by_the_limit_gets_more_room():
     record, client = run(run_pipeline, CUT_OFF, answer(REAL_QUOTE))
     assert record.status == "ANSWERED"
@@ -76,7 +107,9 @@ def test_an_answer_cut_off_by_the_limit_gets_more_room():
 
 @pytest.mark.parametrize("loop", [run_pipeline, run_agent, run_graph])
 def test_every_version_limits_hidden_reasoning_alike(loop):
-    turns = [DONE_SEARCHING, answer(REAL_QUOTE)] if loop is not run_pipeline else [answer(REAL_QUOTE)]
+    turns = (
+        [DONE_SEARCHING, answer(REAL_QUOTE)] if loop is not run_pipeline else [answer(REAL_QUOTE)]
+    )
     _, client = run(loop, *turns)
     # This model refuses to turn its reasoning off, so the least it accepts is asked for.
     assert [call["extra_body"] for call in client.calls] == [

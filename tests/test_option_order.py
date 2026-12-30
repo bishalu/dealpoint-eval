@@ -12,8 +12,9 @@ from dealpoint.agent.harness import HARNESS_1, HARNESS_2
 from dealpoint.agent.session import shown_question
 from dealpoint.agent.versions import run_version
 from dealpoint.config import ARMS
-from dealpoint.data.questions import QUESTION_SPEC
+from dealpoint.data.questions import QUESTION_BY_ID, QUESTION_SPEC
 from dealpoint.eval.blinding import build_packet
+from dealpoint.eval.cases import load_case_set
 from dealpoint.eval.deepeval_adapter import row_to_test_case
 from dealpoint.llm.client import FakeClient
 
@@ -52,6 +53,18 @@ def test_no_answer_comes_first_by_rule(question):
     expected = n / len(question.options)
     for option in question.options:
         assert first[option] == pytest.approx(expected, abs=0.35 * expected)
+
+
+def test_the_common_answer_comes_first_in_the_development_cases_as_often_as_chance():
+    cases = load_case_set("dev")
+    n_first, expected = 0, 0.0
+    for case in cases:
+        question = QUESTION_BY_ID[case["question_id"]]
+        shown = shown_question(question, case["case_id"], HARNESS_2).options
+        n_first += shown[0] == case["majority_answer"]
+        expected += 1 / len(shown)
+    assert len(cases) == 58
+    assert abs(n_first - expected) <= 8  # about two standard deviations; by rule it would be 58
 
 
 @pytest.mark.parametrize("question", [QUESTION_SPEC[0], QUESTION_SPEC[1]], ids=lambda q: q.id)

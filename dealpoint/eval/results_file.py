@@ -16,12 +16,15 @@ from dealpoint.config import (
     to_repo_path,
 )
 from dealpoint.eval.cases import git_sha7
+from dealpoint.llm.claude_cli import run_settings
 
 # Row field -> what to call it when it stops a resume.
 SETTINGS = {
     "arm": "version",
     "harness_version": "harness",
     "model": "model",
+    "effort": "effort",
+    "tool_version": "version of the claude tool",
     "index_version": "search index",
     "chunk_version": "chunking",
     "prompt_version": "prompt",
@@ -114,6 +117,7 @@ def current_settings(
         "arm": arm,
         "harness_version": harness_version,
         "model": model,
+        **run_settings(model),
         "index_version": index_version,
         "chunk_version": chunk_version,
         "prompt_version": digest([REPO_ROOT / "dealpoint/agent/prompts.py", *skill_files]),
@@ -125,9 +129,9 @@ def current_settings(
 def _refuse_other_settings(path: Path, rows: list[dict], settings: dict) -> None:
     for row in rows:
         changed = [
-            f"{label}: {row.get(field, 'not recorded')} then, {settings[field]} now"
+            f"{label}: {row.get(field, 'not recorded')} then, {settings.get(field, 'not recorded')} now"
             for field, label in SETTINGS.items()
-            if row.get(field) != settings[field]
+            if row.get(field) != settings.get(field)
         ]
         if changed:
             raise ResumeError(

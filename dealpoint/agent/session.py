@@ -36,7 +36,6 @@ from dealpoint.agent.schema import (
 from dealpoint.agent.tools import run_tool, tool_schemas
 from dealpoint.config import (
     API_MAX_RETRIES,
-    LLM_TEMPERATURE,
     MAX_TOOL_CALLS,
     RAW_FINAL_TEXT_MAX_CHARS,
     SCHEMA_MAX_RETRIES,
@@ -44,12 +43,14 @@ from dealpoint.config import (
 )
 from dealpoint.corpus.document import Document
 from dealpoint.corpus.retrievers import Retriever
-from dealpoint.llm.client import ChatResult, build_system_message
+from dealpoint.llm.client import CallsBlockedError, ChatResult, build_system_message
 
 # What `ExecutionRecord.harness_steps` counts.
 HARNESS_STEPS = {
     "cut_off_step_repeated": "asked again for a step that the token limit cut off",
     "cut_off_step_dropped": "gave up on that step and asked for the answer",
+    "invalid_step_repeated": "asked again for a step whose reply could not be used",
+    "invalid_step_dropped": "gave up on that step and asked for the answer",
     "invalid_answer_returned": "sent an invalid answer back once",
     "answered_at_tool_limit": "asked for an answer when a ninth tool call was requested",
     "quotes_returned": "sent back an answer with a quote that is not in the agreement",
@@ -87,10 +88,17 @@ def opening_messages(question, skill_block: str | None = None) -> list[dict]:
     ]
 
 
-def _cut_off(result: ChatResult) -> bool:
-    """Whether the token limit ended a step before it held a usable tool call."""
-    usable = result.tool_calls and all(call.arguments for call in result.tool_calls)
-    return result.finish_reason == "length" and not usable
+def _max_tokens(limit: int | None, doublings: int) -> dict[str, int]:
+    """The token limit as an argument, or no argument if the provider takes none."""
+    return {} if limit is None else {"max_tokens": limit << doublings}
+
+
+def _step_fault(result: ChatResult) -> str | None:
+    """What kept a step from holding a usable tool call, if anything did."""
+    if result.finish_reason == "length":
+        usable = result.tool_calls and all(call.arguments for call in result.tool_calls)
+        return None if usable else "cut_off"
+    return "invalid" if result.problem else None
 
 
 class Session:
@@ -125,13 +133,15 @@ class Session:
         self._trajectory = trajectory or []
         self._results: list[ChatResult] = []
         self._limits = client.limits(model, harness.version)
-        self._answer_limit = self._limits.answer_tokens
+        self._answer_doublings = 0
         self._started = time.monotonic()
 
     # --- model calls -------------------------------------------------------
 
     def _call(self, chat, **kwargs):
         """Make one call. Every version records a failed one the same way."""
+        if self._limits.temperature is not None:
+            kwargs["temperature"] = self._limits.temperature
         if self._limits.extra_body:
             kwargs["extra_body"] = self._limits.extra_body
         try:
@@ -140,28 +150,34 @@ class Session:
                 API_MAX_RETRIES,
                 model=self._model,
                 messages=list(self.messages),
-                temperature=LLM_TEMPERATURE,
                 **kwargs,
             )
+        except CallsBlockedError:
+            raise  # not this case's failure: it ends the run
         except Exception as exc:
             raise CallFailed from exc
 
     def next_step(self) -> ChatResult:
         """The model's next tool calls, or none when it has finished searching.
 
-        A step that the token limit cut off is asked for again with twice the limit.
+        A step that the token limit cut off is asked for again with twice the limit, and one
+        that is invalid is asked for again once, like an invalid answer.
         """
-        limit = self._limits.step_tokens
+        retries = {"cut_off": self.harness.cut_off_retries, "invalid": SCHEMA_MAX_RETRIES}
         tools = tool_schemas(self.harness)
-        for attempt in range(self.harness.cut_off_retries + 1):
-            result = self._call(call_with_retries, tools=tools, max_tokens=limit << attempt)
+        attempt = 0
+        while True:
+            room = _max_tokens(self._limits.step_tokens, attempt)
+            result = self._call(call_with_retries, tools=tools, **room)
             self._results.append(result)
-            if self.harness.cut_off_retries == 0 or not _cut_off(result):
+            fault = _step_fault(result)
+            if fault is None or self.harness.cut_off_retries == 0:
                 return result
-            if attempt < self.harness.cut_off_retries:
-                self.steps["cut_off_step_repeated"] += 1
-        self.steps["cut_off_step_dropped"] += 1
-        return replace(result, tool_calls=[])
+            if attempt >= retries[fault]:
+                self.steps[f"{fault}_step_dropped"] += 1
+                return replace(result, tool_calls=[])
+            self.steps[f"{fault}_step_repeated"] += 1
+            attempt += 1
 
     def run_tools(self, step: ChatResult) -> bool:
         """Run the requested tool calls. False if some went beyond the limit and were refused."""
@@ -214,16 +230,17 @@ class Session:
         result, _, downgrade_detail = self._call(
             call_with_response_format_downgrade,
             question=self.question,
-            max_tokens=self._answer_limit,
+            **_max_tokens(self._limits.answer_tokens, self._answer_doublings),
         )
         self._results.append(result)
         self.last_answer = result.content
         finding, error = validate_finding_json(result.content, self.question)
         if finding is not None:
             return finding, None
+        error = result.problem or error
         if result.finish_reason == "length" and self.harness.cut_off_retries:
             error = f"{error} (the token limit cut it off, so keep it short)"
-            self._answer_limit = 2 * self._limits.answer_tokens
+            self._answer_doublings = 1
         if downgrade_detail:
             error = f"{error} ({downgrade_detail})" if error else downgrade_detail
         return None, error
@@ -270,6 +287,7 @@ class Session:
             raw_final_text=raw_final_text[:RAW_FINAL_TEXT_MAX_CHARS] if raw_final_text else None,
             finish_reasons=[r.finish_reason for r in results],
             harness_steps=dict(self.steps),
+            calls=[r.call for r in results if r.call],
             options_shown=list(self.question.options) if self.harness.shuffles_options else [],
             **{"failure_reason": None, **details},
         )

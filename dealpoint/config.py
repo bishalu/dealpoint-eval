@@ -173,6 +173,17 @@ API_RETRY_BASE_DELAY_S = 1.0
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 MILESTONE_TAG = "m1"
 
+# --- Claude models through the `claude` command line tool ------------------
+CLAUDE_MODEL = "claude-haiku-5-5"
+CLAUDE_EFFORT = "medium"  # the model's default; how long it thinks. Same for every version
+CLAUDE_TIMEOUT_S = 600
+# The agreements have about 3 characters per token. A model that read fewer tokens than this
+# allows did not see the whole prompt.
+CLAUDE_MAX_CHARS_PER_TOKEN = 4
+# At list price, so it is kept apart from the money in the OpenRouter ledger. It is not in
+# RESULTS_DIR, where every .jsonl file is read as results.
+USAGE_LEDGER_PATH = DATA_DIR / "usage_ledger.jsonl"
+
 DEFAULT_MODEL = "anthropic/claude-haiku-4.5"
 M1_SMOKE_CASE_IDS = ("contract_0__q01", "contract_0__q06")  # direct + defined-term
 M1_SMOKE_MAX_USD = 0.15

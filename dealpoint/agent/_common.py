@@ -79,8 +79,6 @@ def call_with_response_format_downgrade(
     messages: list[dict],
     model: str,
     question,
-    max_tokens: int,
-    temperature: float,
     base_delay_s: float | None = None,
     **kwargs,
 ):
@@ -106,15 +104,15 @@ def call_with_response_format_downgrade(
             messages=messages,
             model=model,
             response_format=schema,
-            max_tokens=max_tokens,
-            temperature=temperature,
             **kwargs,
         )
         return result, False, None
     except Exception as exc:
         if not is_response_format_error(exc):
             raise
-        downgrade_detail = f"response_format downgraded to json_object after: {describe_exception(exc)}"
+        downgrade_detail = (
+            f"response_format downgraded to json_object after: {describe_exception(exc)}"
+        )
         result = call_with_retries(
             client,
             max_retries,
@@ -122,8 +120,6 @@ def call_with_response_format_downgrade(
             messages=messages,
             model=model,
             response_format={"type": "json_object"},
-            max_tokens=max_tokens,
-            temperature=temperature,
             **kwargs,
         )
         return result, True, downgrade_detail
@@ -188,6 +184,7 @@ def build_record(
     harness_steps: dict[str, int] | None = None,
     provider_failure: bool = False,
     options_shown: list[str] | None = None,
+    calls: list[dict] | None = None,
 ) -> ExecutionRecord:
     wall_ms = int((time.monotonic() - wall_start) * 1000)
     usage = Usage(
@@ -217,4 +214,5 @@ def build_record(
         harness_steps=dict(harness_steps or {}),
         provider_failure=provider_failure,
         options_shown=list(options_shown or []),
+        calls=list(calls or []),
     )
