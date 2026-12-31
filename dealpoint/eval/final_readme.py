@@ -1,6 +1,6 @@
-"""The README's table and chart of the final test, made from `data/reports/final.json`.
+"""The tables and chart of the final test in the README and docs/evaluation.md, made from `data/reports/final.json`.
 
-`python -m dealpoint.eval.final_report test --readme` writes both.
+`python -m dealpoint.eval.final_report test --readme` writes them.
 """
 
 from __future__ import annotations
@@ -9,11 +9,12 @@ import math
 from html import escape
 from pathlib import Path
 
-from dealpoint.config import ARMS, FINAL_CHART_PATHS, README_PATH
+from dealpoint.config import ARMS, EVALUATION_PATH, FINAL_CHART_PATHS, README_PATH
 from dealpoint.eval.scoreboard import cost_text, interval_text, percent, table, write_block
 
 BLOCK = "FINAL"
 NOTES_MARK = "\N{DAGGER}"
+IN_SHORT = ("E", "W", "A1")  # the versions in the README's table
 
 
 def _gets_notes(arm: str) -> bool:
@@ -49,6 +50,25 @@ def results_table(report: dict) -> str:
 confused with. The interval comes from drawing the {main["n_agreements"]} agreements again at random. \
 Tokens and price are averages per question over all {n_run.pop()} cases that were run, with nothing \
 cached. Nobody was billed these prices."""
+
+
+def short_table(report: dict) -> str:
+    """The README's table: the agent and the two ways of doing without one."""
+    main = report["sets"][report["main_set"]]
+    rows = []
+    for arm in IN_SHORT:
+        cost, correct = report["effort_and_cost"][arm], main["versions"][arm]["correct"]
+        rows.append(
+            [
+                "**The agent**" if arm == "E" else report["versions"][arm],
+                f"{correct} of {main['n']} ({percent(correct / main['n'])})",
+                f"{cost['tokens_in_per_case']:,.0f}",
+                f"{cost['tokens_out_per_case']:,.0f}",
+                cost_text(cost["usd_per_case_nothing_cached"]),
+            ]
+        )
+    header = ["", "Correct", "Tokens in", "Tokens out", "List price per question"]
+    return table(header, rows)
 
 
 # --- the chart -----------------------------------------------------------------
@@ -130,10 +150,14 @@ def chart(report: dict, theme: str) -> str:
 
 
 def write(
-    report: dict, readme: Path = README_PATH, charts: dict[str, Path] = FINAL_CHART_PATHS
+    report: dict,
+    readme: Path = README_PATH,
+    page: Path = EVALUATION_PATH,
+    charts: dict[str, Path] = FINAL_CHART_PATHS,
 ) -> list[Path]:
-    write_block(readme, BLOCK, results_table(report))
+    write_block(readme, BLOCK, short_table(report))
+    write_block(page, BLOCK, results_table(report))
     for theme, path in charts.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(chart(report, theme), encoding="utf-8")
-    return [readme, *charts.values()]
+    return [readme, page, *charts.values()]

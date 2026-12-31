@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import runpy
 import shutil
 from xml.etree import ElementTree
 
@@ -11,6 +12,7 @@ import pytest
 
 from dealpoint.config import (
     EARLIER_RESULTS_PATH,
+    EVALUATION_PATH,
     FINAL_CHART_PATHS,
     FOUR_ARM_JSON_PATH,
     PARETO_JSON_PATH,
@@ -95,16 +97,18 @@ def test_the_final_reports_are_up_to_date(stage, tmp_path):
         assert made.read_bytes() == (REPORTS_DIR / made.name).read_bytes(), made.name
 
 
-def test_the_readme_table_and_the_charts_are_up_to_date(final, tmp_path):
+def test_the_tables_and_the_charts_are_up_to_date(final, tmp_path):
     """If this fails, run `just final-report test --readme`."""
     readme = shutil.copy(README_PATH, tmp_path / "README.md")
+    page = shutil.copy(EVALUATION_PATH, tmp_path / "evaluation.md")
     charts = {theme: tmp_path / path.name for theme, path in FINAL_CHART_PATHS.items()}
-    made = final_readme.write(final, readme, charts)
-    for path, committed in zip(made, [README_PATH, *FINAL_CHART_PATHS.values()], strict=True):
+    made = final_readme.write(final, readme, page, charts)
+    originals = [README_PATH, EVALUATION_PATH, *FINAL_CHART_PATHS.values()]
+    for path, committed in zip(made, originals, strict=True):
         assert path.read_bytes() == committed.read_bytes(), committed.name
 
 
-def test_the_readme_table_has_the_versions_best_first(final):
+def test_the_full_table_has_the_versions_best_first(final):
     rows = [line.strip("| ").split(" | ") for line in final_readme.results_table(final).split("\n")]
     rows = [row for row in rows if len(row) == 7][1:]
     counts = [int(row[1].removesuffix(" of 143")) for row in rows]
@@ -155,3 +159,26 @@ def test_the_cache_explains_every_price_as_run():
         expected = final_report.uncached_price(call, call["model"])
         expected += (stored - reused) * price_in / 1e6
         assert call["usd"] == pytest.approx(expected, abs=1e-8)
+
+
+# --- the animations ---------------------------------------------------------------
+
+
+def test_the_animations_are_up_to_date_and_show_the_saved_case():
+    """If this fails, run `uv run python docs/images/draw.py`."""
+    folder = README_PATH.parent / "docs" / "images"
+    drawn = runpy.run_path(str(folder / "draw.py"))["draw"]()
+    for name, svg in drawn.items():
+        assert (folder / name).read_text(encoding="utf-8") == svg, name
+        ElementTree.fromstring(svg)
+
+    runs, _ = final_report.load_runs("test", final_report.FINAL_MANIFEST_PATH)
+    row = next(row for row in runs["E"] if row["case_id"] == "contract_8__q05")
+    draft = row["record"]["weighing"]["draft"]["finding"]["answer"]
+    assert (draft, row["finding"]["answer"]) == ("Actual knowledge", "Constructive knowledge")
+    assert row["scores"]["answer_correct"]
+    quote = row["finding"]["evidence"][0]["quote"]
+    shown = "means the actual knowledge, after reasonable investigation, of, (a) in the case of the Company,"
+    assert shown in quote
+    for part in ("means the actual knowledge,", "after reasonable investigation", ", of, (a) in the case"):
+        assert part in drawn["example-light.svg"]
